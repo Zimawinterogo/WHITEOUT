@@ -1,0 +1,14 @@
+{
+  "npcs": {
+    "a15a2f84-4686-442c-a9d0-3a94cfce5bf6": {
+      "enabled": true,
+      "dialogue": "Друн",
+      "name": "Гуманоид"
+    },
+    "9c068fed-dfcb-4c26-89f9-d466d45eb9c4": {
+      "enabled": true,
+      "dialogue": "Друн",
+      "name": "Друн"
+    }
+  }
+}

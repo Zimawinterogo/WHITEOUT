@@ -1,0 +1,46 @@
+{
+  "id": "scene_4",
+  "durationTicks": 200,
+  "lockPlayer": true,
+  "hideHud": true,
+  "skippable": true,
+  "recordedPov": false,
+  "recordHeadBob": false,
+  "lookAt": {
+    "enabled": false,
+    "type": "POINT",
+    "target": "",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "offsetX": 0.0,
+    "offsetY": 0.0,
+    "offsetZ": 0.0,
+    "strength": 1.0,
+    "smoothing": 0.2
+  },
+  "visualOverride": false,
+  "fogAmount": 0.55,
+  "fogVisibility": 32.0,
+  "fogFadeInTicks": 10,
+  "fogFadeOutTicks": 10,
+  "camera": [
+    {
+      "tick": 0,
+      "subTick": 0.0,
+      "bobX": 0.0,
+      "bobY": 0.0,
+      "bobPitch": 0.0,
+      "bobRoll": 0.0,
+      "x": 9101.917045081493,
+      "y": 72.62000000476837,
+      "z": 8312.603882464291,
+      "yaw": 269.24774,
+      "pitch": 7.499793,
+      "fov": 70.0,
+      "interpolation": "CATMULL",
+      "ease": "SMOOTH"
+    }
+  ],
+  "events": []
+}

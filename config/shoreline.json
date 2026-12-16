@@ -1,0 +1,8 @@
+{
+  "maxActiveWaves": 64,
+  "naturalRadius": 40,
+  "scanColumnsPerTick": 32,
+  "sunnyHeight": 0.45,
+  "rainMultiplier": 2.3,
+  "thunderMultiplier": 4.4
+}

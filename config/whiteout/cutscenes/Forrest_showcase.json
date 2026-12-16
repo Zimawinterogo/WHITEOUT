@@ -1,0 +1,62 @@
+{
+  "id": "Forrest_showcase",
+  "durationTicks": 140,
+  "lockPlayer": true,
+  "hideHud": true,
+  "skippable": true,
+  "recordedPov": false,
+  "recordHeadBob": false,
+  "lookAt": {
+    "enabled": false,
+    "type": "POINT",
+    "target": "",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "offsetX": 0.0,
+    "offsetY": 0.0,
+    "offsetZ": 0.0,
+    "strength": 1.0,
+    "smoothing": 0.2
+  },
+  "visualOverride": true,
+  "fogAmount": 0.27264494,
+  "fogVisibility": 102.0,
+  "fogFadeInTicks": 16,
+  "fogFadeOutTicks": 15,
+  "camera": [
+    {
+      "tick": 0,
+      "subTick": 0.0,
+      "bobX": 0.0,
+      "bobY": 0.0,
+      "bobPitch": 0.0,
+      "bobRoll": 0.0,
+      "x": 0.3272607821696903,
+      "y": 66.68250000476837,
+      "z": 104.4112443103058,
+      "yaw": -1086.6066,
+      "pitch": 4.9498515,
+      "fov": 70.0,
+      "interpolation": "CATMULL",
+      "ease": "SMOOTH"
+    },
+    {
+      "tick": 140,
+      "subTick": 0.0,
+      "bobX": 0.0,
+      "bobY": 0.0,
+      "bobPitch": 0.0,
+      "bobRoll": 0.0,
+      "x": 2.4654169505698276,
+      "y": 146.05063820543904,
+      "z": 134.84856039438958,
+      "yaw": -1083.4559,
+      "pitch": 48.59995,
+      "fov": 70.0,
+      "interpolation": "CATMULL",
+      "ease": "SMOOTH"
+    }
+  ],
+  "events": []
+}

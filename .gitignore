@@ -1,0 +1,42 @@
+# Кеши, логи, временные и сборочные артефакты
+audit/
+gradle/
+echo-addon/.gradle/
+echo-addon/build/
+.gradle/
+build/
+logs/
+crash-reports/
+*.log
+*.tmp
+
+# IDE и системные файлы
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Крупные бинарники, моды, релизы, архивы и резервные копии
+mods/*.jar
+archive_mod/
+releases/
+backups/
+*.jar
+*.zip
+*.7z
+
+# Бинарные миры Minecraft (хранятся и бэкапятся отдельно от Git)
+saves/
+world/
+whiteout-drifts-322/
+whiteout-trail-322/
+
+# Личные данные, токены и секреты
+profil_polzovatelya_chyuvaaaak.txt
+.env
+*.key
+*.pem
+*token*
+*secret*
+options.txt

@@ -1,0 +1,6 @@
+{
+ "schemaVersion":1,"id":"whiteout_echo","name":"Whiteout — Echo","version":"1.4.0",
+ "entrypoints":{"client":["dev.whiteout.echo.ReflectionScene"],"main":["dev.whiteout.echo.Echo"]},
+ "mixins":["echo.mixins.json"],
+ "depends":{"minecraft":"1.21.1","java":">=21","fabricloader":">=0.16.0","fabric-api":"*","whiteout":">=3.18.1"}
+}

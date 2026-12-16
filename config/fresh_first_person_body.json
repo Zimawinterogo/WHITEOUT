@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "renderBodyInFirstPerson": true,
+  "cancelVanillaFirstPersonItems": true,
+  "positionScale": 1.0,
+  "bodyForwardOffset": 0.0,
+  "bodyYOffset": 0.0,
+  "maxOffsetBlocks": 2.0,
+  "maxSampleAgeMs": 250,
+  "stabilizeFaCreativeFly": true,
+  "exitAnimationConfigVersion": 6,
+  "exitAnimationStyle": "FAST_SETTLE"
+}

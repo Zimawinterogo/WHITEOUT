@@ -1,0 +1,28 @@
+{
+  "dialogues": {
+    "whiteout_power_outage": {
+      "aliases": [],
+      "npc_uuids": [],
+      "lines": [
+        {
+          "speaker": "Мысли",
+          "text": "Бля, опять предохранитель перегорел, надо выйти в подвал за новым и перезапустить генератор",
+          "avatar": "Я",
+          "color": "#E1E8F3"
+        }
+      ]
+    },
+    "whiteout_fuse_failure": {
+      "aliases": [],
+      "npc_uuids": [],
+      "lines": [
+        {
+          "speaker": "Я",
+          "text": "ПИЗДА",
+          "avatar": "Я",
+          "color": "#E1E8F3"
+        }
+      ]
+    }
+  }
+}
