@@ -836,8 +836,12 @@ public final class SignalStory {
    (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
     run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
   if(blocked){
-   if(from==run.state.cycle&&!run.failed&&from<10){
-    loopBack(p,from);
+   // Отменить телепорт мало: без возврата игрок проходит зону насквозь.
+   if(run.failed||!run.state.ending.isEmpty())return true;
+   int target=LoopPolicy.target(from,run.state.cycle,run.state.arrivals.contains(p.getUuidAsString()));
+   if(target==10){var road=point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   else loopBack(p,target);
+   if(from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
      String reminder=switch(from){
       case 1->"Я ещё не разобрался, куда пропал рыбак.";
@@ -857,7 +861,6 @@ public final class SignalStory {
   return blocked;
  }
  private static void loopBack(ServerPlayerEntity p,int cycle){
-  var w=p.getServer().getOverworld();
   double[] pos=switch(cycle){
    case 1->new double[]{8310.5,72.1,8315.25};
    case 2->new double[]{8704.5,72.0,8220.5};
@@ -870,7 +873,10 @@ public final class SignalStory {
    case 9->new double[]{9088.5,72.0,8988.5};
    default->new double[]{8310.5,72.1,8315.25};
   };
-  p.teleport(w,pos[0],pos[1],pos[2],0f,7f);
+  loopBack(p,pos[0],pos[1],pos[2]);
+ }
+ private static void loopBack(ServerPlayerEntity p,double x,double y,double z){
+  p.teleport(p.getServer().getOverworld(),x,y,z,0f,7f);
   p.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
   p.fallDistance=0;
   p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.DARKNESS,15,0,false,false,false));
