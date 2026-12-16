@@ -1,3 +1,2 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:0a1ea60ab9a6f9bb240bc5350b7f345f5303aebd20e205f7b211d025624c2067
-size 196
+execute if score @s wo_drive matches 944..944 run function whiteout_traffic:route/rootbbaabaaaaaa
+execute if score @s wo_drive matches 945..945 run function whiteout_traffic:route/rootbbaabaaaaab

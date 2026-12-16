@@ -1,3 +1,177 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:22e29447bccff9c60c84979ae1dca8b2796e32482919109d0098d025687a901a
-size 2287
+[
+  {
+    "plot": 1,
+    "columns": 309,
+    "cache": null,
+    "fuel": [],
+    "cold": 0.29
+  },
+  {
+    "plot": 2,
+    "columns": 300,
+    "cache": [
+      8701,
+      71,
+      8236
+    ],
+    "fuel": [
+      16800,
+      28800
+    ],
+    "cold": 0.31
+  },
+  {
+    "plot": 3,
+    "columns": 291,
+    "cache": [
+      9085,
+      71,
+      8228
+    ],
+    "fuel": [
+      15600,
+      26400
+    ],
+    "cold": 0.34
+  },
+  {
+    "plot": 4,
+    "columns": 311,
+    "cache": null,
+    "fuel": [
+      14400,
+      24000
+    ],
+    "cold": 0.36
+  },
+  {
+    "plot": 5,
+    "columns": 312,
+    "cache": [
+      8701,
+      71,
+      8614
+    ],
+    "fuel": [
+      13200,
+      21600
+    ],
+    "cold": 0.33
+  },
+  {
+    "plot": 6,
+    "columns": 295,
+    "cache": [
+      9085,
+      71,
+      8612
+    ],
+    "fuel": [
+      12000,
+      19200
+    ],
+    "cold": 0.39
+  },
+  {
+    "plot": 7,
+    "columns": 304,
+    "cache": null,
+    "fuel": [
+      10800,
+      16800
+    ],
+    "cold": 0.37
+  },
+  {
+    "plot": 8,
+    "columns": 280,
+    "cache": [
+      8701,
+      71,
+      8998
+    ],
+    "fuel": [
+      9600,
+      14400
+    ],
+    "cold": 0.42
+  },
+  {
+    "plot": 9,
+    "columns": 302,
+    "cache": [
+      9085,
+      71,
+      9004
+    ],
+    "fuel": [
+      8400,
+      12000
+    ],
+    "cold": 0.36
+  },
+  {
+    "plot": 10,
+    "columns": 307,
+    "cache": [
+      8317,
+      71,
+      9388
+    ],
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.44
+  },
+  {
+    "plot": 11,
+    "columns": 313,
+    "cache": null,
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.38
+  },
+  {
+    "plot": 12,
+    "columns": 315,
+    "cache": null,
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.4
+  },
+  {
+    "plot": 13,
+    "columns": 300,
+    "cache": null,
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.42
+  },
+  {
+    "plot": 14,
+    "columns": 303,
+    "cache": null,
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.43
+  },
+  {
+    "plot": 15,
+    "columns": 308,
+    "cache": null,
+    "fuel": [
+      7200,
+      12000
+    ],
+    "cold": 0.44
+  }
+]

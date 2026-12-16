@@ -1,3 +1,24 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7c0bc2b1c0a7fd562b027f4f9013cd55c990658e790b96571cd87e05f1818a8c
-size 513
+{
+  "version": 1,
+  "enabled": true,
+  "stage": 0,
+  "localPrepared": true,
+  "reserveInstalled": true,
+  "millActivated": false,
+  "decayApplied": false,
+  "rearmAfterExit": false,
+  "millSnapshotValid": false,
+  "millWasRunning": false,
+  "millFuseBefore": false,
+  "millBurntBefore": false,
+  "millUnstableBefore": false,
+  "millFuelBefore": 0,
+  "finalSoundAt": 0,
+  "cycles": {
+    "1": {
+      "cycle": 1,
+      "start": 2284235440738376,
+      "thermos": 2283960562860105
+    }
+  }
+}

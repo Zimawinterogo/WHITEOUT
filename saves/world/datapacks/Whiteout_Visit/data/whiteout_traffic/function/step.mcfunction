@@ -1,3 +1,5 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e14c0e3a7ada7d19626e2ad8c21730ec0b0c28ecd9b87ea40e477f0ea85c624d
-size 401
+execute if entity @s[tag=traffic_seed_0] unless score @s wo_drive matches 0.. run scoreboard players set @s wo_drive 0
+execute if entity @s[tag=traffic_seed_604] unless score @s wo_drive matches 0.. run scoreboard players set @s wo_drive 604
+scoreboard players add @s wo_drive 1
+execute if score @s wo_drive matches 1208.. run scoreboard players set @s wo_drive 0
+function whiteout_traffic:route/root

@@ -1,3 +1,4 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:8def320f78db3a60e86214ea8883cd098bfad8036df7af37bc6903199f5c4406
-size 289
+scoreboard objectives add wo_drive dummy
+scoreboard players set #clock wo_drive 0
+execute unless score #enabled wo_drive matches 0..1 run scoreboard players set #enabled wo_drive 1
+execute unless data storage whiteout_plotfix:state {done:1b} run function whiteout_traffic:plot_fix_prepare

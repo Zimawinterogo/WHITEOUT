@@ -26,11 +26,15 @@ backups/
 *.zip
 *.7z
 
-# Бинарные миры Minecraft (хранятся и бэкапятся отдельно от Git)
-saves/
-world/
+# Рабочий мир saves/world хранится в Git (бинарные файлы — через Git LFS, см. .gitattributes).
+# Остальные миры, архивные копии и тестовые копии в Git не попадают.
+saves/*
+!saves/world/
+/world/
 whiteout-drifts-322/
 whiteout-trail-322/
+saves/world/session.lock
+saves/world/*.lock
 
 # Личные данные, токены и секреты
 profil_polzovatelya_chyuvaaaak.txt

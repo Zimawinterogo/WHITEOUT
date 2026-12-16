@@ -1,3 +1,47 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:be45b0c093884de38b633a09b88c7665b8dcd27a86e9c977b5c35e1ed11d0f65
-size 1025
+{
+  "folders": [
+    "Лес"
+  ],
+  "assigned": {
+    "forest15_01": "Лес",
+    "forest15_02": "Лес",
+    "forest15_03": "Лес",
+    "forest15_04": "Лес",
+    "forest15_05": "Лес",
+    "forest15_06": "Лес",
+    "forest15_07": "Лес",
+    "forest15_08": "Лес",
+    "forest15_09": "Лес",
+    "forest15_10": "Лес",
+    "forest15_11": "Лес",
+    "forest15_12": "Лес",
+    "forest15_13": "Лес",
+    "forest15_14": "Лес",
+    "forest15_15": "Лес"
+  },
+  "order": {
+    "Лес": [
+      "forest15_01",
+      "forest15_02",
+      "forest15_03",
+      "forest15_04",
+      "forest15_05",
+      "forest15_06",
+      "forest15_07",
+      "forest15_08",
+      "forest15_09",
+      "forest15_10",
+      "forest15_11",
+      "forest15_12",
+      "forest15_13",
+      "forest15_14",
+      "forest15_15"
+    ],
+    "": [
+      "52ca3d7f-1d4d-4dc9-b54f-764f9b4d5a8b",
+      "forest15_approach",
+      "47f44624-b515-46c4-bf17-5b8bf77215d9",
+      "28fdc1f4-c8d0-4a15-b2fe-fdba3bcf5a89"
+    ]
+  }
+}

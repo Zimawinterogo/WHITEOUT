@@ -1,1 +1,17 @@
+# Бинарный мир Minecraft хранится в Git LFS.
 saves/world/** filter=lfs diff=lfs merge=lfs -text
+
+# Текстовые файлы мира хранятся в обычном Git, чтобы другие агенты могли читать
+# их напрямую через GitHub. Правила ниже должны идти ПОСЛЕ общего правила LFS.
+# Окончания строк не нормализуются (-text), чтобы не менять файлы, записанные Windows-сборкой.
+saves/world/**/*.json     -filter diff merge -text
+saves/world/**/*.json.bak -filter diff merge -text
+saves/world/**/*.mcfunction -filter diff merge -text
+saves/world/**/*.mcmeta   -filter diff merge -text
+saves/world/**/*.txt      -filter diff merge -text
+saves/world/**/*.md       -filter diff merge -text
+
+# Данные игроков (UUID, прогресс, статистика) остаются под LFS и не публикуются как обычный текст.
+saves/world/advancements/** filter=lfs diff=lfs merge=lfs -text
+saves/world/stats/**        filter=lfs diff=lfs merge=lfs -text
+saves/world/playerdata/**   filter=lfs diff=lfs merge=lfs -text

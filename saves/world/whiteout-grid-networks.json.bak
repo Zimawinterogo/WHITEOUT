@@ -1,3 +1,384 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:323ef8d5ffb0f848f48cc10ad20e730098dae35d192b9c6a95bed3156c1eb229
-size 9505
+{
+  "grids": {
+    "circuit_3": {
+      "dimension": "minecraft:overworld",
+      "panelX": 8402,
+      "panelY": 72,
+      "panelZ": 8392,
+      "generatorX": 8375,
+      "generatorY": 76,
+      "generatorZ": 8414,
+      "panelBound": true,
+      "generatorBound": true,
+      "lamps": [
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8409,
+          "y": 74,
+          "z": 8381,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8413,
+          "y": 74,
+          "z": 8381,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8412,
+          "y": 75,
+          "z": 8387,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8408,
+          "y": 75,
+          "z": 8385,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8411,
+          "y": 81,
+          "z": 8387,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8402,
+          "y": 73,
+          "z": 8388,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8411,
+          "y": 76,
+          "z": 8392,
+          "original": "whiteout:emergency_lamp",
+          "vanilla": false,
+          "properties": {
+            "lit": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8373,
+          "y": 76,
+          "z": 8414,
+          "original": "whiteout:emergency_lamp",
+          "vanilla": false,
+          "properties": {
+            "lit": "false"
+          }
+        }
+      ],
+      "pendingRestores": [],
+      "triggerSet": false,
+      "fired": false,
+      "questDone": false,
+      "armed": true,
+      "triggerX": 0,
+      "triggerY": 0,
+      "triggerZ": 0,
+      "radius": 3,
+      "fuseLocationSet": false,
+      "fuseX": 0,
+      "fuseY": 0,
+      "fuseZ": 0,
+      "burntPending": false,
+      "generatorStopPending": false,
+      "questStep": "",
+      "panelObserved": true,
+      "panelFuse": false,
+      "panelBurnt": false,
+      "generatorObserved": false,
+      "generatorRunning": false,
+      "generatorFueled": false
+    },
+    "circuit_2": {
+      "dimension": "minecraft:overworld",
+      "panelX": 8357,
+      "panelY": 73,
+      "panelZ": 8436,
+      "generatorX": 8355,
+      "generatorY": 72,
+      "generatorZ": 8436,
+      "panelBound": true,
+      "generatorBound": true,
+      "lamps": [
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8364,
+          "y": 75,
+          "z": 8433,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8378,
+          "y": 75,
+          "z": 8435,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8395,
+          "y": 75,
+          "z": 8427,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8390,
+          "y": 75,
+          "z": 8415,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8396,
+          "y": 75,
+          "z": 8405,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8388,
+          "y": 75,
+          "z": 8405,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8373,
+          "y": 75,
+          "z": 8404,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8356,
+          "y": 75,
+          "z": 8414,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8354,
+          "y": 75,
+          "z": 8427,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8369,
+          "y": 75,
+          "z": 8427,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8363,
+          "y": 75,
+          "z": 8423,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8362,
+          "y": 74,
+          "z": 8417,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8373,
+          "y": 74,
+          "z": 8417,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8375,
+          "y": 75,
+          "z": 8423,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8384,
+          "y": 79,
+          "z": 8410,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8384,
+          "y": 79,
+          "z": 8409,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8381,
+          "y": 72,
+          "z": 8414,
+          "original": "minecraft:lantern",
+          "vanilla": true,
+          "properties": {
+            "hanging": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "x": 8383,
+          "y": 72,
+          "z": 8411,
+          "original": "whiteout:emergency_lamp",
+          "vanilla": false,
+          "properties": {
+            "lit": "false"
+          }
+        }
+      ],
+      "pendingRestores": [],
+      "triggerSet": false,
+      "fired": false,
+      "questDone": false,
+      "armed": true,
+      "triggerX": 0,
+      "triggerY": 0,
+      "triggerZ": 0,
+      "radius": 3,
+      "fuseLocationSet": false,
+      "fuseX": 0,
+      "fuseY": 0,
+      "fuseZ": 0,
+      "burntPending": false,
+      "generatorStopPending": false,
+      "questStep": "",
+      "panelObserved": true,
+      "panelFuse": false,
+      "panelBurnt": false,
+      "generatorObserved": true,
+      "generatorRunning": false,
+      "generatorFueled": false
+    }
+  },
+  "deleting": {}
+}
