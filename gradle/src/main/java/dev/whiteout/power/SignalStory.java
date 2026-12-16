@@ -31,6 +31,7 @@ import static net.minecraft.server.command.CommandManager.*;
 public final class SignalStory {
  private static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();
  private static final Map<MinecraftServer,SignalStory> RUNS=new WeakHashMap<>();
+ private static final Set<UUID> BROKEN_NOTIFIED=new HashSet<>();
  private final MinecraftServer server;
  private final Path folder;
  private final Map<String,Map<String,int[]>> sites;
@@ -826,8 +827,8 @@ public final class SignalStory {
   var run=RUNS.get(p.getServer());
   if(run==null){
    // Без настроек истории прогресс проверить нечем, поэтому переход закрыт.
-   if(from==10)loopBack(p,8309.5,73,9491.5);else loopBack(p,from);
-   p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
+   loopBack(p,from);
+   if(BROKEN_NOTIFIED.add(p.getUuid()))p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
    return true;
   }
   boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||
@@ -835,11 +836,12 @@ public final class SignalStory {
     run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
   if(blocked){
    // Отменить телепорт мало: без возврата игрок проходит зону насквозь.
-   if(run.failed||!run.state.ending.isEmpty())return true;
-   int target=LoopPolicy.target(from,run.state.cycle,run.state.arrivals.contains(p.getUuidAsString()));
-   if(target==10){var road=point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   boolean member=run.member(p);
+   if(member&&(run.failed||!run.state.ending.isEmpty()))return true;
+   int target=LoopPolicy.target(from,run.state.cycle,run.state.arrivals.contains(p.getUuidAsString()),member);
+   if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
    else loopBack(p,target);
-   if(from==run.state.cycle&&from<10){
+   if(member&&from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
      String reminder=switch(from){
       case 1->"Я ещё не разобрался, куда пропал рыбак.";
@@ -859,18 +861,7 @@ public final class SignalStory {
   return blocked;
  }
  private static void loopBack(ServerPlayerEntity p,int cycle){
-  double[] pos=switch(cycle){
-   case 1->new double[]{8310.5,72.1,8315.25};
-   case 2->new double[]{8704.5,72.0,8220.5};
-   case 3->new double[]{9088.5,72.0,8220.5};
-   case 4->new double[]{8320.5,72.0,8604.5};
-   case 5->new double[]{8704.5,72.0,8604.5};
-   case 6->new double[]{9088.5,72.0,8604.5};
-   case 7->new double[]{8320.5,72.0,8988.5};
-   case 8->new double[]{8704.5,72.0,8988.5};
-   case 9->new double[]{9088.5,72.0,8988.5};
-   default->new double[]{8310.5,72.1,8315.25};
-  };
+  double[] pos=LoopPolicy.point(cycle);
   loopBack(p,pos[0],pos[1],pos[2]);
  }
  private static void loopBack(ServerPlayerEntity p,double x,double y,double z){
@@ -949,6 +940,7 @@ public final class SignalStory {
  }
  static void register(){
   ServerLifecycleEvents.SERVER_STARTED.register(s->{
+   BROKEN_NOTIFIED.clear();
    if(!Files.isRegularFile(s.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
    try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });

@@ -676,7 +676,7 @@ tasks.named('build') { dependsOn 'assembleWhiteout' }
 def regressions = ['ShelterRestTest','CrisisCatalogTest','CrisisPhasesTest','CrisisProgressStoreTest','StoryWorldConditionsTest','StoryObjectiveTransactionTest','StoryReceiptsTest','StoryAuthorityTest','StoryAuthorityStoreTest','DialogueRouteTest','PassportRulesTest','LakeStoryPolicyTest','LakeDialogueLinesTest','LakePersistenceTest','WindowFrostTest','CircuitRulesTest','StarterLogicTest','NewFeaturesTest',
  'GridStatePolicyTest','ForestCandidatePolicyTest','AuditRegressionTest','BuildingAtmosphereTest',
  'BackupLampPolicyTest','MultiNetworkRulesTest','SnapshotChunksTest','ZoneFolderOrderTest',
- 'ZoneIdBatcherTest','ZoneMusicContinuityTest','GeneratorLifecycleTest','DiagnosticDataTest','LegacyPersistenceTest','GeneratorMeshTest','AuditHardeningTest','StoreSafetyTest','BackpackPolicyTest','BackpackSyncTest','BackpackModelTest','WeatherDepthTimingTest']
+ 'ZoneIdBatcherTest','ZoneMusicContinuityTest','GeneratorLifecycleTest','DiagnosticDataTest','LegacyPersistenceTest','GeneratorMeshTest','AuditHardeningTest','StoreSafetyTest','BackpackPolicyTest','BackpackSyncTest','BackpackModelTest','WeatherDepthTimingTest','LoopPolicyTest']
 tasks.register('compileRegressionTests', JavaCompile) {
  dependsOn 'classes'
  source regressions.collect { 'tests/'+it+'.java' }
