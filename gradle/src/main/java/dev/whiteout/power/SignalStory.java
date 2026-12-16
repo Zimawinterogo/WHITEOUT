@@ -1,0 +1,981 @@
+package dev.whiteout.power;
+
+import com.google.gson.*;
+import com.google.gson.reflect.TypeToken;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.whiteout.Store;
+import dev.whiteout.power.lobby.LobbyState;
+import dev.whiteout.power.lobby.Party;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.*;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.*;
+import net.minecraft.text.Text;
+import net.minecraft.util.*;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.WorldSavePath;
+import java.nio.file.*;
+import java.util.*;
+import static net.minecraft.server.command.CommandManager.*;
+
+/** One server-owned story in the authored forest. Only files with a site manifest opt in. */
+public final class SignalStory {
+ private static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();
+ private static final Map<MinecraftServer,SignalStory> RUNS=new WeakHashMap<>();
+ private final MinecraftServer server;
+ private final Path folder;
+ private final Map<String,Map<String,int[]>> sites;
+ private State state;
+ private boolean failed;
+ private final Map<UUID,Offer> offers=new HashMap<>();
+ private record Offer(String nonce,Map<String,String> choices){}
+ private static final class Personal {
+  Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
+  String vote="";
+  int rhythm;
+ }
+ private static final class State {
+  int cycle=1,step,clock,chaseTicks,failures;
+  String a="",b="",ending="";
+  boolean intro;
+  UUID actor;
+  Map<String,String> recordings=new LinkedHashMap<>();
+  int closingTicks,curtainAt;
+  double revealX;
+  Set<String> arrivals=new HashSet<>(),events=new HashSet<>();
+  Map<String,Personal> people=new HashMap<>();
+  Map<String,Integer> delayed=new HashMap<>();
+ }
+ private Personal personal(ServerPlayerEntity p){return state.people.computeIfAbsent(p.getUuidAsString(),unused->new Personal());}
+ private SignalStory(MinecraftServer s)throws Exception{
+  server=s;folder=s.getSavePath(WorldSavePath.ROOT);
+  sites=JSON.fromJson(Files.readString(folder.resolve("whiteout-signal-sites.json")),new TypeToken<Map<String,Map<String,int[]>>>(){}.getType());
+  Path progress=folder.resolve("whiteout-signal-progress.json");
+  state=Files.exists(progress)?JSON.fromJson(Files.readString(progress),State.class):new State();
+  if(state==null||state.cycle<1||state.cycle>10)throw new IllegalArgumentException("Invalid signal save");
+  for(int c=2;c<=10;c++)for(var beat:SignalScript.beats(c))point(c,beat.point());
+ }
+ private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));}
+  catch(Exception e){failed=true;System.err.println("[Whiteout] Signal save paused: "+e);}}
+ private BlockPos point(int cycle,String key){
+  int[] v=sites.get(Integer.toString(cycle)).get(key);
+  if(v==null||v.length!=3)throw new IllegalArgumentException("Missing site "+cycle+"/"+key);
+  var at=new BlockPos(v[0],v[1],v[2]);
+  return cycle==2&&key.equals("gate")&&at.equals(new BlockPos(8709,72,8312))?at.down():at;
+ }
+ static boolean finished(ServerPlayerEntity p){
+  var run=RUNS.get(p.getServer());
+  return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
+ }
+ private boolean member(ServerPlayerEntity p){String id=p.getUuidAsString();return id.equals(state.a)||id.equals(state.b);}
+ private boolean duo(){return !state.b.isEmpty();}
+ private void assign(ServerPlayerEntity p){
+  if(!state.a.isEmpty())return;
+  var lobby=LobbyState.get(Store.get(server));
+  if(lobby!=null&&lobby.started()&&lobby.first()!=null){
+   state.a=lobby.first().toString();if(lobby.second()!=null)state.b=lobby.second().toString();
+  }else state.a=p.getUuidAsString();
+  save();
+ }
+ private List<ServerPlayerEntity> players(){return server.getOverworld().getPlayers().stream().filter(this::member).filter(p->p.isAlive()&&!p.isSpectator()).toList();}
+ private boolean ready(){return !failed&&players().size()==(duo()?2:1)&&players().stream().allMatch(Party::active);}
+ private boolean roleB(ServerPlayerEntity p){return p.getUuidAsString().equals(state.b);}
+ private static boolean near(ServerPlayerEntity p,BlockPos pos,int radius){return p.getPos().squaredDistanceTo(pos.toCenterPos())<=radius*radius;}
+ private static void packet(ServerPlayerEntity p,int type,String data){ServerPlayNetworking.send(p,new LakeStoryPackets.Story(type,data));}
+ private void line(ServerPlayerEntity p,String who,String text){packet(p,4,who+"\n"+text);}
+ private void say(String who,String text){for(var p:players())line(p,who,text);}
+ private void playback(String id,String who){
+  String recording=state.recordings.get(id);
+  if(recording!=null)repeat(id,who,recording.substring(recording.indexOf('\n')+1));
+ }
+ private void later(String key,int ticks){state.delayed.putIfAbsent(key,ticks);}
+ private void reply(){
+  if(!duo()||state.recordings.containsKey("reply"))return;
+  for(var p:players())if(roleB(p)&&near(p,point(4,"entry"),9)){
+   original("reply",p.getName().getString(),near(p,point(4,"entry"),2)?"Я здесь. Дверь придержу.":"Я здесь.");save();
+  }
+ }
+ private void original(String id,String who,String text){state.recordings.put(id,who+"\n"+text);for(var p:players()){line(p,who,text);personal(p).seen.add(id);}}
+ private void repeat(String source,String who,String text){if(players().stream().allMatch(p->personal(p).seen.contains(source)))say(who,text);}
+ private void sound(BlockPos at,SoundEvent sound,float pitch){server.getOverworld().playSound(null,at,sound,SoundCategory.BLOCKS,1f,pitch);}
+ private void show(ServerPlayerEntity p,String title,String body,String... pairs){
+  String nonce=UUID.randomUUID().toString().substring(0,8);
+  Map<String,String> allowed=new LinkedHashMap<>();var data=new ArrayList<String>(List.of(title,body,nonce));
+  for(int i=0;i<pairs.length;i+=2){String index=Integer.toString(i/2);allowed.put(index,pairs[i]);data.add(pairs[i+1]);}
+  offers.put(p.getUuid(),new Offer(nonce,allowed));packet(p,5,JSON.toJson(data));
+ }
+ private String evidence(ServerPlayerEntity p,String id){
+  if(id.equals("09_A")){
+   String speaker=players().stream().filter(o->o!=p).map(o->o.getName().getString()).findFirst().orElse("Напарник");
+   return (personal(p).seen.contains("reply")?"За дверью прозвучало «Я здесь». ":"")+"Дисплей: "+speaker+" — станция. "+speaker+" — за дверью.";
+  }
+  if(!id.equals("06_A"))return SignalScript.clue(id);
+  var seen=personal(p).seen;
+  return (seen.contains("postVoice")?"Со стороны поста донеслось «Я здесь». ":"")+
+    (seen.contains("postFigure")?"У тропы стояла фигура в одежде напарника.":"");
+ }
+ private void glimpse(ServerPlayerEntity p){
+  if(!member(p)||!ready()||state.cycle!=6||state.step<1||!near(p,point(6,"entry"),40))return;
+  personal(p).seen.add("postFigure");
+  if(duo()&&!roleB(p)&&state.step>=2)clue(p,"06_A");
+  save();
+ }
+ private void clue(ServerPlayerEntity p,String id){
+  if(!duo()||!personal(p).vote.isEmpty()||!personal(p).clues.add(id))return;
+  save();card(p,id);
+ }
+ private void card(ServerPlayerEntity p,String id){
+  var partner=players().stream().filter(other->other!=p).findFirst();
+  String name=partner.map(other->other.getName().getString()).orElse(roleB(p)?"A":"B");
+  show(p,"Личная находка",evidence(p,id)+"\nВы можете сообщить об этом игроку "+name+" или оставить при себе.",
+    "share/"+id,"Сообщить","close","Не сообщать");
+ }
+ private void journal(ServerPlayerEntity p){
+  var data=new ArrayList<String>();
+  for(String id:personal(p).clues)if(!personal(p).shared.contains(id)){data.add("card/"+id);data.add(id+" · осмотреть");}
+  String notes=personal(p).seen.contains("sole")?"Левый сапог. Две полосы от скобы, как на следе под окном.\n":"";
+  var cache=supply();
+  String reserve="reserve."+state.cycle;
+  if(cache!=null&&personal(p).seen.contains(reserve)&&!state.events.contains(reserve))notes+=cache.hint()+"\n";
+  show(p,"Личный журнал",notes+(data.isEmpty()?"Все доступные находки просмотрены.":"Выбери находку для раскрытия."),data.toArray(String[]::new));
+ }
+ private void select(ServerPlayerEntity p,String nonce,String index){
+  if(!member(p)||!ready()||!state.ending.isEmpty())return;
+  Offer offer=offers.get(p.getUuid());if(offer==null||!offer.nonce.equals(nonce))return;
+  String op=offer.choices.get(index);if(op==null)return;offers.remove(p.getUuid());
+  var data=personal(p);if(!data.vote.isEmpty())return;
+  if(op.startsWith("tape/")){
+   if(state.cycle!=9||state.step!=1||state.delayed.containsKey("signal2")||
+      !p.canInteractWithBlockAt(point(9,"panel"),0))return;
+   if(op.equals("tape/off"))completeBeat(SignalScript.beats(9).get(1));
+   else if(op.equals("tape/replay")){
+    for(int i=0;i<3;i++){
+     setSwitch(point(9,"panel").add(i-1,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+     state.delayed.put("signal"+i,1+i*12);
+    }
+    save();
+   }
+   return;
+  }
+  if(op.startsWith("share/")){
+   String id=op.substring(6);if(data.clues.contains(id)&&data.shared.add(id)){
+    for(var other:players())if(other!=p)line(other,p.getName().getString(),evidence(p,id));save();}
+  }else if(op.startsWith("card/")){String id=op.substring(5);if(data.clues.contains(id))card(p,id);}
+  else if(op.startsWith("knock/")&&state.cycle==10&&!duo()){
+   if(data.rhythm!=0||!near(p,knockDoor(),6))return;
+   data.rhythm=Integer.parseInt(op.substring(6));
+   sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,1);
+   state.delayed.put("knock",data.rhythm*2+5);save();
+  }else if(op.startsWith("choose/")&&state.cycle==10){
+   boolean first=op.endsWith("first");
+   show(p,"Подтвердить решение",duo()?(first?"Фиксатор удержит створку напарника. Твоя зависит от его решения.":"Фиксатор направит привод на твою створку. Соседняя может остаться закрытой."):(first?"Выйти на дорогу?":"Дождаться человека за дверью?"),first?"commit/first":"commit/second","Подтвердить","close","Вернуться");
+  }else if(op.startsWith("commit/")&&state.cycle==10&&near(p,point(10,"entry"),18)){
+   data.vote=op.substring(7);save();if(players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();
+  }
+ }
+ private void finale(ServerPlayerEntity p){
+  if(!personal(p).vote.isEmpty())return;
+  show(p,"Старый выезд",duo()?"Общий привод. Один фиксатор на человека. Два одновременных запроса собственного прохода блокируют общий привод.":"Один фиксатор на две двери. Чтобы впустить отставшего, придётся остаться внутри и придержать дверь.",
+   "choose/first",duo()?"Удержать выход для напарника":"Открыть выезд и выйти на дорогу",
+   "choose/second",duo()?"Забрать проход себе и закрыть за собой":"Открыть боковую дверь и дождаться человека");
+ }
+ private BlockPos knockDoor(){
+  return point(10,sites.get("10").containsKey("knock")?"knock":"right");
+ }
+ private void setSwitch(BlockPos position,Block expected,net.minecraft.state.property.BooleanProperty property,boolean enabled){
+  var world=server.getOverworld();
+  var block=world.getBlockState(position);
+  if(block.isOf(expected))world.setBlockState(position,block.with(property,enabled),Block.NOTIFY_ALL);
+ }
+ private void gate(String side,boolean open){
+  for(int offset=-1;offset<=1;offset++){
+   setSwitch(point(10,side).add(offset,-1,4),Blocks.SPRUCE_FENCE_GATE,FenceGateBlock.OPEN,open);
+  }
+ }
+ private void finish(){
+  var group=players();long trust=group.stream().filter(p->personal(p).vote.equals("first")).count();
+  state.ending=SignalScript.ending(duo(),(int)trust);
+  state.closingTicks=1;state.curtainAt=0;state.revealX=0;state.delayed.clear();offers.clear();
+  for(var p:group)packet(p,6,"");
+  sound(point(10,"left"),SoundEvents.BLOCK_LEVER_CLICK,.78f);
+  if(duo())sound(point(10,"right"),SoundEvents.BLOCK_LEVER_CLICK,.95f);
+  if(state.ending.equals("S2"))setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,true);
+  for(var p:group){
+   boolean exits=state.ending.equals("S1")||state.ending.equals("D1")||
+       state.ending.equals("D2")&&personal(p).vote.equals("second");
+   gate(roleB(p)?"right":"left",exits);
+  }
+  save();
+ }
+ private boolean road(ServerPlayerEntity p){
+  return state.ending.equals("S1")||state.ending.equals("D1")||
+     state.ending.equals("D2")&&personal(p).vote.equals("second");
+ }
+ private void stage(ServerPlayerEntity p,int t){
+  var world=server.getOverworld();
+  boolean right=roleB(p);
+  if(t==2){
+   if(state.ending.equals("S2"))p.teleport(world,8299.5,73,9482.5,0,15);
+   else p.teleport(world,right?8308.9:8304.1,73,9481.5,0,4);
+  }
+  if(t==20&&road(p)){
+   if(Files.isRegularFile(folder.resolve("whiteout-dawn-v1")))
+    p.teleport(world,8250.5,73,9656.25+(state.ending.equals("D1")?(right?.75:-.75):0),-65,13);
+   else teleport(p,point(10,"road"));
+  }
+  if(t==28&&state.ending.equals("S2")){
+   setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
+   sound(knockDoor(),SoundEvents.BLOCK_IRON_DOOR_CLOSE,.8f);
+   p.teleport(world,8310.5,72.1,8315.25,0,7);
+  }
+ }
+ private void direct(ServerPlayerEntity p,int t){
+  String id=state.ending,side=roleB(p)?"1":"0";
+  if(t==3)packet(p,9,id.equals("S2")?"s2_threshold":id.equals("D3")?"10_locked_"+side:"10_gate_"+side);
+  if(t==26&&road(p)&&p.getZ()>9600)packet(p,9,id.equals("D2")?"d2_waiting":"dawn");
+  if(t==32&&id.equals("S2"))packet(p,9,"s2_window");
+  if(t==32&&id.equals("D2")&&!road(p))packet(p,9,"10_alone_"+side);
+  if(state.curtainAt>0&&t==state.curtainAt-32&&(id.equals("S1")||id.equals("D1")))
+   packet(p,9,id.equals("S1")?"s1_prints":"d1_prints");
+ }
+ private void frame(ServerPlayerEntity p,int t){
+  String self=p.getUuidAsString();
+  String other=duo()?(roleB(p)?state.a:state.b):self;
+  packet(p,7,String.join("|",state.ending,""+t,""+state.curtainAt,""+road(p),self,other,""+roleB(p),""+state.revealX));
+ }
+ private void yardSound(BlockPos at){
+  sound(at,state.events.contains("yard.gate")?SoundEvents.BLOCK_FENCE_GATE_OPEN:
+    SoundEvents.BLOCK_SNOW_STEP,.85f);
+ }
+ private void closing(){
+  if(state.closingTicks==0||!ready())return;
+  int t=++state.closingTicks;
+  String id=state.ending;
+  var group=players();
+  for(var p:group)stage(p,t);
+  if(t==9&&id.equals("S1"))sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,.8f);
+  if(id.equals("S2")){
+   if(t==7)for(var p:group)if(personal(p).seen.contains("thermos"))line(p,"Я","Я же его с собой забрал.");
+   if(t==12||t==17)sound(knockDoor(),SoundEvents.BLOCK_MUD_STEP,.68f);
+   if(t==49)for(var p:group)if(personal(p).seen.contains("worker"))line(p,"Я","Илья, я у проходной. Открой.");
+   if(t==79)sound(point(1,"start"),SoundEvents.BLOCK_LEVER_CLICK,.8f);
+  }
+  if(id.equals("D3")){
+   if(t==32)yardSound(point(10,"road"));
+   if(t==44)yardSound(point(10,"entry"));
+  }
+  if(id.equals("D2")&&t==35)for(var p:group)
+   if(!road(p)&&personal(p).seen.contains(roleB(p)?"call":"reply"))
+    line(p,"Из коридора",roleB(p)?"Я у тебя.":"Я здесь.");
+  if(state.curtainAt==0){
+   state.curtainAt=switch(id){
+    case "S1"->t>=144||t>=85&&group.getFirst().getX()>=8370&&group.getFirst().getZ()>9600?t+42:0;
+    case "S2"->76;
+    case "D1"->t>=96||t>=56&&group.stream().anyMatch(p->p.getZ()>9600&&p.getX()>8320)?t+36:0;
+    case "D2"->76;
+    default->54;
+   };
+  }
+  if(state.curtainAt!=0&&state.revealX==0){
+   state.revealX=group.stream().mapToDouble(ServerPlayerEntity::getX).min().orElse(8250)+2;
+   save();
+  }
+  if(t%2==0||state.curtainAt==t+42||state.curtainAt==t+36)for(var p:group)frame(p,t);
+  for(var p:group)direct(p,t);
+  if(id.equals("S1")&&state.curtainAt>0&&t>state.curtainAt-33&&t<state.curtainAt-3&&t%3==0){
+   var p=group.getFirst();
+   server.getOverworld().playSound(null,p.getBlockPos().east(4),SoundEvents.BLOCK_SNOW_STEP,SoundCategory.BLOCKS,.45f,.82f);
+  }
+  if(t==20||t==28)checkpoint=true;
+  if(t==28||t%20==0)save();
+  if(state.curtainAt>0&&t>=state.curtainAt+32){
+   for(var p:group)packet(p,8,"");
+   state.closingTicks=0;save();checkpoint=true;
+  }
+ }
+ private void teleport(ServerPlayerEntity p,BlockPos pos){p.teleport(server.getOverworld(),pos.getX()+.5,pos.getY(),pos.getZ()+.5,p.getYaw(),p.getPitch());}
+ private void completeBeat(SignalScript.Beat beat){
+  int c=state.cycle,k=state.step++;
+  if(c==4&&k==2){original("call","Я",beat.text());reply();later("radio",12);later("splice",25);}
+  else if(c!=2||k!=1)say(beat.speaker(),beat.text());
+  
+  if(c==2&&k==1){later("yard",5);later("millStart",15);}
+  if(c==3&&k==1){sound(point(3,"call"),SoundEvents.BLOCK_LEVER_CLICK,.8f);repeat("thermos","Из цеха",LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());original("worker","Громкоговоритель","Илья, я у проходной. Открой.");}
+  if(c==4&&k==1)for(var p:players())if(near(p,point(4,"clue"),5))packet(p,9,"04_log");
+  if(c==4&&k==1)say("Журнал Ильи","23:05. Увёл смену по старой линии. Отметил столбы белым. Один отстал. Вернусь за ним. Компас оставил в бочке у входа.");
+  if(c==4&&k==2&&duo())for(var p:players())if(!roleB(p))clue(p,"04_A");
+  if(c==5&&k==0||c==8&&k==0)spawnActor(beat.point());
+  if(c==5&&k==1||c==8&&k==1)removeActor();
+  if(c==6&&k==0){sound(point(c,"light"),SoundEvents.BLOCK_LEVER_CLICK,1);later("beam",12);}
+  if(c==7&&k==0)say("На стене","Два рычага, два гнезда. Пока держишь рычаг, открыта соседняя створка. Рядом можно проверить вызов.");
+  if(c==8&&k==1){
+   var door=point(8,"entry");
+   var block=server.getOverworld().getBlockState(door);
+   if(block.getBlock() instanceof DoorBlock){
+    setSwitch(door,block.getBlock(),DoorBlock.OPEN,false);
+    sound(door,SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,1);
+   }
+  }
+  if(c==8&&k==0){later("secondCall",17);later("run",26);}
+  if(c==9&&k==0){
+   for(var p:players())if(near(p,point(9,"entry"),7))packet(p,9,"09_tape");
+   for(int index=0;index<3;index++)state.delayed.put("signal"+index,1+index*12);
+  }
+  if(c==9&&k==1){
+   for(int index=0;index<3;index++){
+    state.delayed.remove("signal"+index);
+    setSwitch(point(9,"panel").add(index-1,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+   }
+  }
+  if(c==6&&k==1)later("windowCall",6);
+  if(c==6&&k==2){sound(point(c,"window"),SoundEvents.BLOCK_GLASS_BREAK,1);repeat("thermos","Телевизор","Обещал же…");repeat("worker","Телевизор","Открой.");later("handle",11);}
+  if(c==8&&k==0)repeat("worker","Из леса","Илья, я у проходной. Открой.");
+  if(c==9&&k==1){if(duo())for(var p:players())if(roleB(p))line(p,"Индикатор","Передача отключена.");sound(point(9,"panel"),SoundEvents.BLOCK_IRON_DOOR_CLOSE,.6f);later("recorder",12);}
+  if(c==9&&k==2)say("Под дверью","На стекле оттаял след ладони. Под ним борозда от левой ноги. На полу лежит фиксатор.");
+  if(c==9&&k==2&&duo())for(var p:players())if(!roleB(p)){if(personal(p).seen.contains("reply"))line(p,"За дверью","Я здесь.");clue(p,"09_A");}
+  if(c==10&&k==0){
+   if(duo()){for(var p:players())if(!roleB(p)&&personal(p).seen.contains("reply"))line(p,"Из-за двери","Я здесь.");}
+   else{
+    if(personal(players().getFirst()).seen.contains("sole"))say("Я","Если это ты… я всё-таки пришёл.");
+    if(state.events.contains("model.call")){sound(knockDoor(),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.8f);later("doorBell",2);}
+    else say("Боковая дверь","Рычажок по ту сторону стекла качнулся.");
+    say("Я","Ты меня слышишь?");
+   }
+  }
+  save();
+ }
+ private void spawnActor(String key){
+  removeActor();int zOff=state.cycle==5?18:12;BlockPos base=point(state.cycle,key).add(0,0,zOff);
+  var actor=new ArmorStandEntity(server.getOverworld(),base.getX()+.5,base.getY(),base.getZ()+.5);
+  actor.setNoGravity(true);actor.setInvulnerable(true);actor.setSilent(true);
+  actor.equipStack(EquipmentSlot.HEAD,new ItemStack(Items.WITHER_SKELETON_SKULL));
+  actor.equipStack(EquipmentSlot.CHEST,new ItemStack(Items.NETHERITE_CHESTPLATE));
+  actor.equipStack(EquipmentSlot.LEGS,new ItemStack(Items.NETHERITE_LEGGINGS));
+  actor.equipStack(EquipmentSlot.FEET,new ItemStack(Items.NETHERITE_BOOTS));
+  actor.addCommandTag("whiteout_signal_echo");
+  var group=players();
+  if(!group.isEmpty()){
+   var target=group.getFirst();
+   float yaw=(float)(Math.toDegrees(Math.atan2(target.getZ()-actor.getZ(),target.getX()-actor.getX()))-90.0);
+   actor.setYaw(yaw);
+  }
+  if(server.getOverworld().spawnEntity(actor))state.actor=actor.getUuid();
+ }
+ private void removeActor(){
+  if(state.actor!=null){var e=server.getOverworld().getEntity(state.actor);if(e!=null)e.discard();state.actor=null;}
+ }
+ private void moveActor(){
+  if(state.actor==null)return;var entity=server.getOverworld().getEntity(state.actor);if(entity==null)return;
+  var group=players();if(group.isEmpty())return;
+  var p=group.stream().min(Comparator.comparingDouble(entity::squaredDistanceTo)).orElseThrow();
+  var dir=p.getPos().subtract(entity.getPos());double distance=dir.length();
+  if(distance>0.05){
+   float yaw=(float)(Math.toDegrees(Math.atan2(dir.z,dir.x))-90.0);
+   entity.setYaw(yaw);
+  }
+  if(state.cycle==8){
+   if(++state.chaseTicks<9)return;
+   if(distance<2.2&&state.failures<2){
+    teleport(p,point(8,"chase"));state.failures++;state.chaseTicks=0;entity.setPosition(p.getX(),p.getY(),p.getZ()-12);save();
+   }else if(distance>2){
+    double speed=state.failures<2?0.27:0.21;
+    var next=entity.getPos().add(dir.normalize().multiply(speed));
+    entity.setPosition(next.x,next.y,next.z);
+   }
+  }else if(state.cycle==5&&distance>6.0&&p.getVelocity().horizontalLengthSquared()>.0001){
+   var next=entity.getPos().add(dir.normalize().multiply(0.18));
+   entity.setPosition(next.x,next.y,next.z);
+  }
+ }
+ private void delayed(){
+  var iterator=state.delayed.entrySet().iterator();
+  while(iterator.hasNext()){
+   var event=iterator.next();int ticks=event.getValue()-1;event.setValue(ticks);
+   if(event.getKey().equals("knock")&&ticks>0){
+    int rhythm=personal(players().getFirst()).rhythm;
+    if(ticks>=rhythm+6||ticks>=3&&ticks<rhythm+3)sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,1);
+    if(ticks==1)server.getOverworld().playSound(null,knockDoor(),SoundEvents.BLOCK_WOOD_HIT,SoundCategory.BLOCKS,.25f,1f);
+   }
+   if(ticks>0)continue;
+   switch(event.getKey()){
+    case "yard"->{
+     if(!state.events.contains("yard.gate"))state.events.add("yard.walk");
+     yardSound(point(2,"house"));say("Я",state.events.contains("yard.gate")?"Стой… Калитка скрипнула ещё раз. Внутри дома.":"Я остановился. А в доме кто-то ещё идёт.");
+    }
+    case "probe"->sound(point(4,"model"),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),1);
+    case "millStart"->{sound(point(2,"gate"),SoundEvents.BLOCK_PISTON_EXTEND,.55f);say("Я","Лесопилка заработала. Может, там знают, где рыбак. Пойду по дороге за штабелем.");}
+    case "radio"->{playback("call","Динамик");setSwitch(point(4,"model").south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);}
+    case "splice"->{
+     setSwitch(point(4,"model").south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+     repeat("call","Динамик","Я у тебя.");repeat("worker","Динамик","Открой.");
+    }
+    case "beam"->{
+     for(var p:players())if(near(p,point(6,"light"),6))packet(p,9,"06_beam");
+     var light=point(6,"light");
+     var lever=server.getOverworld().getBlockState(light);
+     if(lever.isOf(Blocks.LEVER))setSwitch(light.south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,lever.get(LeverBlock.POWERED));
+     sound(light,SoundEvents.BLOCK_LEVER_CLICK,.7f);
+    }
+    case "windowCall"->{
+     if(!duo()){
+      if(personal(players().getFirst()).seen.contains("postFigure"))say("Я","Куртка была точь-в-точь моя…");
+      else say("За окном","Полоса света снова скользит по забору.");
+     }
+     else for(var p:players())if(!roleB(p)){
+      if(personal(p).seen.contains("reply")){line(p,"Со стороны поста","Я здесь.");personal(p).seen.add("postVoice");}
+      if(personal(p).seen.contains("postVoice")||personal(p).seen.contains("postFigure"))clue(p,"06_A");
+     }
+    }
+    case "handle"->sound(point(6,"window").west().south(3),SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,.65f);
+    case "secondCall"->playback("worker","Совсем рядом");
+    case "run"->say("Я",duo()?"Да беги ты, беги!":"Давай, ноги, давайте…");
+    case "recorder"->{
+     if(!duo())repeat("worker","Со стороны боковой двери","Открой.");
+     else for(var p:players())if(roleB(p)&&near(p,point(9,"clue"),5))clue(p,"09_B");
+    }
+    case "doorBell"->sound(knockDoor(),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),1.2f);
+    case "modelBell"->sound(point(7,"model"),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),1.2f);
+    case "releaseModel"->{
+     setSwitch(point(7,"model").west().up(),Blocks.SPRUCE_FENCE_GATE,FenceGateBlock.OPEN,false);
+     if(needsModel()&&state.events.remove("model.first"))say("Я","Не успел. Попробую ещё раз с центрального.");
+    }
+    case "signal0","signal1","signal2"->{
+     int index=Integer.parseInt(event.getKey().substring(6));
+     playback(new String[]{"thermos","worker","call"}[index],new String[]{"Дом · запись","Цех · запись","Пост · запись"}[index]);
+     setSwitch(point(9,"panel").add(index-1,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);
+    }
+    case "model"->{
+     if(sites.get("7").containsKey("replica")){
+      var model=server.getOverworld().getBlockState(point(7,"model"));
+      if(model.isOf(Blocks.LEVER))setSwitch(point(7,"replica"),Blocks.LEVER,LeverBlock.POWERED,model.get(LeverBlock.POWERED));
+     }
+     for(var p:players())if(roleB(p))clue(p,"07_B");
+    }
+    case "glass"->{for(var p:players())if(roleB(p))clue(p,"10_B");}
+    case "knock"->{for(var p:players()){
+     line(p,"Из-за двери","Потише. Я тебя и так слышу.");
+     if(state.events.remove("exit.pending")&&near(p,point(10,"left"),6))finale(p);
+    }}
+   }
+   iterator.remove();save();
+  }
+ }
+ private boolean trail(){return sites.get("3").containsKey("breaker");}
+ private boolean needsModel(){return trail()&&state.cycle==7&&state.step==2&&!state.events.contains("model.tested");}
+ private boolean needsPower(){return trail()&&state.cycle==3&&state.step==1&&!state.events.contains("mill.feed");}
+ private int lastPull=-20;
+ private int pulls;
+ private boolean trailUse(ServerPlayerEntity p,BlockPos pos){
+  if(!trail()||!member(p)||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return false;
+  var block=server.getOverworld().getBlockState(pos);
+  if(state.cycle==2&&state.step<2&&block.getBlock() instanceof FenceBlock&&pos.isWithinDistance(point(2,"gate"),6)&&Math.abs(pos.getZ()-point(2,"gate").getZ())>=2){
+   var beats=SignalScript.beats(2);
+   if(state.step==0)completeBeat(beats.get(0));
+   state.events.add("yard.walk");completeBeat(beats.get(1));return true;
+  }
+  if(state.cycle==2&&state.step<2&&pos.equals(point(2,"gate"))&&block.getBlock() instanceof FenceGateBlock){
+   if(state.clock-lastPull<2)return true;
+   lastPull=state.clock;
+   sound(pos,SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,.6f);
+   if(++pulls<3){p.sendMessage(Text.literal("Примёрзла. Потяни ещё раз ("+pulls+"/3)"),true);return true;}
+   setSwitch(pos,block.getBlock(),FenceGateBlock.OPEN,true);
+   state.events.add("yard.gate");
+   var beats=SignalScript.beats(2);
+   if(state.step==0)completeBeat(beats.get(0));
+   completeBeat(beats.get(1));return true;
+  }
+  if(state.cycle==3&&pos.equals(point(3,"breaker"))){
+   if(state.step>=2)return true;
+   if(state.step==0)completeBeat(SignalScript.beats(3).get(0));
+   if(state.events.add("mill.feed")){
+    setSwitch(pos,Blocks.LEVER,LeverBlock.POWERED,true);
+    sound(pos,SoundEvents.BLOCK_LEVER_CLICK,1);
+    say("Я","Загорелась. Теперь можно вызвать смену.");save();
+   }
+   return true;
+  }
+  if(state.cycle==3&&pos.equals(point(3,"call"))&&!state.events.contains("mill.feed")){
+   if(state.step==0)completeBeat(SignalScript.beats(3).get(0));
+   p.sendMessage(Text.literal("Нет питания. Автомат снаружи у входа."),true);return true;
+  }
+  if(needsModel()){
+   if(pos.equals(point(7,"model"))){
+    state.events.add("model.first");save();
+    p.sendMessage(Text.literal("Щёлкнуло. Восемь секунд на соседний рычаг."),true);
+   }else if(pos.equals(point(7,"replica"))){
+    if(!state.events.contains("model.first")){p.sendMessage(Text.literal("Сначала рычаг в центре."),true);return true;}
+    state.events.add("model.tested");sound(pos,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.8f);
+    say("Я","Ага. С моей стороны открывается чужая калитка.");save();
+   }
+  }
+  return false;
+ }
+ private final Set<String> notified=new HashSet<>();
+ private boolean checkpoint;
+ private final Set<UUID> openedSupplies=new HashSet<>();
+ private void syncCheckpoint(){
+  if(!checkpoint||failed)return;
+  checkpoint=false;
+  server.saveAll(false,true,false);
+ }
+ private void compass(ServerPlayerEntity p,BlockPos pos){
+  int n=state.cycle;
+  if(n<4||n>9||state.events.contains("compass.found"))return;
+  boolean desk=(n==4||n==7)&&sites.get(""+n).containsKey("supply")&&pos.equals(point(n,"supply"));
+  if(!desk&&(supply()==null||!pos.equals(supply().note())))return;
+  if(!(server.getOverworld().getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity b)||b.getLootTable()!=null)return;
+  if(state.events.contains("compass.placed."+n))return;
+  for(int i=13;i<b.size();i++)if(b.getStack(i).isEmpty()){
+   var stack=new ItemStack(Items.COMPASS);
+   stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal("Компас Ильи"));
+   b.setStack(i,stack);b.markDirty();state.events.add("compass.placed."+n);save();break;
+  }
+ }
+ private void tick(){
+  if(failed)return;
+  if(!state.ending.isEmpty()){closing();return;}
+  if(state.cycle==1){
+   if(!state.intro)for(var p:server.getOverworld().getPlayers())if(Party.active(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
+    assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
+   if(ready()&&server.getTicks()%4==0)for(var p:players()){
+    giveCompass(p);
+    boolean canExit=LakeStory.canExitLake(p);
+    BlockPos pos=point(1,canExit?"exit":"start");
+    String obj=LakeStory.objective(p);
+    String goal=canExit?"Идти дальше":(obj!=null&&!obj.isEmpty()?obj:"Осмотреть берег озера");
+    packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
+   }
+   return;
+  }
+  if(!ready())return;
+  for(var p:players()){
+   if(p.currentScreenHandler==p.playerScreenHandler&&openedSupplies.remove(p.getUuid()))checkpoint=true;
+   if(state.cycle>=1&&!state.events.contains("compass.found")){
+    for(int i=0;i<p.getInventory().size();i++){
+     var stack=p.getInventory().getStack(i);
+     if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи")){
+      state.events.add("compass.found");save();checkpoint=true;
+      say("Я","Стрелка крутится… Стой. Кажется, она ведёт дальше.");break;
+     }
+    }
+   }
+  }
+  state.clock++;delayed();moveActor();ambient();var beats=SignalScript.beats(state.cycle);
+  if(state.step<beats.size()){
+   var beat=beats.get(state.step);var target=point(state.cycle,beat.point());
+   boolean together=(state.cycle==5||state.cycle==8)&&beat.point().equals("entry")||state.cycle==10;
+   int radius=switch(beat.point()){case "window","side"->2;case "cabin","gate"->3;default->5;};
+   boolean entered=together?players().stream().allMatch(p->near(p,target,8)):players().stream().anyMatch(p->near(p,target,radius));
+   if(state.cycle==9&&beat.point().equals("side")){
+    // The track lies east of the double door. The old radius reached through both leaves.
+    entered=players().stream().anyMatch(p->near(p,target,2)&&p.getX()>=target.getX()
+      &&p.getY()>=target.getY()-.5&&p.getY()<target.getY()+1.5);
+   }
+   if(state.cycle==8&&beat.point().equals("entry")){
+    entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
+      &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
+   }
+   if(state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Потянуть калитку или осмотреть забор сбоку"),true);}
+   if(state.cycle==2&&state.step==0&&players().stream().anyMatch(p->near(p,point(2,"gate"),10)))entered=true;
+   if(state.cycle==2&&state.step==1)entered=false;
+   
+   if(state.cycle==6&&duo()&&beat.point().equals("cabin"))entered=players().stream().anyMatch(p->roleB(p)&&near(p,target,5));
+   if(needsPower()&&players().stream().anyMatch(p->near(p,point(3,"breaker"),6))&&!server.getOverworld().getBlockState(point(3,"breaker")).isOf(Blocks.LEVER)){
+    state.events.add("mill.feed");save();
+   }
+   if(!beat.use()&&entered){completeBeat(beat);return;}
+
+  }
+  if(needsModel()&&players().stream().anyMatch(p->near(p,point(7,"model"),6))&&
+     (!server.getOverworld().getBlockState(point(7,"model")).isOf(Blocks.LEVER)||!server.getOverworld().getBlockState(point(7,"replica")).isOf(Blocks.LEVER))){
+   state.events.add("model.tested");save();
+  }
+  if(state.cycle>=1&&state.events.contains("compass.found")&&state.clock%4==0)for(var p:players()){
+   String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
+   boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
+   BlockPos pos=knock?knockDoor():point(state.cycle,key);
+   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Идти дальше";
+   if(trail()&&state.cycle==2&&state.step==1)goal="Потянуть калитку или осмотреть забор сбоку";
+   if(needsPower()){pos=point(3,"breaker");goal="Подать питание на вызов";}
+   if(needsModel()){
+    boolean second=state.events.contains("model.first");
+    pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Потянуть рычаг в центре макета";
+   }
+   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Послать контрольный тон":
+    state.delayed.containsKey("probe")?"Слушай, когда вернётся тон":"Сигнал вернулся. Нажми передачу";
+   if(state.cycle==6&&state.step==1&&near(p,point(6,"light"),5)&&!personal(p).seen.contains("beam.window")){
+    pos=point(6,"window");goal="Посмотри вниз на окно в луче";
+   }
+   if(knock)goal="Постучать в боковую дверь";
+   if(!personal(p).vote.isEmpty()){p.sendMessage(Text.literal("Решение принято. Ждём напарника."),true);continue;}
+   if(state.cycle==6&&duo()&&state.step==1&&!roleB(p))goal="Осмотреть дом и дождаться напарника";
+   if(state.cycle==9&&state.delayed.containsKey("signal2"))goal="Прослушать три записи";
+   packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
+  }
+ }
+ private void glint(BlockPos pos){
+  server.getOverworld().spawnParticles(net.minecraft.particle.ParticleTypes.END_ROD,
+   pos.getX()+.5,pos.getY()+.6,pos.getZ()+.5,2,.09,.09,.09,0);
+ }
+ private boolean sight(ServerPlayerEntity p,BlockPos pos){
+  return p.getRotationVec(1).dotProduct(pos.toCenterPos().subtract(p.getEyePos()).normalize())>.965;
+ }
+ private final SupplyCache[] supplies=new SupplyCache[11];
+ private SupplyCache supply(){
+  int n=state.cycle;
+  if(n<2||n>10||!trail())return null;
+  if(supplies[n]==null)supplies[n]=SupplyCache.at(n);
+  return supplies[n];
+ }
+ private void search(ServerPlayerEntity player,BlockPos pos){
+  var cache=supply();
+  if(cache==null||player.isSneaking()||player.isSpectator())return;
+  String key="reserve."+state.cycle;
+  if(state.events.contains(key))return;
+  var world=server.getOverworld();
+  if(pos.equals(cache.note())&&world.getBlockState(pos).isOf(Blocks.BARREL)){
+   if(!personal(player).seen.add(key))return;
+   packet(player,10,cache.hint());
+   save();
+  }else if(pos.equals(cache.barrel())){
+   var box=cache.container(world);
+   if(box==null)return;
+   boolean empty=box.getLootTable()==null&&box.isEmpty();
+   state.events.add(key);
+   save();
+   if(empty&&!failed){
+    box.setStack(13,new ItemStack(cache.item()));
+    box.markDirty();
+   }
+  }
+ }
+ private void fieldHints(){
+  int c=state.cycle;
+  if(state.clock%2!=0)return;
+  var cache=supply();
+  if(cache!=null&&state.clock%8==0&&!state.events.contains("reserve."+c)){
+   for(var p:players()){
+    int range=personal(p).seen.contains("reserve."+c)?12:5;
+    if(near(p,cache.barrel(),range)&&sight(p,cache.barrel())&&cache.container(server.getOverworld())!=null){
+     glint(cache.boiler()?cache.barrel().north():cache.barrel().east());break;
+    }
+   }
+  }
+  if(c==3&&state.step==1&&trail()&&!needsPower())glint(point(3,"call"));
+  if(c==5&&state.step==0){
+   for(int i:new int[]{1,4,7}){
+    String key="stripe"+i;
+    if(!sites.get("5").containsKey(key))continue;
+    var post=point(5,key);
+    for(var p:players())if(near(p,post,17)){
+     glint(post.up(2));
+     if(near(p,post,6)&&personal(p).seen.add(key)){
+      sound(post,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.65f+i*.08f);
+      save();
+     }
+     break;
+    }
+   }
+  }
+  if(c==6&&state.step==1&&!state.delayed.containsKey("beam")){
+   var tower=point(6,"light");var window=point(6,"window").up(2);
+   for(var p:players())if(near(p,tower,5)&&sight(p,window)){
+    glint(window);
+    inspect(p,"beam.window","Прожектор","В луче видна рама. За стеклом на секунду мелькнул рукав.");
+   }
+  }
+  if(c==8&&state.step==1&&state.clock%4==0){
+   var door=point(8,"entry");
+   if(players().stream().anyMatch(p->near(p,door,24))){
+    glint(door.up(2));
+    sound(door,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),1.25f);
+   }
+  }
+ }
+ private void ambient(){
+  fieldHints();
+  int c=state.cycle;
+  if(c==4&&state.step==3)reply();
+  if(c==5&&state.step==1&&state.actor==null&&state.events.add("extra.step")){
+   say("Я","Блядь. Только не оборачивайся.");save();
+  }
+  if(c==3&&state.step==1&&state.clock%7==0)sound(point(3,"mill"),SoundEvents.BLOCK_PISTON_CONTRACT,.6f);
+  if(c==6&&state.step>=2&&state.clock%12==0&&players().stream().anyMatch(p->near(p,point(6,"window"),4))&&state.events.add("tea")){
+   say("Стол","На столе одна чашка. Рядом с сахарницей лежит вторая ложка.");save();
+  }
+  if(c==8&&state.step==1&&players().stream().anyMatch(p->Math.abs(p.getX()-point(8,"chase").getX())>16&&near(p,point(8,"chase"),37))&&state.events.add("detour")){
+   repeat("worker","За деревьями","Я у проходной.");save();
+  }
+  if(c==10&&duo()&&state.step==1){
+   for(var p:players())if(!roleB(p)&&personal(p).vote.isEmpty()&&!personal(p).clues.contains("10_A")&&near(p,point(10,"clue"),6)){
+    for(var other:players())if(roleB(other)&&near(other,point(10,"clue"),6)&&p.getRotationVec(1).dotProduct(other.getEyePos().subtract(p.getEyePos()).normalize())>.9)question(p);
+   }
+  }
+ }
+ private void question(ServerPlayerEntity p){
+  if(roleB(p)||!duo()||!personal(p).vote.isEmpty()||personal(p).clues.contains("10_A"))return;
+  line(p,"Из-за двери","А кого ты тогда видишь?");clue(p,"10_A");
+ }
+ private void inspect(ServerPlayerEntity p,String key,String speaker,String text){
+  if(personal(p).seen.add(key)){line(p,speaker,text);save();}
+ }
+ private void use(ServerPlayerEntity p,BlockPos pos){
+  if(!member(p)||state.cycle<2||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return;
+  int c=state.cycle;var beats=SignalScript.beats(c);
+  if(!personal(p).vote.isEmpty())return;
+  if(server.getOverworld().getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity){
+   openedSupplies.add(p.getUuid());compass(p,pos);
+  }
+  search(p,pos);
+  if(c==2&&pos.isWithinDistance(point(2,"gate"),8)&&server.getOverworld().getBlockState(pos).getBlock() instanceof FenceGateBlock
+      &&!state.events.contains("yard.walk")&&state.events.add("yard.gate")){
+   state.delayed.put("yard",5);save();
+  }
+  if(c==3&&pos.isWithinDistance(point(3,"call"),4)&&server.getOverworld().getBlockState(pos).isOf(Blocks.GLASS))
+   inspect(p,"studs","Я","Я его минут десять назад своими руками завёл. А тут одни шпильки.");
+  if(c==4&&(pos.equals(point(4,"model").down())||pos.equals(point(4,"clue").south(2))))
+   inspect(p,"spare","Я","Илья всегда запасное держал. Даже если сам без ничего оставался.");
+  if(c==6&&state.step>=2){
+   if(pos.equals(point(6,"window").east().south(4)))inspect(p,"mittens","Я","Это он мне зимой зашивал. Я их у него и оставил.");
+   if(pos.equals(point(6,"window").west().south(3))||pos.equals(point(6,"window").west().south(3).up()))
+    inspect(p,"sole","Личный журнал","Левый сапог. На подошве две полосы от скобы. Такие же на снегу.");
+  }
+  if(c==8&&duo()&&pos.equals(point(8,"panel"))){
+   setSwitch(pos.add(-4,1,-3),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);
+   inspect(p,"lamp","Станция","Включён свет у входа.");
+  }
+  if(c==10&&state.step==1&&duo()&&(pos.equals(knockDoor())||pos.equals(knockDoor().up())||pos.equals(point(10,"clue"))))question(p);
+  if(c==9&&state.step==1&&pos.equals(point(9,"panel"))&&state.delayed.containsKey("signal2")){
+   p.sendMessage(Text.literal("Идёт воспроизведение. Дождись третьей лампы."),true);return;
+  }
+  if(c==4&&state.step==2&&pos.equals(point(4,"model"))){
+   if(state.events.add("radio.probe")){
+    sound(pos,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),1);
+    later("probe",12);save();
+   }
+   if(state.delayed.containsKey("probe")){
+    p.sendMessage(Text.literal("Контрольный тон. Жди возврата сигнала…"),true);return;
+   }
+  }
+  if(c==9&&state.step==1&&pos.equals(point(9,"panel"))){
+   show(p,"Передатчик","Три записи на ленте. После отключения лента остановится.",
+    "tape/off","Отключить передачу","tape/replay","Прослушать снова");return;
+  }
+  if(state.step<beats.size()){var beat=beats.get(state.step);if(beat.use()&&point(c,beat.point()).equals(pos)){
+   completeBeat(beat);if(c!=4||!roleB(p)||!pos.equals(point(4,"clue")))return;
+  }}
+  if(c==7&&pos.equals(point(7,"model"))){
+   setSwitch(pos.west().up(),Blocks.SPRUCE_FENCE_GATE,FenceGateBlock.OPEN,true);
+   state.delayed.put("releaseModel",32);
+   if(duo()&&roleB(p))state.delayed.put("model",12);
+   if(!duo()){state.events.add("model.call");sound(pos,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.8f);later("modelBell",2);}
+   save();
+   return;
+  }
+  if(duo()&&roleB(p)){
+   if(c==9&&(state.step<2||state.delayed.containsKey("recorder")))return;
+   String key=switch(c){case 4,6,9,10->"clue";default->"";};
+   if(!key.isEmpty()&&point(c,key).equals(pos)){
+    if(c==10){if(!personal(p).clues.contains("10_B")){state.delayed.putIfAbsent("glass",12);save();}}
+    else clue(p,String.format("%02d_B",c));
+   }
+  }
+  if(c==10&&state.step==beats.size()&&(pos.equals(point(10,"left"))||pos.equals(point(10,"right"))||
+      !duo()&&(pos.equals(knockDoor())||pos.equals(knockDoor().up())))){
+   if(!duo()&&personal(p).rhythm==0&&sites.get("10").containsKey("knock")&&!pos.equals(knockDoor())&&!pos.equals(knockDoor().up()))return;
+   if(duo()&&!pos.equals(point(10,roleB(p)?"right":"left")))return;
+   if(!duo()&&personal(p).rhythm==0)show(p,"Боковая дверь","Ты меня слышишь?","knock/2","Постучать дважды","knock/3","Постучать трижды");
+   else if(!state.delayed.containsKey("knock"))finale(p);
+   else if(pos.equals(point(10,"left"))||pos.equals(point(10,"right"))){
+    state.events.add("exit.pending");save();
+    p.sendMessage(Text.literal("Прислушаться к ответу…"),true);
+   }
+  }
+ }
+ public static void thermos(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.state.recordings.put("thermos",p.getName().getString()+"\n"+LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());for(var other:run.players())run.personal(other).seen.add("thermos");run.save();}}
+ public static void first(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.cross(p,1);}}
+ public static void crossRoute(ServerPlayerEntity p,String id){
+  var run=RUNS.get(p.getServer());if(run==null||!id.matches("plot_[0-9]{2}_next"))return;
+  int n=Integer.parseInt(id.substring(5,7));
+  if(n==1&&!LakeStory.canExitLake(p))return;
+  run.cross(p,n);
+ }
+ private void cross(ServerPlayerEntity p,int from){
+  if(!member(p)||state.cycle!=from||failed||!state.ending.isEmpty()||from>=10)return;
+  state.arrivals.add(p.getUuidAsString());
+  checkpoint=true;
+  if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
+   state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
+   for(var member:players())packet(member,6,"");
+   if(state.cycle==2)say("Я","Погоди… Знакомая дорога. Надо дойти до дома, проверить двор.");
+  }
+  save();
+ }
+ public static boolean stopRoute(ServerPlayerEntity p,String id){
+  if(!id.matches("plot_[0-9]{2}_next")||p.isCreative()||p.isSpectator())return false;
+  int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return false;
+  var run=RUNS.get(p.getServer());
+  if(run==null){
+   if(from==1&&!LakeStory.canExitLake(p)){
+    loopBack(p,1);
+    p.sendMessage(net.minecraft.text.Text.literal("Я: Я ещё не разобрался, куда пропал рыбак."),false);
+    return true;
+   }
+   return false;
+  }
+  boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||
+   (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
+    run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
+  if(blocked){
+   if(from==run.state.cycle&&!run.failed&&from<10){
+    loopBack(p,from);
+    if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
+     String reminder=switch(from){
+      case 1->"Я ещё не разобрался, куда пропал рыбак.";
+      case 2->"Стоп. А следы у моей калитки? Надо вернуться и проверить.";
+      case 3->"Я так и не выяснил, откуда этот голос.";
+      case 4->"Надо дождаться ответа по рации.";
+      case 5->"До поста я так и не добрался.";
+      case 6->"Что там было в окне? Надо проверить.";
+      case 7->"Сначала разберусь с приводом калиток.";
+      case 8->"Здесь меня догонят. Надо укрыться на станции.";
+      default->"На станции ещё остались следы.";
+     };
+     run.line(p,"Я",reminder);
+    }
+   }
+  }
+  return blocked;
+ }
+ private static void loopBack(ServerPlayerEntity p,int cycle){
+  var w=p.getServer().getOverworld();
+  double[] pos=switch(cycle){
+   case 1->new double[]{8310.5,72.1,8315.25};
+   case 2->new double[]{8704.5,72.0,8220.5};
+   case 3->new double[]{9088.5,72.0,8220.5};
+   case 4->new double[]{8320.5,72.0,8604.5};
+   case 5->new double[]{8704.5,72.0,8604.5};
+   case 6->new double[]{9088.5,72.0,8604.5};
+   case 7->new double[]{8320.5,72.0,8988.5};
+   case 8->new double[]{8704.5,72.0,8988.5};
+   case 9->new double[]{9088.5,72.0,8988.5};
+   default->new double[]{8310.5,72.1,8315.25};
+  };
+  p.teleport(w,pos[0],pos[1],pos[2],0f,7f);
+  p.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+  p.fallDistance=0;
+  p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.DARKNESS,15,0,false,false,false));
+  p.playSoundToPlayer(net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT,net.minecraft.sound.SoundCategory.AMBIENT,0.35f,0.7f);
+ }
+ static boolean available(MinecraftServer s){var r=RUNS.get(s);return r!=null&&!r.failed;}
+ static java.util.List<ServerPlayerEntity> participants(MinecraftServer s){
+  var r=RUNS.get(s);
+  return s.getPlayerManager().getPlayerList().stream().filter(p->r.member(p)||Party.active(p)&&!p.isSpectator()).toList();
+ }
+ private static void clearCompass(net.minecraft.inventory.Inventory inv){
+  for(int i=0;i<inv.size();i++){
+   var stack=inv.getStack(i);
+   if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи")){
+    inv.removeStack(i);inv.markDirty();
+   }
+  }
+ }
+ private static void giveCompass(ServerPlayerEntity p){
+  var inv=p.getInventory();
+  for(int i=0;i<inv.size();i++){
+   var stack=inv.getStack(i);
+   if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи"))return;
+  }
+  var stack=new ItemStack(Items.COMPASS);
+  stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal("Компас Ильи"));
+  if(!inv.insertStack(stack))p.dropItem(stack,false);
+  inv.markDirty();
+ }
+ static void resetProps(MinecraftServer s,java.util.List<ServerPlayerEntity> party){
+  var r=RUNS.get(s);var w=s.getOverworld();
+  for(var p:party){p.closeHandledScreen();clearCompass(p.getInventory());}
+  for(int n=4;n<=9;n++){
+   var note=SupplyCache.at(n).note();
+   var desk=r.sites.get(""+n).containsKey("supply")?r.point(n,"supply"):note;
+   for(var pos:List.of(note,desk))if(w.getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel&&barrel.getLootTable()==null)clearCompass(barrel);
+  }
+  r.setSwitch(r.point(3,"breaker").add(-4,1,-3),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+  r.setSwitch(r.point(4,"model").south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+  var light=r.point(6,"light");
+  r.setSwitch(light,Blocks.LEVER,LeverBlock.POWERED,false);
+  r.setSwitch(light.south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+  for(String key:List.of("model","replica"))r.setSwitch(r.point(7,key),Blocks.LEVER,LeverBlock.POWERED,false);
+  r.setSwitch(r.point(7,"model").west().up(),Blocks.SPRUCE_FENCE_GATE,FenceGateBlock.OPEN,false);
+  for(int i=-1;i<=1;i++)r.setSwitch(r.point(9,"panel").add(i,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+  r.gate("left",false);r.gate("right",false);
+  r.setSwitch(r.knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
+ }
+ public static void reset(MinecraftServer s){
+  var run=RUNS.get(s);
+  if(run==null)return;
+  if(run.state.cycle==10){
+   run.gate("left",false);
+   run.gate("right",false);run.setSwitch(run.knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
+  }
+  run.removeActor();
+  if(run.trail()){
+   run.pulls=0;run.lastPull=-20;
+   var gate=run.point(2,"gate");var block=s.getOverworld().getBlockState(gate);
+   if(block.getBlock() instanceof FenceGateBlock)run.setSwitch(gate,block.getBlock(),FenceGateBlock.OPEN,false);
+   run.setSwitch(run.point(3,"breaker"),Blocks.LEVER,LeverBlock.POWERED,false);
+  }
+  run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
+  run.state=new State();
+  run.offers.clear();
+  run.save();
+ }
+ public static String sites(ServerWorld w,int cycle){
+  var run=RUNS.get(w.getServer());if(run==null)return "Карта истории не установлена.";
+  var map=run.sites.get(Integer.toString(cycle));if(map==null)return "Свободный участок.";
+  var rows=new ArrayList<String>();map.forEach((key,pos)->rows.add(key+"  "+run.point(cycle,key).toShortString()));return String.join("\n",rows);
+ }
+ static void register(){
+  ServerLifecycleEvents.SERVER_STARTED.register(s->{
+   if(!Files.isRegularFile(s.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
+   try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
+  });
+  ServerLifecycleEvents.SERVER_STOPPING.register(s->{var run=RUNS.remove(s);if(run!=null&&!run.failed)run.save();});
+  ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0){run.tick();run.syncCheckpoint();}});
+  UseBlockCallback.EVENT.register((p,w,hand,hit)->{if(hand==Hand.MAIN_HAND&&p instanceof ServerPlayerEntity sp&&w==sp.getServer().getOverworld()){
+   var run=RUNS.get(sp.getServer());
+   if(run!=null){
+    var pos=hit.getBlockPos();
+    int cycle=run.state.cycle;
+    boolean controlled=run.member(sp)&&(
+     cycle==10&&(pos.equals(run.point(10,"left"))||pos.equals(run.point(10,"right"))||pos.equals(run.knockDoor())||pos.equals(run.knockDoor().up()))||
+     cycle==4&&run.state.step==2&&pos.equals(run.point(4,"model"))||
+     cycle==9&&pos.equals(run.point(9,"panel"))||
+     (cycle==4||cycle==9)&&pos.equals(run.point(cycle,"clue"))||
+     cycle==7&&pos.equals(run.point(7,"notice")));
+    if(run.trailUse(sp,pos))return ActionResult.SUCCESS;
+    if(run.member(sp)&&run.ready()&&!sp.isSneaking()&&!sp.isSpectator()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()){
+     var cache=run.supply();String note="reserve."+cycle;
+     if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)&&!run.state.events.contains(note)&&!run.personal(sp).seen.contains(note)){
+      run.search(sp,pos);return ActionResult.SUCCESS;
+     }
+    }
+    run.use(sp,pos);
+    if(controlled)return ActionResult.SUCCESS;
+   }}return ActionResult.PASS;});
+  CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("whiteout").then(literal("signal")
+   .then(literal("glimpse").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.glimpse(p);return 1;}))
+   .then(literal("journal").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null&&run.member(p)&&run.ready())run.journal(p);return 1;}))
+   .then(literal("answer").then(argument("nonce",StringArgumentType.word()).then(argument("option",StringArgumentType.word()).executes(ctx->{
+    var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.select(p,StringArgumentType.getString(ctx,"nonce"),StringArgumentType.getString(ctx,"option"));return 1;
+   })))))));
+ }
+}

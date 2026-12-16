@@ -1,1 +1,1 @@
-saves/world/** filter=lfs diff=lfs merge=lfs -text
+# Git LFS disabled: saves/world/ is tracked in standard Git for cloud agent compatibility.

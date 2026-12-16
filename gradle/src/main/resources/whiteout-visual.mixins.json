@@ -1,0 +1,37 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.whiteout.power.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ForestHungerMixin", "ZoneHistoryMixin", "PlayerStoryDataMixin", "StoryStoreMixin", "ScopedCheckpointMixin", "ForestCycleMixin"],
+  "client": [
+    "SharedDirectorAccess",
+    "SharedDirectorMixin",
+    "ForestStaminaMixin", "LobbyColdMixin", "RimeOverlayMixin", "LastLightHudMixin",
+    "LobbyBatteryMixin",
+    "MigratedTriggerMixin",
+    "StoryRuntimeAuthorityMixin",
+    "DialogueChoiceAuthorityMixin",
+    "DialogueFontMixin",
+    "ConditionalDialogueMixin",
+    "ZoneEditorToolbarMixin",
+    "ZoneCommitMixin",
+    "WhiteoutButtonMixin",
+    "FieldInputMixin",
+    "ZoneOldShelterMixin",
+    "GlassWipeMouseMixin",
+    "GlassWipeKeyboardMixin",
+    "ZoneScreenAccess",
+    "BackpackScreenMixin",
+    "BackpackSlotAccess",
+    "BackpackHiddenSlotMixin",
+    "BackpackCameraMixin",
+    "BackpackPlayerPoseMixin",
+    "BackpackFreshCameraMixin",
+    "WeatherDepthCaptureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "whiteout-visual-refmap.json"
+}

@@ -1,3 +1,3 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6f2f725411ac506cd47de0da126c6a23f623bee6510e6fa521ea758695142a05
-size 341
+scoreboard players add #clock wo_drive 1
+execute if score #clock wo_drive matches 4.. if score #enabled wo_drive matches 1 as @e[type=minecraft:item_display,tag=whiteout_traffic] at @s unless entity @a[distance=..5] run function whiteout_traffic:step
+execute if score #clock wo_drive matches 4.. run scoreboard players set #clock wo_drive 0

@@ -6,7 +6,7 @@ group = 'dev.whiteout'
 base { archivesName = 'Echo' }
 repositories { mavenCentral() }
 dependencies {
- compileOnly files('../gradle/build/release/Whiteout-3.18.1-1.21.1.jar')
+ compileOnly files('../mods/Whiteout-3.26.0-1.21.1.jar')
  minecraft 'com.mojang:minecraft:1.21.1'
  mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
  modImplementation 'net.fabricmc:fabric-loader:0.18.4'

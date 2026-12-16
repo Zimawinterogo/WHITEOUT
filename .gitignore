@@ -1,6 +1,11 @@
 # Кеши, логи, временные и сборочные артефакты
 audit/
-gradle/
+gradle/.gradle/
+gradle/build/
+gradle/logs/
+gradle/qa/
+gradle/__pycache__/
+gradle/Whiteout-3.12.9-1.21.1.jar
 echo-addon/.gradle/
 echo-addon/build/
 .gradle/
@@ -17,18 +22,21 @@ crash-reports/
 .DS_Store
 Thumbs.db
 
-# Крупные бинарники, моды, релизы, архивы и резервные копии
+# Крупные бинарники, сторонние моды, релизы, архивы и резервные копии
 mods/*.jar
+!mods/Whiteout-3.26.0-1.21.1.jar
+!mods/Echo-1.4.0.jar
 archive_mod/
 releases/
 backups/
-*.jar
 *.zip
+!saves/world/resources.zip
 *.7z
 
-# Бинарные миры Minecraft (хранятся и бэкапятся отдельно от Git)
-saves/
-world/
+# Бинарные миры Minecraft (активный мир saves/world/ отслеживается в Git)
+saves/whiteout_archive*/
+saves/world/session.lock
+/world/
 whiteout-drifts-322/
 whiteout-trail-322/
 
