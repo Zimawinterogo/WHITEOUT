@@ -5,8 +5,29 @@ version = '1.4.0'
 group = 'dev.whiteout'
 base { archivesName = 'Echo' }
 repositories { mavenCentral() }
+
+// Compile against the candidate being integrated, not the installed game copy.
+// An explicit path also supports isolated Echo development and future versions.
+def whiteoutJar = providers.gradleProperty('whiteoutJar')
+    .map { file(it) }
+    .orElse(file('../gradle/build/release/Whiteout-3.26.0-1.21.1.jar'))
+tasks.register('verifyWhiteoutJar') {
+ doLast {
+  def candidate = whiteoutJar.get()
+  if (!candidate.isFile()) throw new GradleException("Missing full Whiteout JAR: ${candidate}. Build the main mod first or pass -PwhiteoutJar=<path>.")
+  new java.util.zip.ZipFile(candidate).withCloseable { zip ->
+   def entry = zip.getEntry('fabric.mod.json')
+   if (entry == null) throw new GradleException("Missing fabric.mod.json in ${candidate}")
+   def metadata = zip.getInputStream(entry).withCloseable { new groovy.json.JsonSlurper().parse(it) }
+   if (metadata.id != 'whiteout' || zip.getEntry('dev/whiteout/power/SignalStory.class') == null)
+    throw new GradleException("Expected the complete Whiteout mod, not an overlay: ${candidate}")
+   println("Echo compile dependency: Whiteout ${metadata.version} at ${candidate}")
+  }
+ }
+}
+tasks.named('compileJava') { dependsOn 'verifyWhiteoutJar' }
 dependencies {
- compileOnly files('../mods/Whiteout-3.26.0-1.21.1.jar')
+ compileOnly files(whiteoutJar)
  minecraft 'com.mojang:minecraft:1.21.1'
  mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
  modImplementation 'net.fabricmc:fabric-loader:0.18.4'
