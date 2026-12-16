@@ -18,9 +18,9 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() 
 // Ask javac for a complete error list in one compile pass, not just the first 100.
 tasks.withType(JavaCompile).configureEach { options.release = 21; options.compilerArgs += ['-Xmaxerrs', '1000'] }
 
-// Restore the seven private recordings from a local 3.12.9 full JAR when the
-// ignored OGG files are absent from a fresh ZIP checkout. Nothing private is
-// committed: extracted files stay under src/main/resources (see .gitignore).
+// Restore the seven private recordings from an existing full local JAR when the
+// ignored OGG files are absent from a fresh checkout. Extracted OGG files stay
+// local under src/main/resources (see .gitignore).
 def privateMusicNames = (1..7).collect { "assets/whiteout/sounds/music_slot_${it}.ogg" }
 def privateMusicSource = providers.gradleProperty('whiteoutMusicSource')
 def locateMusicSource = {
@@ -30,7 +30,10 @@ def locateMusicSource = {
   file('Whiteout-3.12.9-1.21.1.jar'),
   file('build/release/Whiteout-3.12.9-1.21.1.jar'),
   file('release/Whiteout-3.12.9-1.21.1.jar'),
-  file('base/Whiteout-3.12.9-1.21.1.jar')
+  file('base/Whiteout-3.12.9-1.21.1.jar'),
+  // Reuse the existing complete local mod in a clean WHITEOUT checkout.
+  file("../mods/Whiteout-${project.version}-1.21.1.jar"),
+  file('../mods/Whiteout-3.26.0-1.21.1.jar')
  ])
  candidates.find { it.isFile() }
 }
@@ -41,7 +44,7 @@ tasks.register('preparePrivateSoundtrack') {
   if (missing.isEmpty()) return
   def source = locateMusicSource()
   if (source == null) {
-   throw new GradleException('Private soundtrack is not present. Put the original Whiteout-3.12.9-1.21.1.jar in the project root, or run with -PwhiteoutMusicSource="<full path to that JAR>". The seven OGG files are intentionally excluded from Git.')
+   throw new GradleException('Private soundtrack is not present. Keep a complete Whiteout JAR with all seven tracks in ../mods, put the original Whiteout-3.12.9-1.21.1.jar in this Gradle project, or run with -PwhiteoutMusicSource="<full path to that JAR>". The seven OGG files are intentionally excluded from Git.')
   }
   def zip = new java.util.zip.ZipFile(source)
   try {
