@@ -825,12 +825,10 @@ public final class SignalStory {
   int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return false;
   var run=RUNS.get(p.getServer());
   if(run==null){
-   if(from==1&&!LakeStory.canExitLake(p)){
-    loopBack(p,1);
-    p.sendMessage(net.minecraft.text.Text.literal("Я: Я ещё не разобрался, куда пропал рыбак."),false);
-    return true;
-   }
-   return false;
+   // Без настроек истории прогресс проверить нечем, поэтому переход закрыт.
+   if(from==10)loopBack(p,8309.5,73,9491.5);else loopBack(p,from);
+   p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
+   return true;
   }
   boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||
    (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
