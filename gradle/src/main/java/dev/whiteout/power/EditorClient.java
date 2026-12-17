@@ -24,7 +24,7 @@ public final class EditorClient {
  }
  public static void send(String action,String id,int flags){
   if(!ClientPlayNetworking.canSend(EditorNetwork.Request.ID))return;
-  boolean changes=action.equals("undo")||action.equals("paste");if(changes&&waiting())return;
+  boolean changes=action.equals("undo")||action.equals("paste")||action.equals("zones_all");if(changes&&waiting())return;
   if(changes)pendingCommits++;ClientPlayNetworking.send(new EditorNetwork.Request(action,id,flags));
  }
  private static final Map<ZoneScreen,Draft> drafts=new WeakHashMap<>();

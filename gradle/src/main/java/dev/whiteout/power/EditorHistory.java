@@ -13,6 +13,8 @@ import net.minecraft.text.Text;
 public final class EditorHistory {
  private EditorHistory(){}
  private static final int LIMIT=30, MAX_BYTES=2*1024*1024;
+ // Internal history key, longer than any accepted network zone ID.
+ private static final String BULK_ZONES="@all-zone-enabled-flags:"+"_".repeat(64);
  private record Entry(String id,EditorDelta delta,boolean operator){}
  private static final class Session {
   String dimension; final Deque<Entry> undo=new ArrayDeque<>();int bytes;
@@ -31,6 +33,7 @@ public final class EditorHistory {
  public static Zone find(ServerPlayerEntity p,String id){for(Zone z:Store.get(p.getServer()).data.zones)if(z!=null&&id.equals(z.id))return z;return null;}
  public static JsonObject capture(ServerPlayerEntity p,String id){
   JsonObject o=new JsonObject();
+  if(BULK_ZONES.equals(id))return ZoneBulkPolicy.snapshot(Store.get(p.getServer()).data.zones);
   if(!id.isEmpty()){
    Zone z=find(p,id);o.add("zone",z==null?JsonNull.INSTANCE:Store.GSON.toJsonTree(z));
    o.addProperty("index",z==null?-1:Store.get(p.getServer()).data.zones.indexOf(z));
@@ -64,6 +67,18 @@ public final class EditorHistory {
   while(s.undo.size()>LIMIT||s.bytes>MAX_BYTES)s.bytes-=s.undo.removeFirst().delta.bytes();
  }
  public static int count(ServerPlayerEntity p){return session(p).undo.size();}
+ public static int setAllZones(ServerPlayerEntity p,boolean enabled){
+  if(!allowed(p))throw new IllegalStateException("Нужны креатив и метеорезонатор в руке.");
+  Store store=Store.get(p.getServer());
+  if(store.error!=null)throw new IllegalStateException("Хранилище зон недоступно: "+store.error);
+  JsonObject before=capture(p,BULK_ZONES),after=before.deepCopy();
+  int changed=ZoneBulkPolicy.setAll(after,enabled);
+  if(changed==0)return 0;
+  apply(p,BULK_ZONES,before,after,new EditorDelta(before,after));
+  record(p,BULK_ZONES,before,true);
+  WhiteoutNetwork.syncAll(p.getServer());
+  return changed;
+ }
  public static String undo(ServerPlayerEntity p){
   if(!allowed(p))throw new IllegalStateException("Нужны креатив и метеорезонатор в руке.");
   Session s=session(p);Entry e=s.undo.peekLast();if(e==null)return "";
@@ -72,13 +87,13 @@ public final class EditorHistory {
   apply(p,e.id,current,target,e.delta);
   s.undo.removeLast();s.bytes-=e.delta.bytes();
   WhiteoutNetwork.syncAll(p.getServer());
-  return e.id;
+  return BULK_ZONES.equals(e.id)?"":e.id;
  }
  public static void apply(ServerPlayerEntity p,String id,JsonObject before,JsonObject after,EditorDelta delta){
   Store store=Store.get(p.getServer());
   if(store.error!=null)throw new IllegalStateException("Хранилище зон недоступно: "+store.error);
   List<Zone> old=store.data.zones;
-  boolean zone=delta.touches("zone")||delta.touches("index"),folders=delta.touches("folders"),atmosphere=delta.touches("atmosphere");
+  boolean zone=delta.touches("zone")||delta.touches("index"),folders=delta.touches("folders"),atmosphere=delta.touches("atmosphere"),bulk=delta.touches("enabledZones");
   try{
    if(zone){
     List<Zone> next=new ArrayList<>(old);next.removeIf(z->id.equals(z.id));
@@ -91,11 +106,16 @@ public final class EditorHistory {
     if(Store.GSON.toJson(store.networkSnapshot()).getBytes(StandardCharsets.UTF_8).length>0x200000)throw new IllegalStateException("Состояние превышает существующий лимит синхронизации 2 МиБ.");
     store.save();
    }
+   if(bulk){
+    store.data.zones=ZoneBulkPolicy.apply(old,after);
+    if(Store.GSON.toJson(store.networkSnapshot()).getBytes(StandardCharsets.UTF_8).length>0x200000)throw new IllegalStateException("Состояние превышает существующий лимит синхронизации 2 МиБ.");
+    store.save();
+   }
    if(folders)ZoneFolders.editorRestore(p.getServer(),after.getAsJsonObject("folders"));
    if(atmosphere)WorldAtmosphere.editorRestore(p.getServer(),id,after.getAsJsonObject("atmosphere"));
   }catch(Exception failure){
    store.data.zones=old;
-   try{if(zone)store.save();if(folders)ZoneFolders.editorRestore(p.getServer(),before.getAsJsonObject("folders"));if(atmosphere)WorldAtmosphere.editorRestore(p.getServer(),id,before.getAsJsonObject("atmosphere"));}
+   try{if(zone||bulk)store.save();if(folders)ZoneFolders.editorRestore(p.getServer(),before.getAsJsonObject("folders"));if(atmosphere)WorldAtmosphere.editorRestore(p.getServer(),id,before.getAsJsonObject("atmosphere"));}
    catch(Exception rollback){failure.addSuppressed(rollback);System.err.println("[Whiteout] Editor rollback failed: "+failure);}
    throw new IllegalStateException("Не удалось сохранить изменение: "+failure.getMessage(),failure);
   }

@@ -32,6 +32,10 @@ public final class ZoneFolderScreen extends SharpScreen {
  }
  @Override protected void init(){
   EditorClient.addToolbar(this);
+  if(selectedFolder==null){
+   addDrawableChild(ButtonWidget.builder(Text.literal("Все вкл."),b->confirmAll(true)).dimensions(92,4,94,20).build());
+   addDrawableChild(ButtonWidget.builder(Text.literal("Все выкл."),b->confirmAll(false)).dimensions(190,4,94,20).build());
+  }
   int x=width/2-168,y=Math.max(32,height/2-118),w=336;
   if(selectedFolder==null){
    input=new TextFieldWidget(textRenderer,x,y,207,20,t("folder_name"));
@@ -105,6 +109,13 @@ public final class ZoneFolderScreen extends SharpScreen {
   addDrawableChild(ButtonWidget.builder(t("page",zonePage+1,pages),b->{}).dimensions(x+48,navY,106,20).build());
   addDrawableChild(ButtonWidget.builder(Text.literal("▶"),b->{zonePage=Math.min(pages-1,zonePage+1);clearAndInit();}).dimensions(x+160,navY,42,20).build());
   addDrawableChild(ButtonWidget.builder(t("editor"),b->ZoneFoldersClient.openEditor(selectedFolder,null)).dimensions(x+207,navY,129,20).build());
+ }
+ private void confirmAll(boolean enabled){
+  client.setScreen(new net.minecraft.client.gui.screen.ConfirmScreen(ok->{
+   client.setScreen(this);
+   if(ok)EditorClient.send("zones_all","",enabled?1:0);
+  },Text.literal(enabled?"Включить все зоны?":"Выключить все зоны?"),
+   Text.literal("Изменятся все сохранённые зоны мира, включая другие папки и измерения. Можно отменить одним нажатием «Отменить» в текущем сеансе.")));
  }
  @Override public void render(DrawContext ctx,int mx,int my,float delta){
   FieldMaterials.backdrop(ctx,width,height);super.render(ctx,mx,my,delta);
