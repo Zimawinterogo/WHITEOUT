@@ -111,7 +111,7 @@ public final class SignalStory {
   save();
  }
  private List<ServerPlayerEntity> players(){return server.getOverworld().getPlayers().stream().filter(this::member).filter(p->p.isAlive()&&!p.isSpectator()).toList();}
- private boolean ready(){return !failed&&players().size()==(duo()?2:1)&&players().stream().allMatch(Party::active);}
+ private boolean ready(){return !failed&&players().size()==(duo()?2:1)&&players().stream().allMatch(SignalStory::storyActive);}
  private boolean roleB(ServerPlayerEntity p){return p.getUuidAsString().equals(state.b);}
  private static boolean near(ServerPlayerEntity p,BlockPos pos,int radius){return p.getPos().squaredDistanceTo(pos.toCenterPos())<=radius*radius;}
  private static void packet(ServerPlayerEntity p,int type,String data){ServerPlayNetworking.send(p,new LakeStoryPackets.Story(type,data));}
