@@ -21,6 +21,18 @@ public class LoopPolicyTest {
   target(10,10,false,true,10);
   target(1,5,false,false,1);
   target(6,2,true,false,6);
+  check(LoopPolicy.plotAt(8310.5,8309.5)==1,"first plot");
+  check(LoopPolicy.plotAt(8704.5,8217.5)==2,"second arrival");
+  check(LoopPolicy.plotAt(8320.5,8601.5)==4,"row wrap");
+  check(LoopPolicy.arrived(3,8320.5,8601.5),"verified arrival after row wrap");
+  check(!LoopPolicy.arrived(3,9088.5,8424.5),"cancelled teleport cannot advance");
+  check(!LoopPolicy.arrived(10,8704.5,9377.5),"plot eleven never advances story");
+  check(LoopPolicy.needsLocationRecovery(3,8704.5,8310.5),"stale previous plot");
+  check(LoopPolicy.needsLocationRecovery(2,9088.5,8217.5),"uncommitted next plot");
+  check(!LoopPolicy.needsLocationRecovery(2,8704.5,8310.5),"same plot");
+  check(!LoopPolicy.needsLocationRecovery(2,0,0),"outside map not guessed");
+  check(LoopPolicy.plotAt(Double.NaN,8310)==0,"non-finite");
+
   // Сверка точек возврата с картой. Запуск из папки gradle; проверяются координаты, не блоки.
   Path world=Path.of("../saves/world");
   String sites=Files.readString(world.resolve("whiteout-signal-sites.json"));
@@ -34,6 +46,13 @@ public class LoopPolicyTest {
    var m=Pattern.compile("\\{[^{}]*\""+String.format("plot_%02d_next",c)+"\"[^{}]*\\}").matcher(routes);
    check(m.find(),"нет перехода "+c);
    check(LoopPolicy.point(c)[2]<number(m.group(),"z1"),"точка возврата "+c+" не перед зоной перехода");
+   if(c<10){
+    String route=m.group();
+    double x=(number(route,"x1")+number(route,"x2"))/2.0+number(route,"dx");
+    double z=(number(route,"z1")+number(route,"z2"))/2.0+number(route,"dz");
+    check(LoopPolicy.arrived(c,x,z),"translated route must land on plot "+(c+1));
+    check(!LoopPolicy.arrived(c,x-number(route,"dx"),z-number(route,"dz")),"untranslated route "+c);
+   }
   }
   System.out.println("LoopPolicyTest OK");
  }
