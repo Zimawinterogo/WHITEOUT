@@ -56,7 +56,7 @@ public final class BoardNetwork{
    JSON.toJson(test==null&&state!=null?state.photos():List.of())));
  }
  static boolean access(ServerPlayerEntity p,UUID token,boolean editor){
-  var s=sessions.get(p);return s!=null&&s.token.equals(token)&&valid(p,s)&&(!editor||dev.whiteout.power.DuoTestMode.active(p)==null&&p.isCreative()&&p.hasPermissionLevel(2));
+  var s=sessions.get(p);return !dev.whiteout.power.LakeStory.recoveryPending(p.getServer())&&s!=null&&s.token.equals(token)&&valid(p,s)&&(!editor||dev.whiteout.power.DuoTestMode.active(p)==null&&p.isCreative()&&p.hasPermissionLevel(2));
  }
  static void refresh(ServerPlayerEntity p){var s=sessions.get(p);if(valid(p,s))open(p,s.root);}
  static void notifyParty(net.minecraft.server.MinecraftServer server){sessions.forEach((p,s)->{if(p.getServer()==server&&valid(p,s))Party.send(p,s.token);});}
@@ -73,7 +73,7 @@ public final class BoardNetwork{
    .then(net.minecraft.server.command.CommandManager.literal("reset-launch").requires(s->s.getEntity() instanceof ServerPlayerEntity p&&p.isCreative()&&s.hasPermissionLevel(2))
    .then(net.minecraft.server.command.CommandManager.literal("confirm").executes(c->{
     var server=c.getSource().getServer();
-    try{LobbyState.resetLaunch(Store.get(server));}
+    try{if(dev.whiteout.power.LakeStory.recoveryPending(server))throw new IllegalStateException("Story reset pending");LobbyState.resetLaunch(Store.get(server));}
     catch(java.io.IOException|IllegalStateException failure){c.getSource().sendError(Text.translatable("story.whiteout.request_denied"));return 0;}
     dev.whiteout.net.WhiteoutNetwork.syncAll(server);
     c.getSource().sendFeedback(()->Text.translatable("board.whiteout.reset"),true);return 1;
@@ -85,7 +85,7 @@ public final class BoardNetwork{
    var p=ctx.player();var session=sessions.get(p);
    if(session==null||!session.token.equals(msg.token))return;
    sessions.remove(p);
-   if(!valid(p,session))return;
+   if(!valid(p,session)||dev.whiteout.power.LakeStory.recoveryPending(ctx.server()))return;
    var store=Store.get(ctx.server());
    try{
     if(msg.card!=null){if(dev.whiteout.power.DuoTestMode.active(p)!=null||!p.isCreative()||!p.hasPermissionLevel(2))return;LobbyState.edit(store,msg.revision,msg.card);
