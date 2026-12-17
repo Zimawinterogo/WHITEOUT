@@ -351,6 +351,10 @@ public final class SignalStory {
   }
   if(t%2==0||state.curtainAt==t+42||state.curtainAt==t+36)for(var p:group)frame(p,t);
   for(var p:group)direct(p,t);
+  if(id.equals("S1")&&state.curtainAt>0&&t==state.curtainAt-28&&state.events.add("s1.finalThought")){
+   say("Я","Оно вышло со мной?");
+   save();
+  }
   if(id.equals("S1")&&state.curtainAt>0&&t>state.curtainAt-33&&t<state.curtainAt-3&&t%3==0){
    var p=group.getFirst();
    server.getOverworld().playSound(null,p.getBlockPos().east(4),SoundEvents.BLOCK_SNOW_STEP,SoundCategory.BLOCKS,.45f,.82f);
@@ -402,7 +406,10 @@ public final class SignalStory {
     setSwitch(point(9,"panel").add(index-1,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
    }
   }
-  if(c==6&&k==1)later("windowCall",6);
+  if(c==6&&k==1){
+   if(!duo()&&personal(players().getFirst()).seen.contains("thermos"))say("Я","Термос-то я ему сегодня так и не отдал.");
+   later("windowCall",6);
+  }
   if(c==6&&k==2){sound(point(c,"window"),SoundEvents.BLOCK_GLASS_BREAK,1);repeat("thermos","Телевизор","Обещал же…");repeat("worker","Телевизор","Открой.");later("handle",11);}
   if(c==8&&k==0)repeat("worker","Из леса","Илья, я у проходной. Открой.");
   if(c==9&&k==1){if(duo())for(var p:players())if(roleB(p))line(p,"Индикатор","Передача отключена.");sound(point(9,"panel"),SoundEvents.BLOCK_IRON_DOOR_CLOSE,.6f);later("recorder",12);}
