@@ -22,3 +22,6 @@
 ## Remaining runtime acceptance and known limitations
 - Validate both paths at actual game speed, with ordinary player/no OP; reject commands before credits and on multiplayer/other owner. Check all reset block states, thermos, Echo, history, repeated run, scoreboard/board, no stale UI. Confirm no target collision, low-resolution GUI, keybinding conflict, and canonical vs custom dialogue. The existing reset is across multiple files and world state, not one durable transaction; abrupt process termination between files or before teleport requires recovery testing and may still require operator intervention. Do not declare crash-safe replay. Preserve arbitrary player inventory rather than wipe it; check whether campaign items or consumed optional supplies need an authored baseline snapshot for a completely identical replay. No physical lobby or board configuration in tracked world yet.
 - This pass changes source only, not binary world, JARs or dependencies. Full compile and Minecraft smoke test are mandatory.
+
+## Follow-up
+The later recovery pass adds a durable replayIntent and epoch-based resume. See docs/handoff/solo-reset-recovery.md for the current behavior and the still-required crash-injection tests. The original limitation about multi-file non-atomicity still applies; do not confuse a recoverable intent with an atomic world transaction.
