@@ -1,0 +1,48 @@
+package dev.whiteout.power;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+import net.minecraft.text.OrderedText;
+import java.util.List;
+
+/** Read-only pages; navigation requests only the owner's actual server-side history. */
+final class NarrativeHistoryScreen extends SharpScreen {
+ private final LakeStoryPackets.HistoryPage page;
+ private int scroll;
+ private List<OrderedText> lines=List.of();
+ NarrativeHistoryScreen(LakeStoryPackets.HistoryPage page){super(Text.literal("Полевой журнал"));this.page=page;}
+ private int panelWidth(){return Math.min(width-16,420);}
+ private int left(){return (width-panelWidth())/2;}
+ private int visible(){return Math.max(1,(height-104)/12);}
+ private void ask(int index){
+  if(client.getNetworkHandler()!=null)client.getNetworkHandler().sendChatCommand("whiteout signal history "+index);
+ }
+ private ButtonWidget button(String label,int x,int y,int w,Runnable action){
+  return addDrawableChild(ButtonWidget.builder(Text.literal(label),b->action.run()).dimensions(x,y,w,20).build());
+ }
+ @Override protected void init(){
+  int x=left()+8,w=panelWidth()-16,y=height-34;
+  lines=textRenderer.wrapLines(Text.literal(page.total()==0?"Здесь появятся услышанные реплики и найденные записки.":page.text()),Math.max(30,w-24));
+  scroll=Math.max(0,Math.min(scroll,lines.size()-visible()));
+  button("‹",x,y,32,()->ask(page.index()-1)).active=page.index()>0;
+  button("›",x+36,y,32,()->ask(page.index()+1)).active=page.index()+1<page.total();
+  button("Закрыть",x+w-68,y,68,this::close);
+  if(lines.size()>visible()){
+   button("↑",x+w-20,48,20,()->scroll=Math.max(0,scroll-1));
+   button("↓",x+w-20,71,20,()->scroll=Math.min(lines.size()-visible(),scroll+1));
+  }
+ }
+ @Override public void render(DrawContext d,int mx,int my,float delta){
+  FieldMaterials.backdrop(d,width,height);
+  int x=left(),w=panelWidth();
+  FieldMaterials.draw(d,FieldMaterials.Surface.PAPER,x,8,w,height-16);
+  d.drawText(textRenderer,title,x+12,17,0xff393127,false);
+  String subtitle=page.total()==0?"Нет записей":("Цикл "+page.cycle()+" · "+(page.kind().equals("note")?"Записка":page.speaker()));
+  d.drawTextWrapped(textRenderer,Text.literal(subtitle),x+12,33,w-24,0xff615446);
+  for(int i=scroll;i<Math.min(scroll+visible(),lines.size());i++)d.drawText(textRenderer,lines.get(i),x+12,51+(i-scroll)*12,0xff403a32,false);
+  d.drawCenteredTextWithShadow(textRenderer,page.total()==0?"0 / 0":(page.index()+1)+" / "+page.total(),width/2,height-29,0xff403a32);
+  super.render(d,mx,my,delta);
+ }
+ @Override public boolean shouldPause(){return false;}
+}
