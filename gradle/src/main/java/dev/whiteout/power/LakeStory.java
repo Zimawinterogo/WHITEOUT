@@ -537,7 +537,7 @@ public final class LakeStory {
    replayStart(p,world,cycle);checkReplayProp(world,cycle);
    state.replayIntent=new ReplayIntent(p.getUuid(),Math.addExact((long)store.data.storyResetEpoch,1L),target,false);
    save(server,state);
-   resumeReplay(server,state,world);return 1;
+   resumeReplay(server,state,world);return state.replayIntent==null&&state.loadError==null?1:0;
   }catch(Exception ex){source.sendError(Text.literal("Повторный запуск остановлен. Проверь журнал сервера."));System.err.println("[Whiteout] SOLO replay: "+ex);return 0;}
  }
  private static double replayStart(ServerPlayerEntity p,ServerWorld world,CycleEditor.Settings cycle){
@@ -568,6 +568,7 @@ public final class LakeStory {
     var data=store.data;var backup=store.snapshot();
     try{
      data.storyVariables.clear();data.completedEvents.clear();data.storyResetEpoch++;
+     if((long)data.storyResetEpoch!=intent.epoch())throw new IllegalStateException("Replay epoch overflow");
      dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,p.getUuid(),false);
      data.activeObjective="";data.checkpoints.clear();ScopedStory.profiles(data).clear();
      for(var goal:data.objectives.values()){
