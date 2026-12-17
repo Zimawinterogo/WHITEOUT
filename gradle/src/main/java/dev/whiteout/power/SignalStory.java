@@ -617,7 +617,7 @@ public final class SignalStory {
   }
  }
  private void tick(){
-  if(failed)return;
+  if(failed||LakeStory.recoveryPending(server))return;
   if(!state.ending.isEmpty()){closing();return;}
   if(state.cycle==1){
    if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
