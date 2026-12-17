@@ -15,6 +15,7 @@ final class SnowTrail {
     private float yaw;
     private int remaining;
     private net.minecraft.client.world.ClientWorld sceneWorld;
+    void clear(){remaining=0;sceneWorld=null;java.util.Arrays.fill(marks,null);}
     void register(){
         var data=new ModelData();
         data.getRoot().addChild("groove",ModelPartBuilder.create().uv(0,0)
