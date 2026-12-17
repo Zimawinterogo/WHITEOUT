@@ -11,6 +11,19 @@ public final class LoopPolicy {
   {8309.5,73,9491.5}
  };
  public static double[] point(int cycle){return POINTS[cycle-1].clone();}
+ /** The authored 3-column, 5-row grid; zero means outside the surveyed plots. */
+ public static int plotAt(double x,double z){
+  if(!Double.isFinite(x)||!Double.isFinite(z)||x<8128||x>=9280||z<8128||z>=10048)return 0;
+  int col=(int)Math.floor((x-8128)/384),row=(int)Math.floor((z-8128)/384);
+  return 1+col+3*row;
+ }
+ public static boolean arrived(int from,double x,double z){
+  return from>=1&&from<10&&plotAt(x,z)==from+1;
+ }
+ public static boolean needsLocationRecovery(int savedCycle,double x,double z){
+  int actual=plotAt(x,z);return savedCycle>=1&&savedCycle<=10&&actual!=0&&actual!=savedCycle;
+ }
+
  /** arrived: игрок уже перешёл дальше и ждёт напарника (DUO), поэтому остаётся на новом участке. */
  /** Посторонний (не участник забега) остаётся на своём участке и не попадает к участникам. */
  public static int target(int from,int cycle,boolean arrived,boolean member){
