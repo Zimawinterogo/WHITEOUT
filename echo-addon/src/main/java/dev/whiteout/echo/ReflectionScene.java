@@ -42,8 +42,12 @@ public class ReflectionScene implements ClientModInitializer {
     }
 
     public void onInitializeClient(){
-        new SnowTrail().register();
-        new Runner().register();
+        var trail=new SnowTrail();trail.register();
+        var runner=new Runner();runner.register();
+        dev.whiteout.power.LakeStoryClient.onReset(()->{
+            source=null;sceneWorld=null;start=cover=null;age=gaze=retreat=0;observed=false;
+            trail.clear();runner.clear();
+        });
         ClientPlayNetworking.registerGlobalReceiver(Vision.ID,(packet,ctx)->{
             var client=ctx.client();
             if(client.world==null||client.player==null)return;
