@@ -904,6 +904,7 @@ public final class SignalStory {
  public static boolean stopRoute(ServerPlayerEntity p,String id){
   if(!id.matches("plot_[0-9]{2}_next")||p.isCreative()||p.isSpectator())return false;
   int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return false;
+  if(LakeStory.recoveryPending(p.getServer()))return true;
   var run=RUNS.get(p.getServer());
   if(run==null){
    // Без настроек истории прогресс проверить нечем, поэтому переход закрыт.
