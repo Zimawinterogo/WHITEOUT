@@ -885,7 +885,7 @@ public final class SignalStory {
  public static void thermos(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.state.recordings.put("thermos",p.getName().getString()+"\n"+LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());for(var other:run.players())run.personal(other).seen.add("thermos");run.save();}}
  public static void first(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.cross(p,1);}}
  public static void crossRoute(ServerPlayerEntity p,String id){
-  var run=RUNS.get(p.getServer());if(run==null||!id.matches("plot_[0-9]{2}_next"))return;
+  var run=RUNS.get(p.getServer());if(run==null||LakeStory.recoveryPending(p.getServer())||!id.matches("plot_[0-9]{2}_next"))return;
   int n=Integer.parseInt(id.substring(5,7));
   if(n==1&&!LakeStory.canExitLake(p))return;
   run.cross(p,n);
