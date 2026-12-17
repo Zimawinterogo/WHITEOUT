@@ -36,7 +36,7 @@ public final class SignalStory {
  private final Path folder;
  private final Map<String,Map<String,int[]>> sites;
  private State state;
- private boolean failed;
+ private boolean failed,historyDirty;
  private final Map<UUID,Offer> offers=new HashMap<>();
  private final Set<ServerPlayerEntity> endTitles=Collections.newSetFromMap(new WeakHashMap<>());
  private record Offer(String nonce,Map<String,String> choices){}
@@ -44,6 +44,7 @@ public final class SignalStory {
   Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
   String vote="";
   int rhythm;
+  List<NarrativeHistory.Entry> history=new ArrayList<>();
  }
  private static final class State {
   int cycle=1,step,clock,chaseTicks,failures;
@@ -70,7 +71,7 @@ public final class SignalStory {
    if(c<10)point(c,"exit");
   }
  }
- private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));}
+ private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));historyDirty=false;}
   catch(Exception e){failed=true;System.err.println("[Whiteout] Signal save paused: "+e);}}
  private BlockPos point(int cycle,String key){
   var section=sites==null?null:sites.get(Integer.toString(cycle));
@@ -89,7 +90,8 @@ public final class SignalStory {
  }
  static boolean canReplay(ServerPlayerEntity p){
   var run=RUNS.get(p.getServer());if(run==null||DuoTestMode.active(p)!=null)return false;
-  var store=Store.get(p.getServer());var lobby=LobbyState.get(store);
+  var store=Store.get(p.getServer());if(store.error!=null)return false;
+  var lobby=LobbyState.get(store);
   boolean lobbyOwner=lobby==null||lobby.started()&&lobby.second()==null&&p.getUuid().equals(lobby.first());
   return SoloReplayPolicy.allowed(run.state.ending,run.state.closingTicks,run.member(p),run.duo(),
    run.ready()&&p.isAlive()&&!p.isSpectator()&&p.getServerWorld()==p.getServer().getOverworld(),
@@ -111,7 +113,28 @@ public final class SignalStory {
  private boolean roleB(ServerPlayerEntity p){return p.getUuidAsString().equals(state.b);}
  private static boolean near(ServerPlayerEntity p,BlockPos pos,int radius){return p.getPos().squaredDistanceTo(pos.toCenterPos())<=radius*radius;}
  private static void packet(ServerPlayerEntity p,int type,String data){ServerPlayNetworking.send(p,new LakeStoryPackets.Story(type,data));}
- private void line(ServerPlayerEntity p,String who,String text){packet(p,4,who+"\n"+text);}
+ private List<NarrativeHistory.Entry> historyEntries(ServerPlayerEntity p){
+  var data=personal(p);if(data.history==null)data.history=new ArrayList<>();
+  return data.history;
+ }
+ private void remember(ServerPlayerEntity p,String kind,String who,String text){
+  if(failed||duo()||!member(p))return;
+  if(NarrativeHistory.append(historyEntries(p),state.cycle,kind,who,text))historyDirty=true;
+ }
+ static void rememberLake(ServerPlayerEntity p,String id){
+  var run=RUNS.get(p.getServer());
+  if(run!=null&&run.state.cycle==1)run.remember(p,"dialogue","Я",LakeDialogueLines.defaultText(id));
+ }
+ private void history(ServerPlayerEntity p,int requested){
+  if(duo()||!member(p)||!ready()||state.closingTicks!=0||!ServerPlayNetworking.canSend(p,LakeStoryPackets.HistoryPage.ID))return;
+  var list=historyEntries(p);int n=list.size(),i=NarrativeHistory.index(requested,n);
+  var e=n==0?null:list.get(i);
+  if(e==null)ServerPlayNetworking.send(p,new LakeStoryPackets.HistoryPage(0,0,0,"","",""));
+  else ServerPlayNetworking.send(p,new LakeStoryPackets.HistoryPage(i,n,e.cycle(),e.kind(),e.speaker(),e.text()));
+ }
+ private void line(ServerPlayerEntity p,String who,String text){
+  packet(p,4,who+"\n"+text);remember(p,"dialogue",who,text);
+ }
  private void say(String who,String text){for(var p:players())line(p,who,text);}
  private void playback(String id,String who){
   String recording=state.recordings.get(id);
@@ -160,6 +183,7 @@ public final class SignalStory {
     "share/"+id,"Сообщить","close","Не сообщать");
  }
  private void journal(ServerPlayerEntity p){
+  if(!duo()){history(p,0);return;}
   var data=new ArrayList<String>();
   for(String id:personal(p).clues)if(!personal(p).shared.contains(id)){data.add("card/"+id);data.add(id+" · осмотреть");}
   String notes=personal(p).seen.contains("sole")?"Левый сапог. Две полосы от скобы, как на следе под окном.\n":"";
@@ -565,6 +589,7 @@ public final class SignalStory {
  private boolean checkpoint;
  private final Set<UUID> openedSupplies=new HashSet<>();
  private void syncCheckpoint(){
+  if(historyDirty&&!failed)save();
   if(!checkpoint||failed)return;
   checkpoint=false;
   server.saveAll(false,true,false);
@@ -691,7 +716,7 @@ public final class SignalStory {
   var world=server.getOverworld();
   if(pos.equals(cache.note())&&world.getBlockState(pos).isOf(Blocks.BARREL)){
    if(!personal(player).seen.add(key))return;
-   packet(player,10,cache.hint());
+   packet(player,10,cache.hint());remember(player,"note","Записка",cache.hint());
    save();
   }else if(pos.equals(cache.barrel())){
    var box=cache.container(world);
@@ -1026,6 +1051,8 @@ public final class SignalStory {
    }}return ActionResult.PASS;});
   CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("whiteout").then(literal("signal")
    .then(literal("glimpse").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.glimpse(p);return 1;}))
+   .then(literal("history").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.history(p,0);return 1;})
+    .then(argument("page",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.history(p,com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"page"));return 1;})))
    .then(literal("journal").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null&&run.member(p)&&run.ready())run.journal(p);return 1;}))
    .then(literal("answer").then(argument("nonce",StringArgumentType.word()).then(argument("option",StringArgumentType.word()).executes(ctx->{
     var p=ctx.getSource().getPlayerOrThrow();var run=RUNS.get(p.getServer());if(run!=null)run.select(p,StringArgumentType.getString(ctx,"nonce"),StringArgumentType.getString(ctx,"option"));return 1;
