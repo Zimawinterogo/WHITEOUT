@@ -14,6 +14,7 @@ final class SnowTrail {
     private final Vec3d[] marks=new Vec3d[32];
     private float yaw;
     private int remaining;
+    private net.minecraft.client.world.ClientWorld sceneWorld;
     void register(){
         var data=new ModelData();
         data.getRoot().addChild("groove",ModelPartBuilder.create().uv(0,0)
@@ -22,6 +23,7 @@ final class SnowTrail {
         ClientPlayNetworking.registerGlobalReceiver(DragMarks.ID,(packet,ctx)->{
             var client=ctx.client();
             if(client.world==null||client.player==null)return;
+            sceneWorld=client.world;
             yaw=-packet.yaw();
             remaining=220;
             for(int index=0;index<marks.length;index++){
@@ -34,11 +36,13 @@ final class SnowTrail {
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client->{
-            if(client.world==null)remaining=0;
+            if(client.world!=sceneWorld||client.player==null||!client.player.isAlive()){
+                remaining=0;sceneWorld=null;
+            }
             if(remaining>0&&!client.isPaused())remaining--;
         });
         WorldRenderEvents.AFTER_ENTITIES.register(context->{
-            if(remaining<=0||context.consumers()==null)return;
+            if(remaining<=0||context.world()!=sceneWorld||context.consumers()==null)return;
             var stack=context.matrixStack();
             var buffer=context.consumers().getBuffer(RenderLayer.getEntityTranslucent(
                 Identifier.of("whiteout_echo","textures/entity/weave.png")));
