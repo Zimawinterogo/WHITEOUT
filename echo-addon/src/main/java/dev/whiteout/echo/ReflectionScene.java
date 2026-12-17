@@ -18,6 +18,7 @@ import net.minecraft.world.RaycastContext;
 
 public class ReflectionScene implements ClientModInitializer {
     private UUID source;
+    private net.minecraft.client.world.ClientWorld sceneWorld;
     private Vec3d start, cover;
     private int age, gaze, retreat;
     private boolean observed;
@@ -44,6 +45,9 @@ public class ReflectionScene implements ClientModInitializer {
         new SnowTrail().register();
         new Runner().register();
         ClientPlayNetworking.registerGlobalReceiver(Vision.ID,(packet,ctx)->{
+            var client=ctx.client();
+            if(client.world==null||client.player==null)return;
+            sceneWorld=client.world;
             source=packet.skin();
             age=gaze=retreat=0;observed=false;
             start=cover=null;
@@ -99,8 +103,11 @@ public class ReflectionScene implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client){
-        if(source==null||client.isPaused())return;
-        if(client.world==null||client.player==null||!client.player.isAlive()||++age>600){source=null;return;}
+        if(source==null)return;
+        if(client.world==null||client.world!=sceneWorld||client.player==null||!client.player.isAlive()
+            ||client.getNetworkHandler()==null){source=null;sceneWorld=null;return;}
+        if(client.isPaused())return;
+        if(++age>600){source=null;return;}
         var eye=client.player.getEyePos();
         var look=client.player.getRotationVec(1);
         if(start==null){
@@ -133,7 +140,7 @@ public class ReflectionScene implements ClientModInitializer {
     }
 
     private void render(WorldRenderContext context){
-        if(source==null||start==null||context.consumers()==null)return;
+        if(source==null||start==null||context.world()!=sceneWorld||context.consumers()==null)return;
         var stack=context.matrixStack();
         float delta=context.tickCounter().getTickDelta(false);
         float phase=retreat==0?0:Math.min(1,(retreat-1+delta)/18);

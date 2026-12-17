@@ -31,10 +31,16 @@ public final class EditorNetwork {
    try{
     if(!EditorHistory.allowed(c.player()))return;
     if(r.action.equals("undo")){String id=EditorHistory.undo(c.player());status(c.player(),true,false,id);}
+    else if(r.action.equals("zones_all")){
+     if(!r.id().isEmpty()||(r.flags()!=0&&r.flags()!=1))throw new IllegalArgumentException("Некорректное состояние зон.");
+     int changed=EditorHistory.setAllZones(c.player(),r.flags()==1);
+     c.player().sendMessage(Text.literal((r.flags()==1?"Включено зон: ":"Выключено зон: ")+changed),false);
+     status(c.player(),true);
+    }
     else if(r.action.equals("status"))status(c.player(),false);
     else for(Extension e:extensions)if(e.handle(c.player(),r))break;
    }catch(RuntimeException e){c.player().sendMessage(Text.literal(e.getMessage()==null?"Ошибка редактора":e.getMessage()),false);status(c.player(),false);}
-   finally{if(r.action.equals("undo")||r.action.equals("paste"))status(c.player(),false,true);}
+   finally{if(r.action.equals("undo")||r.action.equals("paste")||r.action.equals("zones_all"))status(c.player(),false,true);}
   }));
  }
 }
