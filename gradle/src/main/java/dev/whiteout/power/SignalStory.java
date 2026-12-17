@@ -1008,7 +1008,7 @@ public final class SignalStory {
  }
  public static void reset(MinecraftServer s){
   var run=RUNS.get(s);
-  if(run==null)return;
+  if(run==null||run.failed)return;
   if(run.state.cycle==10){
    run.gate("left",false);
    run.gate("right",false);run.setSwitch(run.knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
