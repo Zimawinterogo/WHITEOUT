@@ -33,12 +33,7 @@ public final class EditorHistory {
  public static Zone find(ServerPlayerEntity p,String id){for(Zone z:Store.get(p.getServer()).data.zones)if(z!=null&&id.equals(z.id))return z;return null;}
  public static JsonObject capture(ServerPlayerEntity p,String id){
   JsonObject o=new JsonObject();
-  if(BULK_ZONES.equals(id)){
-   JsonObject flags=new JsonObject();
-   for(Zone z:Store.get(p.getServer()).data.zones)
-    if(z!=null&&z.id!=null)flags.addProperty(z.id,z.enabled);
-   o.add("enabledZones",flags);return o;
-  }
+  if(BULK_ZONES.equals(id))return ZoneBulkPolicy.snapshot(Store.get(p.getServer()).data.zones);
   if(!id.isEmpty()){
    Zone z=find(p,id);o.add("zone",z==null?JsonNull.INSTANCE:Store.GSON.toJsonTree(z));
    o.addProperty("index",z==null?-1:Store.get(p.getServer()).data.zones.indexOf(z));
@@ -77,11 +72,7 @@ public final class EditorHistory {
   Store store=Store.get(p.getServer());
   if(store.error!=null)throw new IllegalStateException("Хранилище зон недоступно: "+store.error);
   JsonObject before=capture(p,BULK_ZONES),after=before.deepCopy();
-  JsonObject flags=after.getAsJsonObject("enabledZones");
-  int changed=0;
-  for(var entry:flags.entrySet())if(entry.getValue().getAsBoolean()!=enabled){
-   entry.setValue(new JsonPrimitive(enabled));changed++;
-  }
+  int changed=ZoneBulkPolicy.setAll(after,enabled);
   if(changed==0)return 0;
   apply(p,BULK_ZONES,before,after,new EditorDelta(before,after));
   record(p,BULK_ZONES,before,true);
@@ -116,13 +107,7 @@ public final class EditorHistory {
     store.save();
    }
    if(bulk){
-    JsonObject flags=after.getAsJsonObject("enabledZones");
-    List<Zone> next=new ArrayList<>(old.size());
-    for(Zone z:old){
-     if(z==null||z.id==null||!flags.has(z.id)||z.enabled==flags.get(z.id).getAsBoolean()){next.add(z);continue;}
-     Zone copy=z.copy();copy.enabled=flags.get(z.id).getAsBoolean();next.add(copy);
-    }
-    store.data.zones=next;
+    store.data.zones=ZoneBulkPolicy.apply(old,after);
     if(Store.GSON.toJson(store.networkSnapshot()).getBytes(StandardCharsets.UTF_8).length>0x200000)throw new IllegalStateException("Состояние превышает существующий лимит синхронизации 2 МиБ.");
     store.save();
    }
