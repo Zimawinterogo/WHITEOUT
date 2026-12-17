@@ -57,6 +57,16 @@ public record LobbyState(Card card,UUID first,UUID second,boolean started,long r
   if(((dev.whiteout.power.SharedScene.Access)(Object)store.data).whiteout$scene()!=null)throw new IllegalStateException("scene still running");
   save(store,old,old.change(null,null,false,old.photos,old.start));
  }
+ /** Stage inside the caller's Store snapshot/save transaction; do not save independently. */
+ public static void stageSoloReplay(Store store,UUID owner,boolean toLobby){
+  var old=get(store);
+  if(old==null){if(toLobby)throw new IllegalStateException("lobby not configured");return;}
+  if(!old.started||old.second!=null||!owner.equals(old.first))throw new IllegalStateException("not SOLO owner");
+  if(toLobby){
+   ((Access)(Object)store.data).whiteout$lobby(old.change(null,null,false,old.photos,old.start));
+   store.data.completedEvents.remove(STARTED);
+  }else store.data.completedEvents.add(STARTED);
+ }
  public static final String STARTED="whiteout:lobby_started";
  private static void check(LobbyState old,long revision){
   if(old==null?revision!=0:old.revision!=revision||old.started)throw new IllegalStateException("stale or started");
