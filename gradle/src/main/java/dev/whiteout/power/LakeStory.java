@@ -134,7 +134,7 @@ public final class LakeStory {
  }
  private static void speak(MinecraftServer server,String line){
   for(ServerPlayerEntity player:server.getPlayerManager().getPlayerList())if(participant(player)&&player.getServerWorld().getRegistryKey().equals(OVERWORLD))
-   ServerPlayNetworking.send(player,new LakeStoryPackets.Story(LakeStoryPackets.DIALOGUE,line));
+   {ServerPlayNetworking.send(player,new LakeStoryPackets.Story(LakeStoryPackets.DIALOGUE,line));SignalStory.rememberLake(player,line);}
  }
  private static void clear(MinecraftServer server){
   for(ServerPlayerEntity player:server.getPlayerManager().getPlayerList())
