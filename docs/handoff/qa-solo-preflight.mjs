@@ -22,6 +22,10 @@ function preflight(sites, loop) {
     ['arrival','exit','entry','left','right','road']
   ];
   const routeId = n => 'plot_' + String(n).padStart(2,'0') + '_next';
+  // Mirrors LoopPolicy.plotAt: the authored 3-column, 5-row grid.
+  const plotAt = (x,z) => x>=8128 && x<9280 && z>=8128 && z<10048
+    ? 1+Math.floor((x-8128)/384)+3*Math.floor((z-8128)/384) : 0;
+
   const axes = ['x','y','z'];
   const inside = (p,r,translated=false) => axes.every((a,i) => {
     const d = translated ? r['d'+a] : 0;
@@ -56,6 +60,12 @@ function preflight(sites, loop) {
     if (c<10) {
       const next=sites[String(c+1)]?.arrival;
       if (pos(next) && !inside(next,r,true)) errors.push((c+1)+'/arrival outside translated '+r.id);
+      if (pos(next) && plotAt(next[0],next[2])!==c+1) errors.push((c+1)+'/arrival outside authored plot');
+      for (const x of [r.x1,r.x2]) for (const z of [r.z1,r.z2]) {
+        if (plotAt(x,z)!==c || plotAt(x+r.dx,z+r.dz)!==c+1)
+          errors.push(r.id+': route corner crosses an unexpected authored plot');
+      }
+
     }
   }
   if (byId.get(routeId(10))?.enabled === true) warnings.push('plot_10_next is enabled: verify that runtime progression blocks access to plot 11 before the SOLO finale; config alone cannot prove this');
