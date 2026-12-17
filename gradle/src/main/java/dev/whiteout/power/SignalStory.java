@@ -38,6 +38,7 @@ public final class SignalStory {
  private State state;
  private boolean failed;
  private final Map<UUID,Offer> offers=new HashMap<>();
+ private final Set<ServerPlayerEntity> endTitles=Collections.newSetFromMap(new WeakHashMap<>());
  private record Offer(String nonce,Map<String,String> choices){}
  private static final class Personal {
   Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
@@ -63,12 +64,17 @@ public final class SignalStory {
   Path progress=folder.resolve("whiteout-signal-progress.json");
   state=Files.exists(progress)?JSON.fromJson(Files.readString(progress),State.class):new State();
   if(state==null||state.cycle<1||state.cycle>10)throw new IllegalArgumentException("Invalid signal save");
-  for(int c=2;c<=10;c++)for(var beat:SignalScript.beats(c))point(c,beat.point());
+  point(1,"start");point(1,"exit");
+  for(int c=2;c<=10;c++){
+   for(var beat:SignalScript.beats(c))point(c,beat.point());
+   if(c<10)point(c,"exit");
+  }
  }
  private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));}
   catch(Exception e){failed=true;System.err.println("[Whiteout] Signal save paused: "+e);}}
  private BlockPos point(int cycle,String key){
-  int[] v=sites.get(Integer.toString(cycle)).get(key);
+  var section=sites==null?null:sites.get(Integer.toString(cycle));
+  int[] v=section==null?null:section.get(key);
   if(v==null||v.length!=3)throw new IllegalArgumentException("Missing site "+cycle+"/"+key);
   var at=new BlockPos(v[0],v[1],v[2]);
   return cycle==2&&key.equals("gate")&&at.equals(new BlockPos(8709,72,8312))?at.down():at;
@@ -180,7 +186,10 @@ public final class SignalStory {
    boolean first=op.endsWith("first");
    show(p,"Подтвердить решение",duo()?(first?"Фиксатор удержит створку напарника. Твоя зависит от его решения.":"Фиксатор направит привод на твою створку. Соседняя может остаться закрытой."):(first?"Выйти на дорогу?":"Дождаться человека за дверью?"),first?"commit/first":"commit/second","Подтвердить","close","Вернуться");
   }else if(op.startsWith("commit/")&&state.cycle==10&&near(p,point(10,"entry"),18)){
-   data.vote=op.substring(7);save();if(players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();
+   data.vote=op.substring(7);
+   // In SOLO the decision and ending are one save, never two independent writes.
+   if(!duo())finish();
+   else{save();if(!failed&&players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();}
   }
  }
  private void finale(ServerPlayerEntity p){
@@ -206,6 +215,7 @@ public final class SignalStory {
   var group=players();long trust=group.stream().filter(p->personal(p).vote.equals("first")).count();
   state.ending=SignalScript.ending(duo(),(int)trust);
   state.closingTicks=1;state.curtainAt=0;state.revealX=0;state.delayed.clear();offers.clear();
+  if(!duo()){save();if(failed)return;}
   for(var p:group)packet(p,6,"");
   sound(point(10,"left"),SoundEvents.BLOCK_LEVER_CLICK,.78f);
   if(duo())sound(point(10,"right"),SoundEvents.BLOCK_LEVER_CLICK,.95f);
@@ -215,7 +225,7 @@ public final class SignalStory {
        state.ending.equals("D2")&&personal(p).vote.equals("second");
    gate(roleB(p)?"right":"left",exits);
   }
-  save();
+  if(duo())save();
  }
  private boolean road(ServerPlayerEntity p){
   return state.ending.equals("S1")||state.ending.equals("D1")||
@@ -257,11 +267,23 @@ public final class SignalStory {
   sound(at,state.events.contains("yard.gate")?SoundEvents.BLOCK_FENCE_GATE_OPEN:
     SoundEvents.BLOCK_SNOW_STEP,.85f);
  }
+ private void endTitle(ServerPlayerEntity p){
+  if(endTitles.add(p))packet(p,8,"");
+ }
  private void closing(){
-  if(state.closingTicks==0||!ready())return;
+  if(state.closingTicks==0){
+   if(!duo()&&ready())for(var p:players())endTitle(p);
+   return;
+  }
+  if(!ready())return;
   int t=++state.closingTicks;
   String id=state.ending;
   var group=players();
+  // A crash after committing the ending but before applying blocks is recoverable.
+  if(!duo()&&t==2){
+   gate("left",id.equals("S1"));
+   setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,id.equals("S2"));
+  }
   for(var p:group)stage(p,t);
   if(t==9&&id.equals("S1"))sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,.8f);
   if(id.equals("S2")){
@@ -279,7 +301,7 @@ public final class SignalStory {
     line(p,"Из коридора",roleB(p)?"Я у тебя.":"Я здесь.");
   if(state.curtainAt==0){
    state.curtainAt=switch(id){
-    case "S1"->t>=144||t>=85&&group.getFirst().getX()>=8370&&group.getFirst().getZ()>9600?t+42:0;
+    case "S1"->SoloFinalePolicy.s1CurtainAt(t,group.getFirst().getX()>=8370&&group.getFirst().getZ()>9600);
     case "S2"->76;
     case "D1"->t>=96||t>=56&&group.stream().anyMatch(p->p.getZ()>9600&&p.getX()>8320)?t+36:0;
     case "D2"->76;
@@ -299,8 +321,14 @@ public final class SignalStory {
   if(t==20||t==28)checkpoint=true;
   if(t==28||t%20==0)save();
   if(state.curtainAt>0&&t>=state.curtainAt+32){
-   for(var p:group)packet(p,8,"");
-   state.closingTicks=0;save();checkpoint=true;
+   if(!duo()){
+    state.closingTicks=0;save();if(failed)return;
+    for(var p:group)endTitle(p);
+   }else{
+    for(var p:group)packet(p,8,"");
+    state.closingTicks=0;save();
+   }
+   checkpoint=true;
   }
  }
  private void teleport(ServerPlayerEntity p,BlockPos pos){p.teleport(server.getOverworld(),pos.getX()+.5,pos.getY(),pos.getZ()+.5,p.getYaw(),p.getPitch());}
@@ -558,6 +586,11 @@ public final class SignalStory {
    return;
   }
   if(!ready())return;
+  // Recover saves from older builds that stored a vote before storing its ending.
+  if(!duo()&&state.cycle==10&&SoloFinalePolicy.recoverVote(state.cycle,state.step,
+      SignalScript.beats(10).size(),state.ending,personal(players().getFirst()).vote)){
+   finish();return;
+  }
   for(var p:players()){
    if(p.currentScreenHandler==p.playerScreenHandler&&openedSupplies.remove(p.getUuid()))checkpoint=true;
    if(state.cycle>=1&&!state.events.contains("compass.found")){
@@ -930,7 +963,7 @@ public final class SignalStory {
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.state=new State();
-  run.offers.clear();
+  run.offers.clear();run.endTitles.clear();
   run.save();
  }
  public static String sites(ServerWorld w,int cycle){
