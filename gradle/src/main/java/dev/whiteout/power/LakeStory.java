@@ -352,7 +352,10 @@ public final class LakeStory {
   ServerWorld world=server.getWorld(OVERWORLD);
   if(world==null)return;
   if(state.replayIntent!=null){resumeReplay(server,state,world);return;}
-  if(state.resetPending){loadResetChunks(state,world);finishReset(server,state,world);return;}
+  if(state.resetPending){
+   if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
+   loadResetChunks(state,world);finishReset(server,state,world);return;
+  }
   var players=world.getPlayers().stream().filter(LakeStory::participant).toList();
   if(players.isEmpty()){
    if(state.stage==10&&state.pausedSoundDelay==null){
@@ -627,22 +630,21 @@ public final class LakeStory {
    p.sendMessage(Text.literal("Сброс приостановлен. Проверь журнал сервера и перезапусти мир для восстановления."),false);
   }
  }
- private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full){return reset(source,full,null,null);}
- private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full,ServerPlayerEntity replayOwner,SoloLobbyReturn.Target lobbyTarget){
+ private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full){
   MinecraftServer server=source.getServer();State state=STATES.get(server);
   if(state!=null&&state.replayIntent!=null){source.sendError(Text.literal("Сначала завершите ожидающий SOLO-сброс перезапуском мира."));return 0;}
   if(state!=null&&state.loadError!=null&&state.enabled){
    var retry=load(server);
    if(retry!=null&&retry.enabled&&retry.loadError==null){state=retry;STATES.put(server,state);}
   }
-  if(state==null||state.loadError!=null||!state.enabled){source.sendError(Text.literal("Сцена не установлена, отключена или её конфигурация повреждена"));return 0;}
+  if(state==null||state.loadError!=null||!state.enabled||state.replayIntent!=null){source.sendError(Text.literal("Сцена недоступна или ожидает восстановления SOLO-сброса"));return 0;}
   ServerWorld world=server.getWorld(OVERWORLD);if(world==null)return 0;
   var cycle=firstCycle(state);
   if(full&&(cycle==null||!SignalStory.available(server))){
    source.sendError(Text.literal("Полный сброс недоступен. Проверь точки старта и файл сюжетного прогресса."));return 0;
   }
   double landingY=0;
-  var group=full?(replayOwner==null?SignalStory.participants(server):List.of(replayOwner)):List.<ServerPlayerEntity>of();
+  var group=full?SignalStory.participants(server):List.<ServerPlayerEntity>of();
   if(full){
    var store=dev.whiteout.Store.get(server);
    if(store.error!=null){source.sendError(Text.literal("Ошибка хранилища Whiteout. Сброс отменён."));return 0;}
@@ -662,11 +664,8 @@ public final class LakeStory {
    var backup=store.snapshot();
    try{
     data.storyVariables.clear();data.completedEvents.clear();data.storyResetEpoch++;
-    if(replayOwner!=null)dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),false);
-    else{
-     var lobby=dev.whiteout.power.lobby.LobbyState.get(store);
-     if(lobby!=null&&lobby.started())data.completedEvents.add(dev.whiteout.power.lobby.LobbyState.STARTED);
-    }
+    var lobby=dev.whiteout.power.lobby.LobbyState.get(store);
+    if(lobby!=null&&lobby.started())data.completedEvents.add(dev.whiteout.power.lobby.LobbyState.STARTED);
     data.activeObjective="";data.checkpoints.clear();ScopedStory.profiles(data).clear();
     for(var goal:data.objectives.values()){
      goal.status=dev.whiteout.ObjectiveRules.Status.INACTIVE;
@@ -694,31 +693,11 @@ public final class LakeStory {
    ensureChunk(world,BlockPos.fromLong(cycle.thermos()));
    placeProp(world,state,cycle);
    state.resendProp=8;
-   // Release the board only after the actual story reset succeeds. A failed
-   // board save must not leave an unfinished story locked behind an unstarted lobby.
-   boolean returned=false;
-   if(lobbyTarget!=null&&replayOwner!=null){
-    var store=dev.whiteout.Store.get(server);var backup=store.snapshot();
-    try{
-     if(!SoloLobbyReturn.safe(replayOwner,lobbyTarget))throw new IllegalStateException("Lobby position obstructed");
-     dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),true);
-     store.save();returned=true;
-    }catch(Exception ex){
-     store.data=backup;
-     source.sendError(Text.literal("Не удалось вернуть в лобби. Начинаем с первого цикла."));
-     System.err.println("[Whiteout] Lobby return fallback: "+ex);
-    }
-   }
    var start=BlockPos.fromLong(cycle.start());
-   for(var p:group){
-    if(!returned)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
-    else p.teleport(world,lobbyTarget.x(),lobbyTarget.y(),lobbyTarget.z(),lobbyTarget.yaw(),lobbyTarget.pitch());
-    p.fallDistance=0;
-   }
+   for(var p:group){p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);p.fallDistance=0;}
    server.saveAll(false,true,false);
    dev.whiteout.net.WhiteoutNetwork.syncAll(server);
-   final boolean atLobby=returned;
-   source.sendFeedback(()->Text.literal("[Whiteout] "+(atLobby?"Возврат в лобби. ":"Сюжет сброшен до первого цикла. ")+resetConflict),true);return 1;
+   source.sendFeedback(()->Text.literal("[Whiteout] Сюжет сброшен до первого цикла. "+resetConflict),true);return 1;
   }
   source.sendFeedback(()->Text.literal("[Whiteout] Сцена сброшена. Выйди из зоны 8381 72 8366 ±3 и войди снова. "+resetConflict),false);return 1;
  }
