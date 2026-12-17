@@ -1,0 +1,24 @@
+# SOLO reset recovery and route consistency — 17.12.2026
+
+## Source changes
+- A confirmed SOLO replay or lobby return first writes a replayIntent to whiteout-lake-scene.json (owner UUID, expected Store storyResetEpoch, optional validated lobby target, worldReady flag). Existing worlds without the field remain readable.
+- Store reset is applied only when its epoch is one before the intended value; an equal epoch is already committed; all other values stop recovery rather than overwrite unrelated progress. The story, route progression and board changes/launch are blocked while the intent is pending. Only the single original, alive SOLO player in overworld can resume.
+- Restore authored block journal and reset props using the existing reset routine, loading the bounded authored reset chunks. Restore the thermos and reserve resources, flush world/player saves, then mark worldReady. On restart an incomplete phase can run again. Reset closes client overlays and preserves the board's card, photos, difficulty and start config.
+- Teleport to a checked start/return position, flush saves, release the lobby only after landing; clear intent last. If a lobby target becomes unsafe before release, persist the fallback to C1. If the already released destination is obstructed, halt instead of guessing. Errors leave durable intent for a later restart, and operator reset/board editing cannot overwrite a pending run.
+- SignalStory stops writes after an error and pauses on uncaught runtime errors instead of continuing progression with a failed in-memory state. A legacy pending lake reset now loads its authored chunks instead of waiting indefinitely at the finale.
+- ForestCycleMixin uses one verified arrival callback. A successful route must actually place the member in the next plot of the reviewed 3x5 grid; cancelled/failed movement cannot increment the cycle. C1 forest-exit bookkeeping is behind the same guard.
+- On the first active SOLO tick for a live player, a position in the wrong known plot is reconciled to the durable saved cycle. The destination is checked for collision, support and fluid; an unsafe point stops progression instead of teleporting blindly. No recurring teleport of a normally walking player, no guessed position outside the map, no automatic relocation in creative or during ending. Physical boundary fixes remain a world task.
+- qa-solo-preflight.mjs checks the translated corners of all authored progression routes against the runtime plot geometry.
+
+## Verified here
+- ReplayRecoveryPolicyTest, exact Git blobs 3b5b8cc / 812fe74: compiled and PASS on JDK 21.
+- LoopPolicyTest, exact Git blobs 8923b69 / 38d9840: compiled and PASS on JDK 21, with minimal local JSON fixtures containing the actual coordinate fields of all ten routes and 10/road from this branch. Full original JSON checked separately by the actual preflight function: 0 errors, 1 existing plot_10_next warning. Synthetic broken C3 translation was rejected.
+- These are isolated policy and static configuration tests, not evidence of Minecraft integration. Full Gradle, mixin application and game were not run.
+
+## Mandatory acceptance in disposable copies
+1. Ordinary non-OP SOLO: S1 and S2, direct replay, lobby return, new launch. Validate thermos, all required props and story/history reset, settings preserved. Confirm denied before credits, another owner or multiple connected players. Ensure clients no longer receive old Echo visuals.
+2. Force a development-only process interruption on disposable saves after intent, after Store write, during reset props/journal, after worldReady, after landing, after board release but before intent clear. Restart with the original player; check that epoch increments once, no repeated board launch, correct destination, no premature progression. Exercise conflicting epoch, obstructed destination and failed write. Preserve backups and logs. No claims of cross-file transaction atomicity or power-loss/fsync guarantees: this is a recovery journal, not an atomic world transaction.
+3. Existing operator reset and future DUO must still load; no DUO feature expansion. Verify callbacks after actual ForestLoop teleport and after cancelled/unloaded destination; the base ForestLoop is in the inherited JAR, so its exact runtime ordering is not verified here. Check save/player-position mismatch in both directions on ordinary SOLO and safe recovery points on all plots. Test legitimate finale travel, lobby, creative editor and outside-grid behavior.
+4. Check physical geometry and C3/C7 authored pacing. Existing C3 power lever and C7 timed model puzzle retained pending actual playtest; do not change authored mechanics merely to simplify code.
+
+No world binary, active local installation or JAR changes in this pass. The physical lobby, remaining map work, full compilation, and crash-injection acceptance remain required.
