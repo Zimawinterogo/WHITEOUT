@@ -596,7 +596,7 @@ public final class LakeStory {
     state.resendProp=8;
     String current=cycleGoal(state);
     if(current.isEmpty())current=activeGoal(state.stage);
-    if(!current.isEmpty())ServerPlayNetworking.send(handler.getPlayer(),new LakeStoryPackets.Story(LakeStoryPackets.OBJECTIVE,current));
+    if(!current.isEmpty()&&!SignalStory.finished(handler.getPlayer()))ServerPlayNetworking.send(handler.getPlayer(),new LakeStoryPackets.Story(LakeStoryPackets.OBJECTIVE,current));
    }
   });
   UseBlockCallback.EVENT.register((player,world,hand,hit)->{
