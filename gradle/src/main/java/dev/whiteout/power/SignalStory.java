@@ -31,12 +31,14 @@ import static net.minecraft.server.command.CommandManager.*;
 public final class SignalStory {
  private static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();
  private static final Map<MinecraftServer,SignalStory> RUNS=new WeakHashMap<>();
+ private static final Set<UUID> BROKEN_NOTIFIED=new HashSet<>();
  private final MinecraftServer server;
  private final Path folder;
  private final Map<String,Map<String,int[]>> sites;
  private State state;
  private boolean failed;
  private final Map<UUID,Offer> offers=new HashMap<>();
+ private final Set<ServerPlayerEntity> endTitles=Collections.newSetFromMap(new WeakHashMap<>());
  private record Offer(String nonce,Map<String,String> choices){}
  private static final class Personal {
   Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
@@ -62,12 +64,17 @@ public final class SignalStory {
   Path progress=folder.resolve("whiteout-signal-progress.json");
   state=Files.exists(progress)?JSON.fromJson(Files.readString(progress),State.class):new State();
   if(state==null||state.cycle<1||state.cycle>10)throw new IllegalArgumentException("Invalid signal save");
-  for(int c=2;c<=10;c++)for(var beat:SignalScript.beats(c))point(c,beat.point());
+  point(1,"start");point(1,"exit");
+  for(int c=2;c<=10;c++){
+   for(var beat:SignalScript.beats(c))point(c,beat.point());
+   if(c<10)point(c,"exit");
+  }
  }
  private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));}
   catch(Exception e){failed=true;System.err.println("[Whiteout] Signal save paused: "+e);}}
  private BlockPos point(int cycle,String key){
-  int[] v=sites.get(Integer.toString(cycle)).get(key);
+  var section=sites==null?null:sites.get(Integer.toString(cycle));
+  int[] v=section==null?null:section.get(key);
   if(v==null||v.length!=3)throw new IllegalArgumentException("Missing site "+cycle+"/"+key);
   var at=new BlockPos(v[0],v[1],v[2]);
   return cycle==2&&key.equals("gate")&&at.equals(new BlockPos(8709,72,8312))?at.down():at;
@@ -179,7 +186,10 @@ public final class SignalStory {
    boolean first=op.endsWith("first");
    show(p,"Подтвердить решение",duo()?(first?"Фиксатор удержит створку напарника. Твоя зависит от его решения.":"Фиксатор направит привод на твою створку. Соседняя может остаться закрытой."):(first?"Выйти на дорогу?":"Дождаться человека за дверью?"),first?"commit/first":"commit/second","Подтвердить","close","Вернуться");
   }else if(op.startsWith("commit/")&&state.cycle==10&&near(p,point(10,"entry"),18)){
-   data.vote=op.substring(7);save();if(players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();
+   data.vote=op.substring(7);
+   // In SOLO the decision and ending are one save, never two independent writes.
+   if(!duo())finish();
+   else{save();if(!failed&&players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();}
   }
  }
  private void finale(ServerPlayerEntity p){
@@ -205,6 +215,7 @@ public final class SignalStory {
   var group=players();long trust=group.stream().filter(p->personal(p).vote.equals("first")).count();
   state.ending=SignalScript.ending(duo(),(int)trust);
   state.closingTicks=1;state.curtainAt=0;state.revealX=0;state.delayed.clear();offers.clear();
+  if(!duo()){save();if(failed)return;}
   for(var p:group)packet(p,6,"");
   sound(point(10,"left"),SoundEvents.BLOCK_LEVER_CLICK,.78f);
   if(duo())sound(point(10,"right"),SoundEvents.BLOCK_LEVER_CLICK,.95f);
@@ -214,7 +225,7 @@ public final class SignalStory {
        state.ending.equals("D2")&&personal(p).vote.equals("second");
    gate(roleB(p)?"right":"left",exits);
   }
-  save();
+  if(duo())save();
  }
  private boolean road(ServerPlayerEntity p){
   return state.ending.equals("S1")||state.ending.equals("D1")||
@@ -256,11 +267,23 @@ public final class SignalStory {
   sound(at,state.events.contains("yard.gate")?SoundEvents.BLOCK_FENCE_GATE_OPEN:
     SoundEvents.BLOCK_SNOW_STEP,.85f);
  }
+ private void endTitle(ServerPlayerEntity p){
+  if(endTitles.add(p))packet(p,8,"");
+ }
  private void closing(){
-  if(state.closingTicks==0||!ready())return;
+  if(state.closingTicks==0){
+   if(!duo()&&ready())for(var p:players())endTitle(p);
+   return;
+  }
+  if(!ready())return;
   int t=++state.closingTicks;
   String id=state.ending;
   var group=players();
+  // A crash after committing the ending but before applying blocks is recoverable.
+  if(!duo()&&t==2){
+   gate("left",id.equals("S1"));
+   setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,id.equals("S2"));
+  }
   for(var p:group)stage(p,t);
   if(t==9&&id.equals("S1"))sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,.8f);
   if(id.equals("S2")){
@@ -278,7 +301,7 @@ public final class SignalStory {
     line(p,"Из коридора",roleB(p)?"Я у тебя.":"Я здесь.");
   if(state.curtainAt==0){
    state.curtainAt=switch(id){
-    case "S1"->t>=144||t>=85&&group.getFirst().getX()>=8370&&group.getFirst().getZ()>9600?t+42:0;
+    case "S1"->SoloFinalePolicy.s1CurtainAt(t,group.getFirst().getX()>=8370&&group.getFirst().getZ()>9600);
     case "S2"->76;
     case "D1"->t>=96||t>=56&&group.stream().anyMatch(p->p.getZ()>9600&&p.getX()>8320)?t+36:0;
     case "D2"->76;
@@ -298,8 +321,14 @@ public final class SignalStory {
   if(t==20||t==28)checkpoint=true;
   if(t==28||t%20==0)save();
   if(state.curtainAt>0&&t>=state.curtainAt+32){
-   for(var p:group)packet(p,8,"");
-   state.closingTicks=0;save();checkpoint=true;
+   if(!duo()){
+    state.closingTicks=0;save();if(failed)return;
+    for(var p:group)endTitle(p);
+   }else{
+    for(var p:group)packet(p,8,"");
+    state.closingTicks=0;save();
+   }
+   checkpoint=true;
   }
  }
  private void teleport(ServerPlayerEntity p,BlockPos pos){p.teleport(server.getOverworld(),pos.getX()+.5,pos.getY(),pos.getZ()+.5,p.getYaw(),p.getPitch());}
@@ -557,6 +586,11 @@ public final class SignalStory {
    return;
   }
   if(!ready())return;
+  // Recover saves from older builds that stored a vote before storing its ending.
+  if(!duo()&&state.cycle==10&&SoloFinalePolicy.recoverVote(state.cycle,state.step,
+      SignalScript.beats(10).size(),state.ending,personal(players().getFirst()).vote)){
+   finish();return;
+  }
   for(var p:players()){
    if(p.currentScreenHandler==p.playerScreenHandler&&openedSupplies.remove(p.getUuid()))checkpoint=true;
    if(state.cycle>=1&&!state.events.contains("compass.found")){
@@ -825,19 +859,22 @@ public final class SignalStory {
   int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return false;
   var run=RUNS.get(p.getServer());
   if(run==null){
-   if(from==1&&!LakeStory.canExitLake(p)){
-    loopBack(p,1);
-    p.sendMessage(net.minecraft.text.Text.literal("Я: Я ещё не разобрался, куда пропал рыбак."),false);
-    return true;
-   }
-   return false;
+   // Без настроек истории прогресс проверить нечем, поэтому переход закрыт.
+   loopBack(p,from);
+   if(BROKEN_NOTIFIED.add(p.getUuid()))p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
+   return true;
   }
   boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||
    (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
     run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
   if(blocked){
-   if(from==run.state.cycle&&!run.failed&&from<10){
-    loopBack(p,from);
+   // Отменить телепорт мало: без возврата игрок проходит зону насквозь.
+   boolean member=run.member(p);
+   if(member&&(run.failed||!run.state.ending.isEmpty()))return true;
+   int target=LoopPolicy.target(from,run.state.cycle,run.state.arrivals.contains(p.getUuidAsString()),member);
+   if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   else loopBack(p,target);
+   if(member&&from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
      String reminder=switch(from){
       case 1->"Я ещё не разобрался, куда пропал рыбак.";
@@ -857,20 +894,11 @@ public final class SignalStory {
   return blocked;
  }
  private static void loopBack(ServerPlayerEntity p,int cycle){
-  var w=p.getServer().getOverworld();
-  double[] pos=switch(cycle){
-   case 1->new double[]{8310.5,72.1,8315.25};
-   case 2->new double[]{8704.5,72.0,8220.5};
-   case 3->new double[]{9088.5,72.0,8220.5};
-   case 4->new double[]{8320.5,72.0,8604.5};
-   case 5->new double[]{8704.5,72.0,8604.5};
-   case 6->new double[]{9088.5,72.0,8604.5};
-   case 7->new double[]{8320.5,72.0,8988.5};
-   case 8->new double[]{8704.5,72.0,8988.5};
-   case 9->new double[]{9088.5,72.0,8988.5};
-   default->new double[]{8310.5,72.1,8315.25};
-  };
-  p.teleport(w,pos[0],pos[1],pos[2],0f,7f);
+  double[] pos=LoopPolicy.point(cycle);
+  loopBack(p,pos[0],pos[1],pos[2]);
+ }
+ private static void loopBack(ServerPlayerEntity p,double x,double y,double z){
+  p.teleport(p.getServer().getOverworld(),x,y,z,0f,7f);
   p.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
   p.fallDistance=0;
   p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.DARKNESS,15,0,false,false,false));
@@ -935,7 +963,7 @@ public final class SignalStory {
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.state=new State();
-  run.offers.clear();
+  run.offers.clear();run.endTitles.clear();
   run.save();
  }
  public static String sites(ServerWorld w,int cycle){
@@ -945,6 +973,7 @@ public final class SignalStory {
  }
  static void register(){
   ServerLifecycleEvents.SERVER_STARTED.register(s->{
+   BROKEN_NOTIFIED.clear();
    if(!Files.isRegularFile(s.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
    try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });

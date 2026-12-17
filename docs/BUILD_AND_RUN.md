@@ -15,13 +15,14 @@ cd gradle
 > Семь музыкальных OGG не отслеживаются как отдельные исходные файлы. Они уже присутствуют в JAR `mods/Whiteout-3.26.0-1.21.1.jar`; `preparePrivateSoundtrack` автоматически извлекает отсутствующие записи из существующего полного JAR при сборке. Можно явно указать другой локальный источник параметром `-PwhiteoutMusicSource="<полный путь к JAR>"`. Не публиковать новые сборки с музыкой без необходимых прав.
 
 ## 2. Сборка аддона Echo (`Echo 1.4.0`)
-Исходники аддона находятся в `echo-addon/`. В `echo-addon/build.gradle` используется относительный путь к `../mods/Whiteout-3.26.0-1.21.1.jar`.
+Исходники аддона находятся в `echo-addon/`. Из корня репозитория после сборки основного мода:
 
 ```powershell
-cd echo-addon
-.\gradlew.bat build
+$jar = (Resolve-Path 'gradle/build/release/Whiteout-3.26.0-1.21.1.jar').Path
+.\gradle\gradlew.bat -p echo-addon "-PwhiteoutJar=$jar" build
 ```
-*(Если в `echo-addon/` отсутствует `gradlew.bat`, используйте `..\gradle\gradlew.bat -p . build`.)*
+
+Для кандидата SOLO используйте `docs/handoff/build-solo.ps1` из чистой сборочной копии. Он не устанавливает JAR и не заменяет мир.
 
 ## 3. Зависимости для запуска карты
 В репозитории уже включены:
