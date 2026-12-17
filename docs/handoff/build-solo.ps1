@@ -27,6 +27,7 @@ Push-Location $root
 try {
     Invoke-Checked -Executable 'git' -Arguments @('rev-parse','HEAD')
     Invoke-Checked -Executable 'node' -Arguments @($preflight,$world)
+    Invoke-Checked -Executable 'node' -Arguments @((Join-Path $root 'docs/handoff/qa-grid-preflight.mjs'),$world)
     $mainArgs = @('clean','build')
     if ($WhiteoutMusicSource) { $mainArgs += "-PwhiteoutMusicSource=$WhiteoutMusicSource" }
     Push-Location (Join-Path $root 'gradle')
