@@ -47,7 +47,7 @@ public final class LakeStoryClient {
    if(mc.currentScreen==null)drawGoal(ctx,mc,(ticks+lastDelta)/20.0);
   });
  }
- private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){LastLight.receive("");MinecraftClient.getInstance().setScreen(new EndTitle());return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
+ private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle());return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
   MinecraftClient mc=MinecraftClient.getInstance();
   if(packet.kind()==4 && mc.player!=null){
    String[] parts=packet.text().split("\n",2);
