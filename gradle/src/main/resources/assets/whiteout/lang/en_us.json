@@ -338,5 +338,7 @@
   "route.whiteout.rate": "Too many route activations; retry after the current sequence.",
   "route.whiteout.timeout": "Server did not resolve the route in time; no guessed branch was played.",
   "route.whiteout.duplicate": "A route with this ID already exists. Open it for editing or choose another ID.",
-  "route.whiteout.save_timeout": "No save confirmation received. Refresh the route list before retrying."
+  "route.whiteout.save_timeout": "No save confirmation received. Refresh the route list before retrying.",
+  "key.whiteout.story_history": "Story journal",
+  "category.whiteout": "Whiteout"
 }
