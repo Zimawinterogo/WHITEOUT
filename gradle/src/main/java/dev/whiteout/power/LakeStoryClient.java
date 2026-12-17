@@ -26,6 +26,13 @@ public final class LakeStoryClient {
  private static int ticks,exitTick=-1;
  private static float lastDelta;
  private LakeStoryClient(){}
+ private static final java.util.List<Runnable> resetListeners=new java.util.ArrayList<>();
+ /** Client-only hooks for add-ons with visuals not represented by main story packets. */
+ public static void onReset(Runnable listener){resetListeners.add(java.util.Objects.requireNonNull(listener));}
+ private static void notifyReset(){
+  for(var listener:java.util.List.copyOf(resetListeners))try{listener.run();}
+   catch(RuntimeException ex){System.err.println("[Whiteout] Story reset listener: "+ex);}
+ }
  private static void clear(){current="";pending="";ticks=0;exitTick=-1;lastDelta=0;}
  private static void start(String goal){current=goal;pending="";ticks=0;exitTick=-1;lastDelta=0;}
  public static void register(){
@@ -41,7 +48,7 @@ public final class LakeStoryClient {
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
   });
-  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();});
+  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.player==null||mc.world==null){clear();return;}
    if(mc.isPaused()||current.isEmpty())return;
@@ -73,7 +80,7 @@ public final class LakeStoryClient {
   if(packet.kind()==5){SignalCard.open(mc,packet.text());return;}
   if(packet.kind()==LakeStoryPackets.RESET){
    // Deduplication belongs to one run, not to the client's entire connection.
-   seenDialogues.clear();
+   seenDialogues.clear();notifyReset();
    clear();SignalDirector.stop();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();
    if(mc.currentScreen instanceof EndTitle||mc.currentScreen instanceof SignalCard||mc.currentScreen instanceof FoldedNote||mc.currentScreen instanceof NarrativeHistoryScreen)mc.setScreen(null);
    return;
