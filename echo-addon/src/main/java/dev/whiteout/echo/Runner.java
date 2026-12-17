@@ -16,6 +16,7 @@ final class Runner {
     private PlayerEntityModel<AbstractClientPlayerEntity> model;
     private SkinTextures skin;
 
+    void clear(){escape=null;sceneWorld=null;age=0;model=null;skin=null;}
     void register(){
         ClientPlayNetworking.registerGlobalReceiver(Escape.ID,(packet,ctx)->{
             var client=ctx.client();
