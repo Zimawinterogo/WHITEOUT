@@ -11,6 +11,7 @@ import net.minecraft.util.math.*;
 
 final class Runner {
     private Escape escape;
+    private net.minecraft.client.world.ClientWorld sceneWorld;
     private int age;
     private PlayerEntityModel<AbstractClientPlayerEntity> model;
     private SkinTextures skin;
@@ -18,7 +19,8 @@ final class Runner {
     void register(){
         ClientPlayNetworking.registerGlobalReceiver(Escape.ID,(packet,ctx)->{
             var client=ctx.client();
-            if(client.player==null||packet.path().size()<2)return;
+            if(client.world==null||client.player==null||packet.path().size()<2)return;
+            sceneWorld=client.world;
             escape=packet;
             age=0;
             skin=client.player.getSkinTextures();
@@ -28,10 +30,13 @@ final class Runner {
             model.child=false;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client->{
-            if(client.player==null||escape!=null&&!client.isPaused()&&++age>=escape.path().size()*4)escape=null;
+            if(client.player==null||client.world!=sceneWorld||!client.player.isAlive()
+                ||escape!=null&&!client.isPaused()&&++age>=escape.path().size()*4){
+                escape=null;sceneWorld=null;
+            }
         });
         WorldRenderEvents.AFTER_ENTITIES.register(context->{
-            if(escape==null||context.consumers()==null)return;
+            if(escape==null||context.world()!=sceneWorld||context.consumers()==null)return;
             var path=escape.path();
             float time=age+context.tickCounter().getTickDelta(false);
             float progress=Math.min(path.size()-1,time*.25f);
