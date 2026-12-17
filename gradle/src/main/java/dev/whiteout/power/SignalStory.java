@@ -83,6 +83,19 @@ public final class SignalStory {
   var run=RUNS.get(p.getServer());
   return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
  }
+ static boolean storyActive(ServerPlayerEntity p){
+  var lobby=LobbyState.get(Store.get(p.getServer()));
+  return (lobby==null||lobby.started())&&Party.active(p);
+ }
+ static boolean canReplay(ServerPlayerEntity p){
+  var run=RUNS.get(p.getServer());if(run==null||DuoTestMode.active(p)!=null)return false;
+  var store=Store.get(p.getServer());var lobby=LobbyState.get(store);
+  boolean lobbyOwner=lobby==null||lobby.started()&&lobby.second()==null&&p.getUuid().equals(lobby.first());
+  return SoloReplayPolicy.allowed(run.state.ending,run.state.closingTicks,run.member(p),run.duo(),
+   run.ready()&&p.isAlive()&&!p.isSpectator()&&p.getServerWorld()==p.getServer().getOverworld(),
+   p.getServer().getPlayerManager().getPlayerList().size()==1,
+   !run.failed&&store.error==null,lobbyOwner,SharedScene.current(store)!=null);
+ }
  private boolean member(ServerPlayerEntity p){String id=p.getUuidAsString();return id.equals(state.a)||id.equals(state.b);}
  private boolean duo(){return !state.b.isEmpty();}
  private void assign(ServerPlayerEntity p){
@@ -268,7 +281,7 @@ public final class SignalStory {
     SoundEvents.BLOCK_SNOW_STEP,.85f);
  }
  private void endTitle(ServerPlayerEntity p){
-  if(endTitles.add(p))packet(p,8,"");
+  if(endTitles.add(p))packet(p,8,canReplay(p)?(SoloLobbyReturn.configured(p)?"lobby":"replay"):"");
  }
  private void closing(){
   if(state.closingTicks==0){
@@ -573,7 +586,7 @@ public final class SignalStory {
   if(failed)return;
   if(!state.ending.isEmpty()){closing();return;}
   if(state.cycle==1){
-   if(!state.intro)for(var p:server.getOverworld().getPlayers())if(Party.active(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
+   if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
     assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
    if(ready()&&server.getTicks()%4==0)for(var p:players()){
     giveCompass(p);
@@ -931,10 +944,21 @@ public final class SignalStory {
  static void resetProps(MinecraftServer s,java.util.List<ServerPlayerEntity> party){
   var r=RUNS.get(s);var w=s.getOverworld();
   for(var p:party){p.closeHandledScreen();clearCompass(p.getInventory());}
+  // Restart happens far from earlier cycles; load only the authored reset targets.
+  for(int n=2;n<=10;n++){
+   var section=r.sites.get(""+n);
+   for(var key:List.of("gate","breaker","model","replica","light","panel","left","right","knock")){
+    if(section.containsKey(key)){var at=r.point(n,key);w.getChunk(at.getX()>>4,at.getZ()>>4);}
+   }
+  }
+  var fallbackDoor=r.knockDoor();w.getChunk(fallbackDoor.getX()>>4,fallbackDoor.getZ()>>4);
   for(int n=4;n<=9;n++){
    var note=SupplyCache.at(n).note();
    var desk=r.sites.get(""+n).containsKey("supply")?r.point(n,"supply"):note;
-   for(var pos:List.of(note,desk))if(w.getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel&&barrel.getLootTable()==null)clearCompass(barrel);
+   for(var pos:List.of(note,desk)){
+    w.getChunk(pos.getX()>>4,pos.getZ()>>4);
+    if(w.getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel&&barrel.getLootTable()==null)clearCompass(barrel);
+   }
   }
   r.setSwitch(r.point(3,"breaker").add(-4,1,-3),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
   r.setSwitch(r.point(4,"model").south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
