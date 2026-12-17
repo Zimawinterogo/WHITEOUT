@@ -63,6 +63,11 @@ public final class LakeStory {
  private static int globalTicks;
  private LakeStory(){}
 
+ // A confirmed SOLO reset is journaled before touching Store, progress or blocks.
+ // worldReady means the restored world and first-cycle files have been flushed.
+ private record ReplayIntent(java.util.UUID owner,long epoch,SoloLobbyReturn.Target target,boolean worldReady){
+  ReplayIntent{if(owner==null||epoch<=0||target!=null&&!target.valid())throw new IllegalArgumentException("Invalid SOLO reset intent");}
+ }
  private static final class State {
   int version=1;
   Map<Long,CycleEditor.Settings> cycles=new java.util.HashMap<>();
@@ -71,6 +76,7 @@ public final class LakeStory {
   LakeBlockJournal journal=new LakeBlockJournal();
   int finalPhase=0;
   boolean resetPending=false;
+  ReplayIntent replayIntent;
   boolean decayPrepared=false;
   String conflict="";
   transient boolean recovering=true;
@@ -298,7 +304,7 @@ public final class LakeStory {
  }
  static String configureCycle(ServerWorld world,BlockPos start,BlockPos prop){
   State state=scene(world);
-  if(state==null||state.loadError!=null||state.resetPending)return "Сцена недоступна.";
+  if(state==null||recoveryPending(world.getServer()))return "Сцена недоступна.";
   for(var pos:List.of(start,prop))
    if(world.isOutOfHeightLimit(pos)||!world.getWorldBorder().contains(pos))return "Точка за границей мира.";
   var previous=firstCycle(state);
@@ -326,13 +332,16 @@ public final class LakeStory {
  private static boolean upstairs(ServerPlayerEntity p){
   return !p.isSpectator()&&p.isAlive()&&p.getX()>8408&&p.getX()<8413&&p.getZ()>8383&&p.getZ()<8386.5&&p.getY()>=77&&p.getY()<81&&p.getRotationVec(1).z<-.42&&p.getPitch()>8;
  }
+ public static boolean recoveryPending(MinecraftServer server){
+  var state=STATES.get(server);return state!=null&&(state.resetPending||state.replayIntent!=null||state.loadError!=null);
+ }
  static boolean canExitLake(ServerPlayerEntity p){
   State state=scene(p.getWorld());
-  return state!=null&&state.loadError==null&&state.thermosTaken&&state.stage==11&&state.tracksFound;
+  return state!=null&&!recoveryPending(p.getServer())&&state.thermosTaken&&state.stage==11&&state.tracksFound;
  }
  public static void crossedForestExit(ServerPlayerEntity p){
   State state=scene(p.getWorld());
-  if(state==null||state.loadError!=null||firstCycle(state)==null||!state.tracksFound||state.forestExited)return;
+  if(state==null||recoveryPending(p.getServer())||firstCycle(state)==null||!state.tracksFound||state.forestExited)return;
   state.forestExited=true;save(p.getServer(),state);SignalStory.first(p);
  }
  private static boolean participant(ServerPlayerEntity p){
@@ -342,7 +351,8 @@ public final class LakeStory {
   if(!state.enabled||state.loadError!=null)return;
   ServerWorld world=server.getWorld(OVERWORLD);
   if(world==null)return;
-  if(state.resetPending){finishReset(server,state,world);return;}
+  if(state.replayIntent!=null){resumeReplay(server,state,world);return;}
+  if(state.resetPending){loadResetChunks(state,world);finishReset(server,state,world);return;}
   var players=world.getPlayers().stream().filter(LakeStory::participant).toList();
   if(players.isEmpty()){
    if(state.stage==10&&state.pausedSoundDelay==null){
@@ -460,7 +470,7 @@ public final class LakeStory {
  }
  private static void used(ServerPlayerEntity player,ServerWorld world,BlockPos pos){
   MinecraftServer server=player.getServer();State state=STATES.get(server);
-  if(state==null||!state.enabled||state.loadError!=null||state.resetPending||!participant(player)||!world.getRegistryKey().equals(OVERWORLD))return;
+  if(state==null||!state.enabled||recoveryPending(server)||!participant(player)||!world.getRegistryKey().equals(OVERWORLD))return;
   var cycle=firstCycle(state);
   if(cycle!=null&&state.stage==0&&state.introStarted&&!state.thermosTaken&&pos.asLong()==cycle.thermos()&&
      world.getBlockState(pos).isOf(PowerDevices.THERMOS)&&player.canInteractWithBlockAt(pos,0)){
@@ -476,10 +486,14 @@ public final class LakeStory {
  }
  private static final List<BlockPos> SCENE_COBWEBS=List.of(new BlockPos(8416,75,8384),new BlockPos(8416,75,8391));
  private static void ensureChunk(ServerWorld world,BlockPos pos){world.getChunk(pos.getX()>>4,pos.getZ()>>4);}
+ private static void loadResetChunks(State state,ServerWorld world){
+  for(BlockPos pos:List.of(HOME_GEN,HOME_PANEL,RESERVE,MILL_GEN))ensureChunk(world,pos);
+  for(var change:state.journal.changes)ensureChunk(world,change.pos());
+ }
  private static void finishReset(MinecraftServer server,State state,ServerWorld world){
   // Never clear lake progress if the authored signal save is already unavailable.
   if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
-  // Tick recovery waits for chunks; explicit operator reset loads this bounded set.
+  // The caller loads the bounded set of authored reset chunks.
   for(BlockPos pos:List.of(HOME_GEN,HOME_PANEL,RESERVE,MILL_GEN))if(!world.isChunkLoaded(pos))return;
   for(var change:state.journal.changes)if(!world.isChunkLoaded(change.pos()))return;
   int conflicts=state.journal.restore(world);
@@ -512,12 +526,111 @@ public final class LakeStory {
      source.sendError(Text.literal("Точка лобби не настроена или занята. Можно начать историю заново."));return 0;
     }
    }
-   return reset(source,true,p,target);
+   var server=p.getServer();var state=STATES.get(server);var store=dev.whiteout.Store.get(server);
+   if(state==null||!state.enabled||recoveryPending(server)||firstCycle(state)==null||store.error!=null)
+    throw new IllegalStateException("Story unavailable");
+   var cycle=firstCycle(state);var world=server.getOverworld();
+   // Validate the start and prop before recording any reset request.
+   replayStart(p,world,cycle);checkReplayProp(world,cycle);
+   state.replayIntent=new ReplayIntent(p.getUuid(),Math.addExact((long)store.data.storyResetEpoch,1L),target,false);
+   save(server,state);
+   resumeReplay(server,state,world);return 1;
   }catch(Exception ex){source.sendError(Text.literal("Повторный запуск остановлен. Проверь журнал сервера."));System.err.println("[Whiteout] SOLO replay: "+ex);return 0;}
+ }
+ private static double replayStart(ServerPlayerEntity p,ServerWorld world,CycleEditor.Settings cycle){
+  var start=BlockPos.fromLong(cycle.start());ensureChunk(world,start);
+  var floor=world.getBlockState(start).getCollisionShape(world,start);
+  double y=start.getY()+(floor.isEmpty()?0:floor.getMax(net.minecraft.util.math.Direction.Axis.Y));
+  if(y>=start.getY()+1||world.getBlockState(start.down()).getCollisionShape(world,start.down()).isEmpty()||
+    !world.isSpaceEmpty(p,p.getBoundingBox().offset(start.getX()+.5-p.getX(),y-p.getY(),start.getZ()+.5-p.getZ())))
+   throw new IllegalStateException("Unsafe first-cycle start");
+  return y;
+ }
+ private static void checkReplayProp(ServerWorld world,CycleEditor.Settings cycle){
+  var prop=BlockPos.fromLong(cycle.thermos());ensureChunk(world,prop);
+  var at=world.getBlockState(prop);
+  if(!at.isAir()&&!at.isOf(PowerDevices.THERMOS))throw new IllegalStateException("Thermos position occupied");
+ }
+ private static void resumeReplay(MinecraftServer server,State state,ServerWorld world){
+  var intent=state.replayIntent;var store=dev.whiteout.Store.get(server);
+  var p=server.getPlayerManager().getPlayer(intent.owner());
+  if(!ReplayRecoveryPolicy.mayResume(p!=null,server.getPlayerManager().getPlayerList().size()==1,
+     p!=null&&p.isAlive()&&!p.isSpectator()&&p.getServerWorld()==world,store.error==null&&SignalStory.available(server)))return;
+  try{
+   var cycle=firstCycle(state);if(cycle==null)throw new IllegalStateException("Missing first cycle");
+   double landingY=replayStart(p,world,cycle);checkReplayProp(world,cycle);
+   var storeStep=ReplayRecoveryPolicy.storeStep(store.data.storyResetEpoch,intent.epoch());
+   if(storeStep==ReplayRecoveryPolicy.StoreStep.CONFLICT)throw new IllegalStateException("Replay epoch conflict");
+   if(storeStep==ReplayRecoveryPolicy.StoreStep.APPLY){
+    var data=store.data;var backup=store.snapshot();
+    try{
+     data.storyVariables.clear();data.completedEvents.clear();data.storyResetEpoch++;
+     dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,p.getUuid(),false);
+     data.activeObjective="";data.checkpoints.clear();ScopedStory.profiles(data).clear();
+     for(var goal:data.objectives.values()){
+      goal.status=dev.whiteout.ObjectiveRules.Status.INACTIVE;
+      dev.whiteout.ObjectiveRules.initializeVars(data.storyVariables,goal);
+     }
+     data.objectiveEventSerial++;data.objectiveEventType="RESET";data.objectiveEventId="";data.objectiveEventText="";
+     store.save();
+    }catch(Exception ex){store.data=backup;throw ex;}
+   }
+   if(!intent.worldReady()){
+    state.resetPending=true;save(server,state);
+    SignalStory.resetProps(server,List.of(p));loadResetChunks(state,world);
+    finishReset(server,state,world);
+    if(state.resetPending||!SignalStory.available(server))throw new IllegalStateException("World reset incomplete");
+    ensureChunk(world,new BlockPos(8402,71,8388));
+    var shelf=device(world,new BlockPos(8402,71,8388));
+    if(shelf!=null&&shelf.kind()==2&&shelf.stacks.stream().noneMatch(stack->stack.isOf(PowerDevices.FUEL))){
+     for(int i:new int[]{4,0,1,2,3,5})if(shelf.stacks.get(i).isEmpty()){shelf.stacks.set(i,new net.minecraft.item.ItemStack(PowerDevices.FUEL));shelf.sync();break;}
+    }
+    var reserve=device(world,RESERVE);if(reserve!=null&&reserve.kind()==3){reserve.fuel=2*ONE_CAN;reserve.sync();}
+    dev.whiteout.forest.ForestLoop.clear(server);
+    placeProp(world,state,cycle);state.resendProp=8;
+    server.saveAll(false,true,false);
+    intent=new ReplayIntent(intent.owner(),intent.epoch(),intent.target(),true);
+    state.replayIntent=intent;save(server,state);
+   }
+   var target=intent.target();var board=dev.whiteout.power.lobby.LobbyState.get(store);
+   boolean alreadyReleased=target!=null&&board!=null&&!board.started()&&board.first()==null&&board.second()==null;
+   if(target!=null&&!SoloLobbyReturn.safe(p,target)){
+    if(alreadyReleased)throw new IllegalStateException("Released lobby return point is obstructed");
+    // Persist the fallback BEFORE moving, so recovery has the same destination.
+    target=null;intent=new ReplayIntent(intent.owner(),intent.epoch(),null,true);
+    state.replayIntent=intent;save(server,state);
+    p.sendMessage(Text.literal("Лобби недоступно. Начинаем с первого цикла."),false);
+   }
+   var start=BlockPos.fromLong(cycle.start());
+   if(target==null)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
+   else p.teleport(world,target.x(),target.y(),target.z(),target.yaw(),target.pitch());
+   p.fallDistance=0;
+   double dx=p.getX()-(target==null?start.getX()+.5:target.x());
+   double dy=p.getY()-(target==null?landingY:target.y());
+   double dz=p.getZ()-(target==null?start.getZ()+.5:target.z());
+   boolean landed=p.getServerWorld()==world&&dx*dx+dy*dy+dz*dz<1;
+   if(!ReplayRecoveryPolicy.mayRelease(intent.worldReady(),landed,target==null||SoloLobbyReturn.safe(p,target)))
+    throw new IllegalStateException("Replay teleport not completed");
+   server.saveAll(false,true,false);
+   if(target!=null&&!alreadyReleased){
+    var backup=store.snapshot();
+    try{dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,p.getUuid(),true);store.save();}
+    catch(Exception ex){store.data=backup;throw ex;}
+   }
+   state.replayIntent=null;save(server,state);
+   dev.whiteout.net.WhiteoutNetwork.syncAll(server);
+   ServerPlayNetworking.send(p,new LakeStoryPackets.Story(LakeStoryPackets.RESET,""));
+   p.sendMessage(Text.literal(target==null?"Сюжет сброшен до первого цикла.":"Возврат в лобби."),false);
+  }catch(Exception ex){
+   // Leave the last durable intent intact. Restart retries the interrupted phase.
+   state.loadError=ex.toString();System.err.println("[Whiteout] SOLO reset paused: "+ex);
+   p.sendMessage(Text.literal("Сброс приостановлен. Проверь журнал сервера и перезапусти мир для восстановления."),false);
+  }
  }
  private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full){return reset(source,full,null,null);}
  private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full,ServerPlayerEntity replayOwner,SoloLobbyReturn.Target lobbyTarget){
   MinecraftServer server=source.getServer();State state=STATES.get(server);
+  if(state!=null&&state.replayIntent!=null){source.sendError(Text.literal("Сначала завершите ожидающий SOLO-сброс перезапуском мира."));return 0;}
   if(state!=null&&state.loadError!=null&&state.enabled){
    var retry=load(server);
    if(retry!=null&&retry.enabled&&retry.loadError==null){state=retry;STATES.put(server,state);}
@@ -613,7 +726,7 @@ public final class LakeStory {
   if(state==null)return "не установлена";
   ServerWorld world=server.getWorld(OVERWORLD);
   DeviceEntity home=world==null?null:device(world,HOME_GEN),reserve=world==null?null:device(world,RESERVE);
-  return "stage="+state.stage+", waitingExit="+state.waitingExit+", resetPending="+state.resetPending+
+  return "stage="+state.stage+", waitingExit="+state.waitingExit+", resetPending="+state.resetPending+", replayIntent="+(state.replayIntent!=null)+
    ", fueled="+state.homeFueled+", homeFuel="+(home==null?"unloaded":home.fuel)+", pulls="+state.homePulls+
    ", attempted="+state.homeAttempted+", reserveActive="+(reserve==null?"unloaded":reserve.active())+
    ", finalPhase="+state.finalPhase+", finalLine="+(state.finalPhase==3)+", windows="+
@@ -645,7 +758,7 @@ public final class LakeStory {
   ServerLifecycleEvents.SERVER_STOPPING.register(server->{State state=STATES.remove(server);if(state!=null)save(server,state);});
   ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
    State state=STATES.get(server);
-   if(state!=null&&state.enabled){
+   if(state!=null&&state.enabled&&!recoveryPending(server)){
     state.resendProp=8;
     String current=cycleGoal(state);
     if(current.isEmpty())current=activeGoal(state.stage);
