@@ -85,7 +85,9 @@ public final class SignalStory {
   return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
  }
  static boolean storyActive(ServerPlayerEntity p){
-  var lobby=LobbyState.get(Store.get(p.getServer()));
+  if(LakeStory.recoveryPending(p.getServer()))return false;
+  var store=Store.get(p.getServer());if(store.error!=null)return false;
+  var lobby=LobbyState.get(store);
   return (lobby==null||lobby.started())&&Party.active(p);
  }
  static boolean canReplay(ServerPlayerEntity p){
