@@ -54,7 +54,7 @@ public final class Party {
   if(!ServerPlayNetworking.canSend(p,Info.ID))return;var s=p.getServer();var d=LobbyState.get(Store.get(s));var v=session(s,d);
   UUID a=d==null?null:d.first(),b=d==null?null:d.second(),id=p.getUuid();
   var list=s.getPlayerManager().getPlayerList().stream().limit(128).map(q->new Person(q.getUuid(),q.getGameProfile().getName())).toList();
-  boolean start=d!=null&&!d.started()&&(a==null||id.equals(a))&&(b==null?v.invite==null:v.ready.containsAll(List.of(a,b))&&online(s,b)!=null);
+  boolean start=!LakeStory.recoveryPending(s)&&d!=null&&!d.started()&&(a==null||id.equals(a))&&(b==null?v.invite==null:v.ready.containsAll(List.of(a,b))&&online(s,b)!=null);
   var test=DuoTestMode.active(p);if(test!=null){ServerPlayNetworking.send(p,new Info(token,BoardNetwork.JSON.toJson(test.statusView(p,d))));return;}
   var status=new Status(d==null?0:d.revision(),d!=null&&d.started(),a,b,v.invite,v.ready.contains(id),v.ready.contains(id.equals(a)?b:a),start,list,p.getServerWorld().getRegistryKey().getValue().toString(),p.getX(),p.getY(),p.getZ(),d==null||!p.isCreative()||!p.hasPermissionLevel(2)?null:d.start(),Balance.get(Store.get(s).data));
   ServerPlayNetworking.send(p,new Info(token,BoardNetwork.JSON.toJson(status)));
