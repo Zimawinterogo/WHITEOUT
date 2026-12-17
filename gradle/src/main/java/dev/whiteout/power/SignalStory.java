@@ -39,6 +39,7 @@ public final class SignalStory {
  private boolean failed,historyDirty;
  private final Map<UUID,Offer> offers=new HashMap<>();
  private final Set<ServerPlayerEntity> endTitles=Collections.newSetFromMap(new WeakHashMap<>());
+ private final Set<ServerPlayerEntity> checkedLocation=Collections.newSetFromMap(new WeakHashMap<>()), locationWarned=Collections.newSetFromMap(new WeakHashMap<>());
  private record Offer(String nonce,Map<String,String> choices){}
  private static final class Personal {
   Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
@@ -68,6 +69,7 @@ public final class SignalStory {
   point(1,"start");point(1,"exit");
   for(int c=2;c<=10;c++){
    for(var beat:SignalScript.beats(c))point(c,beat.point());
+   point(c,"arrival");
    if(c<10)point(c,"exit");
   }
  }
@@ -616,9 +618,34 @@ public final class SignalStory {
    b.setStack(i,stack);b.markDirty();state.events.add("compass.placed."+n);save();break;
   }
  }
+ private boolean recoverSoloLocation(){
+  if(duo()||!state.intro||!ready())return true;
+  var p=players().getFirst();
+  if(p.isCreative()||checkedLocation.contains(p))return true;
+  if(!LoopPolicy.needsLocationRecovery(state.cycle,p.getX(),p.getZ())){
+   checkedLocation.add(p);return true;
+  }
+  // Only on first active tick of this live player; never pull an ordinary
+  // walking player back every tick. Durable narrative progress wins over a
+  // stale position in a different authored plot after a process crash.
+  var world=server.getOverworld();var at=point(state.cycle,state.cycle==1?"start":"arrival");
+  world.getChunk(at.getX()>>4,at.getZ()>>4);
+  var floor=world.getBlockState(at).getCollisionShape(world,at);
+  double x=at.getX()+.5,y=at.getY()+(floor.isEmpty()?0:floor.getMax(net.minecraft.util.math.Direction.Axis.Y)),z=at.getZ()+.5;
+  if(y>=at.getY()+1||world.getBlockState(at.down()).getCollisionShape(world,at.down()).isEmpty()
+    ||!world.getFluidState(at).isEmpty()||!world.isSpaceEmpty(p,p.getBoundingBox().offset(x-p.getX(),y-p.getY(),z-p.getZ()))){
+   if(locationWarned.add(p))p.sendMessage(Text.literal("[Whiteout] Позиция не совпадает с сохранённым циклом. Точка восстановления занята."),false);
+   return false;
+  }
+  p.teleport(world,x,y,z,p.getYaw(),p.getPitch());p.fallDistance=0;
+  if(LoopPolicy.plotAt(p.getX(),p.getZ())!=state.cycle)return false;
+  checkedLocation.add(p);checkpoint=true;
+  return true;
+ }
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   if(!state.ending.isEmpty()){closing();return;}
+  if(!recoverSoloLocation())return;
   if(state.cycle==1){
    if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
     assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
@@ -887,8 +914,15 @@ public final class SignalStory {
  public static void crossRoute(ServerPlayerEntity p,String id){
   var run=RUNS.get(p.getServer());if(run==null||LakeStory.recoveryPending(p.getServer())||!id.matches("plot_[0-9]{2}_next"))return;
   int n=Integer.parseInt(id.substring(5,7));
-  if(n==1&&!LakeStory.canExitLake(p))return;
-  run.cross(p,n);
+  if(p.isCreative()||p.isSpectator()||p.getServerWorld()!=p.getServer().getOverworld()||
+    !run.member(p)||!run.ready()||run.state.cycle!=n||!LoopPolicy.arrived(n,p.getX(),p.getZ()))return;
+  try{
+   if(n==1){
+    if(!LakeStory.canExitLake(p))return;
+    LakeStory.crossedForestExit(p);
+   }
+   run.cross(p,n);
+  }catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Route progress paused: "+ex);}
  }
  private void cross(ServerPlayerEntity p,int from){
   if(!member(p)||state.cycle!=from||failed||!state.ending.isEmpty()||from>=10)return;
@@ -1022,7 +1056,7 @@ public final class SignalStory {
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.state=new State();
-  run.offers.clear();run.endTitles.clear();
+  run.offers.clear();run.endTitles.clear();run.checkedLocation.clear();run.locationWarned.clear();
   run.save();
  }
  public static String sites(ServerWorld w,int cycle){
@@ -1037,7 +1071,7 @@ public final class SignalStory {
    try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });
   ServerLifecycleEvents.SERVER_STOPPING.register(s->{var run=RUNS.remove(s);if(run!=null&&!run.failed)run.save();});
-  ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0){run.tick();run.syncCheckpoint();}});
+  ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0&&!run.failed)try{run.tick();run.syncCheckpoint();}catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Signal story paused: "+ex);}});
   UseBlockCallback.EVENT.register((p,w,hand,hit)->{if(hand==Hand.MAIN_HAND&&p instanceof ServerPlayerEntity sp&&w==sp.getServer().getOverworld()){
    var run=RUNS.get(sp.getServer());
    if(run!=null){
