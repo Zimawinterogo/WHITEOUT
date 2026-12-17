@@ -336,7 +336,7 @@ public final class LakeStory {
   state.forestExited=true;save(p.getServer(),state);SignalStory.first(p);
  }
  private static boolean participant(ServerPlayerEntity p){
-  return p.isAlive()&&!p.isSpectator()&&DuoTestMode.active(p)==null&&dev.whiteout.power.lobby.Party.active(p);
+  return p.isAlive()&&!p.isSpectator()&&DuoTestMode.active(p)==null&&SignalStory.storyActive(p);
  }
  private static void tick(MinecraftServer server,State state){
   if(!state.enabled||state.loadError!=null)return;
@@ -485,7 +485,9 @@ public final class LakeStory {
    DeviceEntity gen=device(world,pos);if(gen!=null&&gen.kind()==3){gen.emergencyStop();if(pos.equals(HOME_GEN))gen.fuel=0;gen.sync();}
   }
   state.introStarted=false;state.thermosTaken=false;state.tracksFound=false;state.forestExited=false;
-  SignalStory.reset(server);state.stage=0;state.localPrepared=true;state.millActivated=false;state.millSnapshotValid=false;
+  SignalStory.reset(server);
+  if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
+  state.stage=0;state.localPrepared=true;state.millActivated=false;state.millSnapshotValid=false;
   state.decayApplied=false;state.decayPrepared=false;state.finalSoundAt=0;state.finalPhase=0;state.pausedSoundDelay=null;
   state.homeFueled=false;state.homeAttempted=false;state.homePulls=0;
   state.waitingExit.clear();state.inside.clear();state.rearmAfterExit=false;
@@ -497,7 +499,22 @@ public final class LakeStory {
   for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList())ServerPlayNetworking.send(p,new LakeStoryPackets.Story(LakeStoryPackets.RESET,""));
  }
  private static int reset(net.minecraft.server.command.ServerCommandSource source){return reset(source,false);}
- private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full){
+ private static int replay(net.minecraft.server.command.ServerCommandSource source,boolean toLobby){
+  try{
+   var p=source.getPlayerOrThrow();
+   if(!SignalStory.canReplay(p)){source.sendError(Text.literal("Повторный запуск доступен только после завершения одиночной истории."));return 0;}
+   SoloLobbyReturn.Target target=null;
+   if(toLobby){
+    target=SoloLobbyReturn.read(p.getServer());
+    if(!SoloLobbyReturn.configured(p)||!SoloLobbyReturn.safe(p,target)){
+     source.sendError(Text.literal("Точка лобби не настроена или занята. Можно начать историю заново."));return 0;
+    }
+   }
+   return reset(source,true,p,target);
+  }catch(Exception ex){source.sendError(Text.literal("Повторный запуск остановлен. Проверь журнал сервера."));System.err.println("[Whiteout] SOLO replay: "+ex);return 0;}
+ }
+ private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full){return reset(source,full,null,null);}
+ private static int reset(net.minecraft.server.command.ServerCommandSource source,boolean full,ServerPlayerEntity replayOwner,SoloLobbyReturn.Target lobbyTarget){
   MinecraftServer server=source.getServer();State state=STATES.get(server);
   if(state!=null&&state.loadError!=null&&state.enabled){
    var retry=load(server);
@@ -510,7 +527,7 @@ public final class LakeStory {
    source.sendError(Text.literal("Полный сброс недоступен. Проверь точки старта и файл сюжетного прогресса."));return 0;
   }
   double landingY=0;
-  var group=full?SignalStory.participants(server):List.<ServerPlayerEntity>of();
+  var group=full?(replayOwner==null?SignalStory.participants(server):List.of(replayOwner)):List.<ServerPlayerEntity>of();
   if(full){
    var store=dev.whiteout.Store.get(server);
    if(store.error!=null){source.sendError(Text.literal("Ошибка хранилища Whiteout. Сброс отменён."));return 0;}
@@ -530,6 +547,11 @@ public final class LakeStory {
    var backup=store.snapshot();
    try{
     data.storyVariables.clear();data.completedEvents.clear();data.storyResetEpoch++;
+    if(replayOwner!=null)dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),lobbyTarget!=null);
+    else{
+     var lobby=dev.whiteout.power.lobby.LobbyState.get(store);
+     if(lobby!=null&&lobby.started())data.completedEvents.add(dev.whiteout.power.lobby.LobbyState.STARTED);
+    }
     data.activeObjective="";data.checkpoints.clear();ScopedStory.profiles(data).clear();
     for(var goal:data.objectives.values()){
      goal.status=dev.whiteout.ObjectiveRules.Status.INACTIVE;
@@ -557,9 +579,13 @@ public final class LakeStory {
    placeProp(world,state,cycle);
    state.resendProp=8;
    var start=BlockPos.fromLong(cycle.start());
-   for(var p:group){p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);p.fallDistance=0;}
+   for(var p:group){
+    if(lobbyTarget==null)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
+    else p.teleport(world,lobbyTarget.x(),lobbyTarget.y(),lobbyTarget.z(),lobbyTarget.yaw(),lobbyTarget.pitch());
+    p.fallDistance=0;
+   }
    dev.whiteout.net.WhiteoutNetwork.syncAll(server);
-   source.sendFeedback(()->Text.literal("[Whiteout] Сюжет сброшен до первого цикла. "+resetConflict),true);return 1;
+   source.sendFeedback(()->Text.literal("[Whiteout] "+(lobbyTarget==null?"Сюжет сброшен до первого цикла. ":"Возврат в лобби. ")+resetConflict),true);return 1;
   }
   source.sendFeedback(()->Text.literal("[Whiteout] Сцена сброшена. Выйди из зоны 8381 72 8366 ±3 и войди снова. "+resetConflict),false);return 1;
  }
@@ -577,6 +603,13 @@ public final class LakeStory {
  public static void register(){
   CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->
    dispatcher.register(literal("whiteout")
+    .then(literal("solo-replay").then(literal("confirm").executes(c->replay(c.getSource(),false))))
+    .then(literal("solo-lobby").then(literal("return").then(literal("confirm").executes(c->replay(c.getSource(),true))))
+     .then(literal("set").requires(c->c.hasPermissionLevel(2)).executes(c->{
+      try{SoloLobbyReturn.configure(c.getSource().getPlayerOrThrow());
+       c.getSource().sendFeedback(()->Text.literal("Точка возврата в лобби сохранена."),false);return 1;
+      }catch(Exception ex){c.getSource().sendError(Text.literal("Не удалось сохранить безопасную точку лобби: "+ex.getMessage()));return 0;}
+     })))
     .then(literal("restart").requires(source->source.hasPermissionLevel(2))
      .executes(context->{context.getSource().sendFeedback(()->Text.literal("Сбросить сюжет, улики, цели и контрольные точки для всех игроков мира? Подтверди командой /whiteout restart confirm"),false);return 1;})
      .then(literal("confirm").executes(context->reset(context.getSource(),true))))
