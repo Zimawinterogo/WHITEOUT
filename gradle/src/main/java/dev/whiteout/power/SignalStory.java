@@ -71,7 +71,7 @@ public final class SignalStory {
    if(c<10)point(c,"exit");
   }
  }
- private void save(){try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));historyDirty=false;}
+ private void save(){if(failed)return;try{GridFileIO.writeAtomic(folder.resolve("whiteout-signal-progress.json"),JSON.toJson(state));historyDirty=false;}
   catch(Exception e){failed=true;System.err.println("[Whiteout] Signal save paused: "+e);}}
  private BlockPos point(int cycle,String key){
   var section=sites==null?null:sites.get(Integer.toString(cycle));
