@@ -31,7 +31,7 @@ public final class Encounter {
     public static void register(){
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var scene=running.get(server);
-            if(scene!=null&&scene.lease-->0&&scene.actor.isAlive())scene.tick();
+            if(scene!=null&&scene.lease-->0&&scene.currentActor())scene.tick();
             else running.remove(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(running::remove);
@@ -62,6 +62,10 @@ public final class Encounter {
     }
     public int activeCycle(){return read(actorId)!=null&&(int)read(step)==1?(int)read(cycle):0;}
 
+    private boolean currentActor(){
+        return actor!=null&&actor.isAlive()&&activeCycle()==mode&&actor.getUuid().equals(read(actorId));
+    }
+
     public void update(List<ServerPlayerEntity> players,BlockPos start,BlockPos entry,Runnable persist){
         if(players.isEmpty())return;
         world=players.getFirst().getServerWorld();
@@ -84,15 +88,23 @@ public final class Encounter {
             path.clear();
             var trail=new Trail(world);
             var spawn=trail.safe(actor.getPos(),5);
-            // The default marker is beyond a crest on the fifth plot.
-            if(mode==5&&actor.getPos().distanceTo(origin.add(0,0,9))<1){
+            // SignalStory currently spawns at track + 18; older maps used + 9.
+            // Keep a visible distant spawn, and only search if the crest hides it.
+            if(mode==5&&(actor.getPos().distanceTo(origin.add(0,0,18))<1
+                        ||actor.getPos().distanceTo(origin.add(0,0,9))<1)){
                 var viewer=players.getFirst();
-                for(int dz=2;dz<=7;dz++){
-                    var candidate=trail.floor(origin.add(1,0,dz));
-                    if(candidate!=null&&candidate.distanceTo(viewer.getPos())>=3
-                        &&trail.visible(viewer,candidate.add(0,1.65,0))){
-                        spawn=candidate;
-                        break;
+                if(spawn==null||spawn.distanceTo(viewer.getPos())<10
+                        ||!trail.visible(viewer,spawn.add(0,1.65,0))){
+                    searchSpawn:
+                    for(int dz=18;dz>=10;dz--){
+                        for(int dx:new int[]{0,1,-1,2,-2}){
+                            var candidate=trail.floor(origin.add(dx,0,dz));
+                            if(candidate!=null&&candidate.distanceTo(viewer.getPos())>=10
+                                &&trail.visible(viewer,candidate.add(0,1.65,0))){
+                                spawn=candidate;
+                                break searchSpawn;
+                            }
+                        }
                     }
                 }
             }
@@ -113,7 +125,7 @@ public final class Encounter {
     private boolean safeInside(ServerPlayerEntity player){
         if(mode!=8)return player.getPos().distanceTo(shelter)<=8;
         // Match SignalStory's threshold at the north entrance, including in DUO.
-        double z=player.getZ()-shelter.z;
+        double z=player.getZ()-shelter.z+.5;
         double y=player.getY()-shelter.y;
         return z>=1.3&&z<8&&Math.abs(player.getX()-shelter.x)<5&&y>=0&&y<3;
     }
@@ -156,12 +168,17 @@ public final class Encounter {
     }
     public int chapter(){return (int)read(cycle);}
 
+    private boolean present(ServerPlayerEntity player){
+        return player.isAlive()&&!player.isSpectator()&&player.getWorld()==world
+            &&world.getServer().getPlayerManager().getPlayer(player.getUuid())==player;
+    }
+
     private void tick(){
-        age++;
-        var player=group.stream().filter(p->p.isAlive()&&p.getWorld()==world&&!p.isSpectator())
+        var player=group.stream().filter(this::present)
             .filter(p->!safeInside(p)||mode==5&&vanish>0)
             .min(Comparator.comparingDouble(actor::squaredDistanceTo)).orElse(null);
-        if(player==null||player.getPos().distanceTo(origin)>120)return;
+        if(player==null||player.getPos().distanceTo(origin)>120){observer=null;return;}
+        age++;
         if(!player.getUuid().equals(observer)){
             observer=player.getUuid();
             previous=player.getPos();
@@ -180,6 +197,7 @@ public final class Encounter {
             ++vanish;
             if(vanish>=13&&(afterCover>=3.2||vanish>=120)){
                 for(var member:group){
+                    if(!present(member))continue;
                     Vec3d back=member.getRotationVec(1).multiply(-1,0,-1).normalize();
                     Vec3d behind=member.getPos().add(back.multiply(2.2));
                     foot(behind);
@@ -230,7 +248,7 @@ public final class Encounter {
         int count=(int)read(failures);
         if(cooldown>0){cooldown--;return;}
         for(var member:group){
-            if(safeInside(member)||member.getPos().distanceTo(shelter)<8)continue;
+            if(!present(member)||safeInside(member)||member.getPos().distanceTo(shelter)<8)continue;
             var last=checkpoints.get(member.getUuid());
             if(last!=null&&last.distanceTo(shelter)-member.getPos().distanceTo(shelter)<9)continue;
             var spot=trail.safe(member.getPos(),2);
