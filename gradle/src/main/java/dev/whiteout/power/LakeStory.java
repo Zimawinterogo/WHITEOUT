@@ -477,6 +477,8 @@ public final class LakeStory {
  private static final List<BlockPos> SCENE_COBWEBS=List.of(new BlockPos(8416,75,8384),new BlockPos(8416,75,8391));
  private static void ensureChunk(ServerWorld world,BlockPos pos){world.getChunk(pos.getX()>>4,pos.getZ()>>4);}
  private static void finishReset(MinecraftServer server,State state,ServerWorld world){
+  // Never clear lake progress if the authored signal save is already unavailable.
+  if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
   // Tick recovery waits for chunks; explicit operator reset loads this bounded set.
   for(BlockPos pos:List.of(HOME_GEN,HOME_PANEL,RESERVE,MILL_GEN))if(!world.isChunkLoaded(pos))return;
   for(var change:state.journal.changes)if(!world.isChunkLoaded(change.pos()))return;
@@ -547,7 +549,7 @@ public final class LakeStory {
    var backup=store.snapshot();
    try{
     data.storyVariables.clear();data.completedEvents.clear();data.storyResetEpoch++;
-    if(replayOwner!=null)dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),lobbyTarget!=null);
+    if(replayOwner!=null)dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),false);
     else{
      var lobby=dev.whiteout.power.lobby.LobbyState.get(store);
      if(lobby!=null&&lobby.started())data.completedEvents.add(dev.whiteout.power.lobby.LobbyState.STARTED);
@@ -569,6 +571,7 @@ public final class LakeStory {
   if(state.resetPending||!SignalStory.available(server)&&full){source.sendError(Text.literal("Сброс не завершён. Проверь журнал сервера."));return 0;}
   final String resetConflict=state.conflict;
   if(full){
+   ensureChunk(world,new BlockPos(8402,71,8388));
    var shelf=device(world,new BlockPos(8402,71,8388));
    if(shelf!=null&&shelf.kind()==2&&shelf.stacks.stream().noneMatch(stack->stack.isOf(PowerDevices.FUEL))){
     for(int i:new int[]{4,0,1,2,3,5})if(shelf.stacks.get(i).isEmpty()){shelf.stacks.set(i,new net.minecraft.item.ItemStack(PowerDevices.FUEL));shelf.sync();break;}
@@ -578,14 +581,31 @@ public final class LakeStory {
    ensureChunk(world,BlockPos.fromLong(cycle.thermos()));
    placeProp(world,state,cycle);
    state.resendProp=8;
+   // Release the board only after the actual story reset succeeds. A failed
+   // board save must not leave an unfinished story locked behind an unstarted lobby.
+   boolean returned=false;
+   if(lobbyTarget!=null&&replayOwner!=null){
+    var store=dev.whiteout.Store.get(server);var backup=store.snapshot();
+    try{
+     if(!SoloLobbyReturn.safe(replayOwner,lobbyTarget))throw new IllegalStateException("Lobby position obstructed");
+     dev.whiteout.power.lobby.LobbyState.stageSoloReplay(store,replayOwner.getUuid(),true);
+     store.save();returned=true;
+    }catch(Exception ex){
+     store.data=backup;
+     source.sendError(Text.literal("Не удалось вернуть в лобби. Начинаем с первого цикла."));
+     System.err.println("[Whiteout] Lobby return fallback: "+ex);
+    }
+   }
    var start=BlockPos.fromLong(cycle.start());
    for(var p:group){
-    if(lobbyTarget==null)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
+    if(!returned)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
     else p.teleport(world,lobbyTarget.x(),lobbyTarget.y(),lobbyTarget.z(),lobbyTarget.yaw(),lobbyTarget.pitch());
     p.fallDistance=0;
    }
+   server.saveAll(false,true,false);
    dev.whiteout.net.WhiteoutNetwork.syncAll(server);
-   source.sendFeedback(()->Text.literal("[Whiteout] "+(lobbyTarget==null?"Сюжет сброшен до первого цикла. ":"Возврат в лобби. ")+resetConflict),true);return 1;
+   final boolean atLobby=returned;
+   source.sendFeedback(()->Text.literal("[Whiteout] "+(atLobby?"Возврат в лобби. ":"Сюжет сброшен до первого цикла. ")+resetConflict),true);return 1;
   }
   source.sendFeedback(()->Text.literal("[Whiteout] Сцена сброшена. Выйди из зоны 8381 72 8366 ±3 и войди снова. "+resetConflict),false);return 1;
  }
