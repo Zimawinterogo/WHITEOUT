@@ -77,7 +77,7 @@ public final class Party {
  }
  static void launch(ServerPlayerEntity host,long rev)throws Exception{
   var s=host.getServer();var store=Store.get(s);var d=LobbyState.editable(store,rev);var v=session(s,d);var id=host.getUuid();
-  require(store.error==null&&(d.first()==null||id.equals(d.first()))&&v.invite==null);
+  require(!LakeStory.recoveryPending(s)&&store.error==null&&(d.first()==null||id.equals(d.first()))&&v.invite==null);
   var players=new ArrayList<ServerPlayerEntity>();players.add(host);
   if(d.second()!=null){var partner=online(s,d.second());require(partner!=null&&v.ready.containsAll(List.of(id,d.second())));players.add(partner);}
   require(players.stream().allMatch(p->p.isAlive()&&!p.isSpectator()));
