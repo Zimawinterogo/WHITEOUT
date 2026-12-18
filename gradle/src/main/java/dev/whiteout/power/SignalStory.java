@@ -225,9 +225,11 @@ public final class SignalStory {
    sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,1);
    state.delayed.put("knock",data.rhythm*2+5);save();
   }else if(op.startsWith("choose/")&&state.cycle==10){
+   if(!state.ending.isEmpty()||state.closingTicks!=0||!data.vote.isEmpty())return;
    boolean first=op.endsWith("first");
    show(p,"Подтвердить решение",duo()?(first?"Фиксатор удержит створку напарника. Твоя зависит от его решения.":"Фиксатор направит привод на твою створку. Соседняя может остаться закрытой."):(first?"Выйти на дорогу?":"Дождаться человека за дверью?"),first?"commit/first":"commit/second","Подтвердить","close","Вернуться");
   }else if(op.startsWith("commit/")&&state.cycle==10&&near(p,point(10,"entry"),18)){
+   if(!state.ending.isEmpty()||state.closingTicks!=0||!data.vote.isEmpty())return;
    String vote=op.substring(7);
    if(!DuoReliabilityPolicy.validVote(vote))return;
    data.vote=vote;

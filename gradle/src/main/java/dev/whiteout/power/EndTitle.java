@@ -30,7 +30,7 @@ final class EndTitle extends SharpScreen {
  }
  @Override public void render(DrawContext g,int x,int y,float delta){
   g.fill(0,0,width,height,0xff0b1217);
-  int panelW=Math.min(width-24,240),panelH=134;
+  int panelW=Math.min(width-24,240),panelH=150;
   int px=(width-panelW)/2,py=height/2-46;
   g.fill(px,py,px+panelW,py+panelH,0xcd101b21);
   g.fill(px,py,px+panelW,py+1,0x998ea4a6);
