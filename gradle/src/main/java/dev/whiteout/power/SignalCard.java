@@ -4,10 +4,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import com.google.gson.Gson;
 
 /** Escape postpones the choice. The server validates every button against its own offer. */
 final class SignalCard extends SharpScreen {
+ private static final Identifier PHOTO_PORCH_EVENING = Identifier.of("whiteout", "textures/gui/photos/photo_porch_evening.png");
+ private static final Identifier PHOTO_PIER_EAST = Identifier.of("whiteout", "textures/gui/photos/photo_pier_east.png");
+ private static final Identifier PHOTO_PIER_WEST = Identifier.of("whiteout", "textures/gui/photos/photo_pier_west.png");
+
  private final String[] content;
  private SignalCard(String[] data){super(Text.literal(data[0]));content=data;}
  static void open(MinecraftClient mc,String payload){
@@ -48,26 +53,11 @@ final class SignalCard extends SharpScreen {
    }
   }else if(content[0].equals("Вечер на крыльце")){
    d.fill(x,y,x+86,y+60,0xffd4c7a6);
-   d.fill(x+3,y+3,x+83,y+57,0xff736253);
-   d.fill(x+32,y+24,x+56,y+45,0xffb49474);
-   d.fill(x+8,y+26,x+27,y+46,0xff482e22);
-   d.fill(x+35,y+6,x+55,y+21,0xff482e22);
-   d.fill(x+12,y+30,x+21,y+40,0xffe5d5bb);
-   d.fill(x+21,y+32,x+24,y+38,0xffe5d5bb);
-   d.fill(x+38,y+8,x+52,y+18,0xff8e4940);
-   d.fill(x+40,y+8,x+41,y+18,0xfff2dfac);
+   d.drawTexture(PHOTO_PORCH_EVENING,x+3,y+3,0f,0f,80,54,80,54);
   }else if(photo){
-   d.fill(x,y,x+86,y+59,0xffeee2c8);d.fill(x+3,y+3,x+83,y+56,0xffa5a598);
-   for(int i=0;i<80;i++){
-    int h=13+(int)(7*Math.sin(i*.13)+3*Math.sin(i*.33));
-    d.fill(x+3+i,y+h,x+4+i,y+34,0xff60655e);
-   }
-   d.fill(x+3,y+34,x+83,y+56,0xff737e7c);
-   d.fill(x+14,y+30,x+50,y+34,0xff392e23);
-   for(int i=0;i<3;i++)d.fill(x+16+i*15,y+33,x+18+i*15,y+41,0xff403a32);
-   int boat=x+(content[0].endsWith("запад")?8:56);
-   for(int i=0;i<5;i++)d.fill(boat+i,y+44+i,boat+19-i,y+45+i,0xff392e23);
-   d.fill(boat+8,y+34,boat+9,y+44,0xff392e23);
+   d.fill(x,y,x+86,y+59,0xffeee2c8);
+   Identifier tex=content[0].endsWith("запад")?PHOTO_PIER_WEST:PHOTO_PIER_EAST;
+   d.drawTexture(tex,x+3,y+3,0f,0f,80,53,80,53);
   }
   int inset=chess?70:photo||content[0].equals("Вечер на крыльце")?91:0;
   d.drawTextWrapped(textRenderer,Text.literal(content[1]),x+inset,y+5,w-inset,0xff403a32);
