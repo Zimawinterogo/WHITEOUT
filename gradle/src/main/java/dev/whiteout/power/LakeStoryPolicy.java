@@ -14,6 +14,21 @@ public final class LakeStoryPolicy {
   return stage==3&&fueled&&pulls>=3?4:stage;
  }
  public static int afterPanel(int stage,boolean attempted) {return stage==4&&attempted?5:stage;}
+ public enum Target { START, THERMOS, DOOR, HOME_GEN, PANEL, BRICK, KEY, LOCK, RESERVE, WINDOW, EXIT, WAIT }
+ public static Target target(int stage,boolean intro,boolean taken,boolean key,boolean unlocked,boolean tracks){
+  return switch(stage){
+   case 0 -> taken?Target.DOOR:intro?Target.THERMOS:Target.START;
+   case 1,9 -> Target.DOOR;
+   case 2,3 -> Target.HOME_GEN;
+   case 4 -> Target.PANEL;
+   case 5,6 -> Target.BRICK;
+   case 7,8 -> unlocked?Target.RESERVE:key?Target.LOCK:Target.KEY;
+   case 11 -> tracks?Target.EXIT:Target.WINDOW;
+   default -> Target.WAIT;
+  };
+ }
+ public static boolean canVisitBrick(int stage){return stage==5||stage==6;}
+ public static boolean reserveAllowed(int stage,boolean unlocked){return stage>8||stage==8&&unlocked;}
  public static boolean transition(int from,int to){
   return switch(from){case 0,1,2,3,4,5,8,9,10 -> to==from+1;case 6 -> to==8;default -> false;};
  }

@@ -9,7 +9,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/** Linked emergency lighting: recharges on mains, illuminates on outage only. */
+/** Linked lighting follows the assigned circuit and its switch. */
 public final class BackupLampEntity extends BlockEntity {
  public static final int MAX_CHARGE=BackupLampPolicy.CAPACITY;
  private static final int LEGACY_MAX_CHARGE=12000;

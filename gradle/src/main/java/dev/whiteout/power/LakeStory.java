@@ -52,7 +52,9 @@ public final class LakeStory {
  private static final BlockPos MILL_ENTRY=new BlockPos(8390,71,8425);
  private static final BlockPos MILL_PANEL=new BlockPos(8357,73,8436);
  private static final BlockPos MILL_GEN=new BlockPos(8355,72,8436);
- // Separate elevated platform on the west edge of the sawmill; exact user-chosen coordinates.
+ // The barrel is inside the brick workshop. The lock is on the elevated mill deck.
+ private static final BlockPos KEY_BARREL=new BlockPos(8357,72,8432);
+ private static final BlockPos LOCK=new BlockPos(8372,76,8413);
  private static final BlockPos RESERVE=new BlockPos(8375,76,8414);
  private static final BlockPos LAMP=new BlockPos(8373,76,8414);
  private static final BlockPos OLD_RESERVE=new BlockPos(8385,72,8409);
@@ -72,6 +74,7 @@ public final class LakeStory {
   int version=1;
   Map<Long,CycleEditor.Settings> cycles=new java.util.HashMap<>();
 
+  boolean reserveKey,reserveUnlocked;
   boolean introStarted=false, thermosTaken=false, tracksFound=false, forestExited=false;
   LakeBlockJournal journal=new LakeBlockJournal();
   int finalPhase=0;
@@ -101,6 +104,7 @@ public final class LakeStory {
   if(!Files.isRegularFile(file(server)))return null;
   try{
    State state=JSON.fromJson(Files.readString(file(server)),State.class);
+   if(state!=null&&state.stage==7)state.stage=6; // resume the obsolete intermediate stage at the brick room
    if(state==null||state.version!=1||state.stage<0||state.stage>11)throw new IOException("invalid chapter configuration");
    if(state.journal==null||state.journal.changes==null||state.waitingExit==null)throw new IOException("invalid scene journal");
    if(state.finalPhase<0||state.finalPhase>3)throw new IOException("invalid final phase");
@@ -155,7 +159,8 @@ public final class LakeStory {
   if(!(world instanceof ServerWorld sw)||!sw.getRegistryKey().equals(OVERWORLD))return null;
   State state=STATES.get(sw.getServer());return state!=null&&state.enabled?state:null;
  }
- public static boolean blocked(net.minecraft.world.World world,BlockPos pos){return scene(world)!=null&&pos.equals(MILL_GEN);}
+ public static boolean blocked(net.minecraft.world.World world,BlockPos pos){State s=scene(world);
+  return s!=null&&pos.equals(RESERVE)&&!LakeStoryPolicy.reserveAllowed(s.stage,s.reserveUnlocked);}
  public static boolean brokenHome(net.minecraft.world.World world,BlockPos pos){return scene(world)!=null&&pos.equals(HOME_GEN);}
  public static void refueled(DeviceEntity device){
   State state=scene(device.getWorld());
@@ -171,7 +176,7 @@ public final class LakeStory {
    state.homePulls=Math.min(3,state.homePulls+1);
    if(LakeStoryPolicy.afterPull(state.stage,true,state.homePulls)==4){
     state.homeAttempted=true;next(((ServerWorld)device.getWorld()).getServer(),state,4);
-    speak(((ServerWorld)device.getWorld()).getServer(),LakeDialogueLines.FAILED_START);
+    speak(player.getServer(),LakeDialogueLines.FAILED_START);goal(player.getServer(),cycleGoal(state));
    }else save(((ServerWorld)device.getWorld()).getServer(),state);
   }
   return true;
@@ -184,9 +189,7 @@ public final class LakeStory {
  static Boolean circuitPower(MinecraftServer server,GridManager.Config grid){
   State s=STATES.get(server);if(s==null||!s.enabled||!"minecraft:overworld".equals(grid.dimension))return null;
   if(grid.panelBound&&grid.generatorBound&&grid.panel().equals(HOME_PANEL)&&grid.generator().equals(RESERVE))
-   return s.stage<8?Boolean.FALSE:null;
-  if(grid.panelBound&&grid.generatorBound&&grid.panel().equals(MILL_PANEL)&&grid.generator().equals(MILL_GEN))
-   return s.stage>=8&&GridManager.lakeReserveBound(server)&&GridManager.networkPowered(server,"circuit_3");
+   return LakeStoryPolicy.reserveAllowed(s.stage,s.reserveUnlocked)?null:Boolean.FALSE;
   return null;
  }
  private static boolean close(ServerPlayerEntity player,BlockPos target,int radius){
@@ -322,12 +325,35 @@ public final class LakeStory {
   var pos=BlockPos.fromLong(values.thermos());
   if(world.isChunkLoaded(pos)&&world.getBlockState(pos).isAir())world.setBlockState(pos,PowerDevices.THERMOS.getDefaultState());
  }
+ static BlockPos destination(ServerPlayerEntity p,BlockPos exit){
+  State s=scene(p.getWorld());
+  if(s==null||firstCycle(s)==null)return null;
+  return switch(LakeStoryPolicy.target(s.stage,s.introStarted,s.thermosTaken,s.reserveKey,s.reserveUnlocked,s.tracksFound)){
+   case START -> BlockPos.fromLong(firstCycle(s).start());
+   case THERMOS -> BlockPos.fromLong(firstCycle(s).thermos());
+   case DOOR -> DOOR;
+   case HOME_GEN -> HOME_GEN;
+   case PANEL -> HOME_PANEL;
+   case BRICK -> new BlockPos(8356,72,8435);
+   case KEY -> KEY_BARREL;
+   case LOCK -> LOCK;
+   case RESERVE -> RESERVE;
+   case WINDOW -> SOUND_ORIGIN;
+   case EXIT -> exit;
+   case WAIT -> null;
+  };
+ }
  static String objective(ServerPlayerEntity p){State s=scene(p.getWorld());return s==null?"":cycleGoal(s);}
  private static String cycleGoal(State state){
   if(firstCycle(state)==null)return "";
-  if(state.stage==0&&state.introStarted)return state.thermosTaken?"Вернуть термос рыбаку":"Забрать термос";
+  if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку":state.introStarted?"Забрать термос":"Осмотреть дом";
+  if(state.stage==1)return "Проверить дверь дома рыбака";
+  if(state.stage==3)return state.homeFueled?"Попробовать завести генератор":"Заправить генератор у дома";
+  if(state.stage==4)return "Осмотреть щиток у дома";
+  if(state.stage==5||state.stage==6)return "Зайти в кирпичное здание у лесопилки";
+  if(state.stage==8)return state.reserveUnlocked?"Запустить резервный генератор":state.reserveKey?"Открыть генераторную на верхнем настиле":"Взять ключ с бочки в кирпичном здании";
   if(state.stage==11&&!state.forestExited)return state.tracksFound?"Выйти из леса":"Подняться к окну";
-  return "";
+  return activeGoal(state.stage);
  }
  private static boolean upstairs(ServerPlayerEntity p){
   return !p.isSpectator()&&p.isAlive()&&p.getX()>8408&&p.getX()<8413&&p.getZ()>8383&&p.getZ()<8386.5&&p.getY()>=77&&p.getY()<81&&p.getRotationVec(1).z<-.42&&p.getPitch()>8;
@@ -407,7 +433,7 @@ public final class LakeStory {
   }
   for(ServerPlayerEntity player:players){
    if(state.stage==0){
-    String id=player.getUuidAsString();boolean inside=inStart(player);
+    String id=player.getUuidAsString();boolean inside=inStart(player)||(state.thermosTaken&&close(player,DOOR,5));
     if(state.rearmAfterExit&&!state.waitingExit.contains(id)&&inside){state.waitingExit.add(id);save(server,state);}
     if(!inside){
      state.inside.remove(id);
@@ -428,7 +454,7 @@ public final class LakeStory {
    }
    if(state.stage==2&&close(player,HOME_GEN,4)){
     next(server,state,3);speak(server,LakeDialogueLines.FOUND_GENERATOR);
-    if(!state.homeFueled)goal(server,"Взять канистру с верхней полки у входа и заправить генератор");
+    goal(server,state.homeFueled?cycleGoal(state):"Взять канистру с верхней полки у входа и заправить генератор");
     return;
    }
    if(LakeStoryPolicy.afterPanel(state.stage,state.homeAttempted)==5&&at(player,HOME_PANEL)&&lookingAt(player,HOME_PANEL,false)){
@@ -437,13 +463,12 @@ public final class LakeStory {
    if(state.stage==5&&close(player,MILL_ENTRY,4)){
     next(server,state,6);
     world.playSound(null,new BlockPos(8378,73,8420),PowerDevices.OLD_CREAK,SoundCategory.BLOCKS,.8f,.83f);
-    speak(server,LakeDialogueLines.SAWMILL_ARRIVAL);goal(server,"Восстановить электроснабжение");return;
+    speak(server,LakeDialogueLines.SAWMILL_ARRIVAL);goal(server,cycleGoal(state));return;
    }
-   if(state.stage==6&&LakeStoryPolicy.inBrickRoom(player.getX(),player.getY(),player.getZ())){
-    // The player's feet must be inside the mapped brick room; no panel click needed.
-    next(server,state,8);speak(server,LakeDialogueLines.BRICK_ROOM);return;
-   }
-   if(state.stage==8){
+   if(visitBrick(player,state))return;
+   if(state.stage==8&&!state.reserveKey&&close(player,KEY_BARREL,4)&&server.getTicks()%20==0)
+    world.spawnParticles(net.minecraft.particle.ParticleTypes.WAX_ON,8357.5,73.15,8432.5,3,.14,.05,.14,.01);
+   if(state.stage==8&&state.reserveUnlocked){
     DeviceEntity gen=device(world,RESERVE);
     if(gen!=null&&gen.active()&&GridManager.lakeReserveBound(server)&&GridManager.networkPowered(server,"circuit_3")){
      next(server,state,9);ageHouse(server,state,world);
@@ -459,6 +484,49 @@ public final class LakeStory {
     }
    }
   }
+ }
+ private static boolean visitBrick(ServerPlayerEntity p,State state){
+  if(!LakeStoryPolicy.canVisitBrick(state.stage)||!LakeStoryPolicy.inBrickRoom(p.getX(),p.getY(),p.getZ()))return false;
+  MinecraftServer server=p.getServer();
+  if(state.stage==5)next(server,state,6);
+  next(server,state,8);
+  speak(server,LakeDialogueLines.BRICK_ROOM);goal(server,cycleGoal(state));
+  return true;
+ }
+ private static void openReserve(ServerWorld world,boolean open){
+  for(BlockPos at:List.of(LOCK,LOCK.up())){
+   BlockState st=world.getBlockState(at);
+   if(st.isOf(Blocks.IRON_DOOR)&&st.get(Properties.OPEN)!=open)
+    world.setBlockState(at,st.with(Properties.OPEN,open),Block.NOTIFY_ALL);
+  }
+ }
+ private static boolean reserveUse(ServerPlayerEntity p,ServerWorld world,BlockPos pos){
+  State s=scene(world);
+  if(s==null||!participant(p)||recoveryPending(world.getServer())||!p.canInteractWithBlockAt(pos,0))return false;
+  if(pos.equals(KEY_BARREL)&&world.getBlockState(pos).isOf(Blocks.BARREL)){
+   visitBrick(p,s);
+   if(s.stage!=8||s.reserveKey||!LakeStoryPolicy.inBrickRoom(p.getX(),p.getY(),p.getZ()))return false;
+   s.reserveKey=true;save(world.getServer(),s);
+   p.sendMessage(Text.literal("Взято · Ключ от генераторной"),true);
+   world.playSound(null,pos,SoundEvents.ENTITY_ITEM_PICKUP,SoundCategory.PLAYERS,.7f,.85f);
+   goal(world.getServer(),cycleGoal(s));return true;
+  }
+  // A pre-update save can still have the open deck. Use the key directly on the unit there.
+  if(!pos.equals(LOCK)&&!pos.equals(LOCK.up())&&!pos.equals(RESERVE))return false;
+  boolean hasDoor=world.getBlockState(LOCK).isOf(Blocks.IRON_DOOR);
+  if(!hasDoor){
+   if(!pos.equals(RESERVE)||s.stage!=8||!s.reserveKey||s.reserveUnlocked)return false;
+  }else if(!pos.equals(LOCK)&&!pos.equals(LOCK.up()))return false;
+  if(s.stage<9&&!s.reserveUnlocked){
+   if(s.stage!=8||!s.reserveKey){
+    p.sendMessage(Text.literal("Заперто. Ключ хранится в кирпичном здании у лесопилки."),true);return true;
+   }
+   s.reserveUnlocked=true;save(world.getServer(),s);goal(world.getServer(),cycleGoal(s));
+  }
+  if(!hasDoor)return true;
+  openReserve(world,true);
+  world.playSound(null,LOCK,SoundEvents.BLOCK_IRON_DOOR_OPEN,SoundCategory.BLOCKS,.7f,1f);
+  return true;
  }
  private static void enterLockedDoor(MinecraftServer server,State state){
   if(state.stage!=1)return;
@@ -484,7 +552,7 @@ public final class LakeStory {
    enterLockedDoor(server,state);return;
   }
   if(LakeStoryPolicy.afterPanel(state.stage,state.homeAttempted)==5&&pos.equals(HOME_PANEL)&&at(player,HOME_PANEL)){
-   next(server,state,5);speak(server,LakeDialogueLines.TO_SAWMILL);goal(server,"Добраться до лесопилки");return;
+   next(server,state,5);speak(server,LakeDialogueLines.TO_SAWMILL);goal(server,cycleGoal(state));return;
   }
  }
  private static final List<BlockPos> SCENE_COBWEBS=List.of(new BlockPos(8416,75,8384),new BlockPos(8416,75,8391));
@@ -503,7 +571,8 @@ public final class LakeStory {
   for(BlockPos pos:List.of(RESERVE,HOME_GEN,MILL_GEN)){
    DeviceEntity gen=device(world,pos);if(gen!=null&&gen.kind()==3){gen.emergencyStop();if(pos.equals(HOME_GEN))gen.fuel=0;gen.sync();}
   }
-  state.introStarted=false;state.thermosTaken=false;state.tracksFound=false;state.forestExited=false;
+  openReserve(world,false);
+  state.reserveKey=false;state.reserveUnlocked=false;state.introStarted=false;state.thermosTaken=false;state.tracksFound=false;state.forestExited=false;
   SignalStory.reset(server);
   if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
   state.stage=0;state.localPrepared=true;state.millActivated=false;state.millSnapshotValid=false;
@@ -711,7 +780,7 @@ public final class LakeStory {
    ", attempted="+state.homeAttempted+", reserveActive="+(reserve==null?"unloaded":reserve.active())+
    ", finalPhase="+state.finalPhase+", finalLine="+(state.finalPhase==3)+", windows="+
    WINDOWS.stream().map(pos->world==null||!world.isChunkLoaded(pos)?"unloaded":world.getBlockState(pos).toString()).toList()+
-   ", objective="+activeGoal(state.stage)+", conflict="+state.conflict+", error="+state.loadError;
+   ", key="+state.reserveKey+", unlocked="+state.reserveUnlocked+", objective="+cycleGoal(state)+", conflict="+state.conflict+", error="+state.loadError;
  }
  public static void register(){
   CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->
@@ -746,7 +815,13 @@ public final class LakeStory {
    }
   });
   UseBlockCallback.EVENT.register((player,world,hand,hit)->{
-   if(blocked(world,hit.getBlockPos()))return ActionResult.SUCCESS;
+   if(world instanceof ServerWorld sw&&player instanceof ServerPlayerEntity sp){
+    if(hand==Hand.MAIN_HAND&&reserveUse(sp,sw,hit.getBlockPos()))return ActionResult.SUCCESS;
+    if(blocked(world,hit.getBlockPos())){
+     sp.sendMessage(Text.literal("Сначала открой генераторную ключом из кирпичного здания."),true);
+     return ActionResult.SUCCESS;
+    }
+   }
    if(!world.isClient&&hand==Hand.MAIN_HAND&&player instanceof ServerPlayerEntity serverPlayer&&world instanceof ServerWorld serverWorld){
     used(serverPlayer,serverWorld,hit.getBlockPos());
    }

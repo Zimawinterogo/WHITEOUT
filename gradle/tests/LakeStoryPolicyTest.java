@@ -5,6 +5,20 @@ public class LakeStoryPolicyTest {
  static int assertions;
  static void check(boolean value){assertions++;if(!value)throw new AssertionError("assertion "+assertions);}
  public static void main(String[] args){
+  check(LakeStoryPolicy.target(0,true,false,false,false,false)==LakeStoryPolicy.Target.THERMOS);
+  check(LakeStoryPolicy.target(0,true,true,false,false,false)==LakeStoryPolicy.Target.DOOR);
+  check(LakeStoryPolicy.target(1,true,true,false,false,false)==LakeStoryPolicy.Target.DOOR);
+  for(int i=0;i<=11;i++){
+   check(LakeStoryPolicy.canVisitBrick(i)==(i==5||i==6));
+   check(LakeStoryPolicy.reserveAllowed(i,false)==(i>=9));
+   check(LakeStoryPolicy.reserveAllowed(i,true)==(i>=8));
+  }
+  for(int i:new int[]{5,6})check(LakeStoryPolicy.target(i,true,true,false,false,false)==LakeStoryPolicy.Target.BRICK);
+  check(LakeStoryPolicy.target(8,true,true,false,false,false)==LakeStoryPolicy.Target.KEY);
+  check(LakeStoryPolicy.target(8,true,true,true,false,false)==LakeStoryPolicy.Target.LOCK);
+  check(LakeStoryPolicy.target(8,true,true,true,true,false)==LakeStoryPolicy.Target.RESERVE);
+  check(LakeStoryPolicy.target(10,true,true,true,true,false)==LakeStoryPolicy.Target.WAIT);
+  check(LakeStoryPolicy.target(11,true,true,true,true,true)==LakeStoryPolicy.Target.EXIT);
   check(LakeStoryPolicy.inStart(8381,72,8366));
   for(int dx:new int[]{-3,3})for(int dy:new int[]{-3,3})for(int dz:new int[]{-3,3})check(LakeStoryPolicy.inStart(8381+dx,72+dy,8366+dz));
   for(double[] p:new double[][]{{8384.001,72,8366},{8381,75.001,8366},{8381,72,8369.001},{8408,72,8380},{8411,72,8383},{8407,71,8382}})check(!LakeStoryPolicy.inStart(p[0],p[1],p[2]));

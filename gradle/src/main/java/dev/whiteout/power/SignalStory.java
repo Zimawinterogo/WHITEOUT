@@ -651,10 +651,9 @@ public final class SignalStory {
     assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
    if(ready()&&server.getTicks()%4==0)for(var p:players()){
     giveCompass(p);
-    boolean canExit=LakeStory.canExitLake(p);
-    BlockPos pos=point(1,canExit?"exit":"start");
-    String obj=LakeStory.objective(p);
-    String goal=canExit?"Идти дальше":(obj!=null&&!obj.isEmpty()?obj:"Осмотреть берег озера");
+    BlockPos pos=LakeStory.destination(p,point(1,"exit"));
+    String goal=LakeStory.objective(p);
+    if(pos==null||goal.isBlank()){packet(p,6,"");continue;}
     packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
    }
    return;

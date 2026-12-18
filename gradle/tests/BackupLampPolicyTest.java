@@ -30,7 +30,7 @@ public class BackupLampPolicyTest {
   for(boolean linked:new boolean[]{false,true})for(boolean mains:new boolean[]{false,true})
    for(boolean enabled:new boolean[]{false,true})for(int charge:new int[]{0,1,11999,12000}){
     boolean lit=BackupLampPolicy.lit(linked,mains,enabled,charge);
-    if(lit!=(linked&&enabled&&!mains&&charge>0))throw new AssertionError("backup-only light");
+    if(lit!=(linked&&enabled&&mains))throw new AssertionError("linked circuit light");
     int next=BackupLampPolicy.tickCharge(linked,mains,enabled,charge,12000);
     if(next<0||next>12000)throw new AssertionError("capacity");
     if((!linked||!mains&&!enabled)&&next!=charge)throw new AssertionError("OFF drains battery");
@@ -46,10 +46,10 @@ public class BackupLampPolicyTest {
   if(charge!=12000)throw new AssertionError("OFF after 30 minutes");
   for(int i=0;i<12000;i++)charge=BackupLampPolicy.tickCharge(true,false,true,charge,12000);
   if(charge!=0||BackupLampPolicy.lit(true,false,true,charge))throw new AssertionError("empty battery");
-  if(BackupLampPolicy.lit(true,true,true,charge))throw new AssertionError("lit while mains are healthy");
+  if(!BackupLampPolicy.lit(true,true,true,charge))throw new AssertionError("dark on mains");
   for(int i=0;i<12000;i++)charge=BackupLampPolicy.tickCharge(true,true,false,charge,12000);
   if(charge!=12000||BackupLampPolicy.lit(true,true,false,charge))throw new AssertionError("recharge on mains");
-  if(!BackupLampPolicy.lit(true,false,true,charge))throw new AssertionError("outage activation");
+  if(BackupLampPolicy.lit(true,false,true,charge))throw new AssertionError("light without mains");
   for(int i=0;i<12000;i++)charge=BackupLampPolicy.tickCharge(true,false,false,charge,12000);
   if(charge!=12000||BackupLampPolicy.lit(true,false,false,charge))throw new AssertionError("switch off during outage");
   int a=1,b=12000;a=BackupLampPolicy.tickCharge(true,false,true,a,12000);b=BackupLampPolicy.tickCharge(true,false,false,b,12000);

@@ -2,7 +2,7 @@ package dev.whiteout.power;
 
 import net.minecraft.world.Difficulty;
 
-/** Emergency light: mains charges the battery, an outage activates its red backup light. */
+/** Linked fixtures follow their circuit. Retain charge data for saved worlds. */
 public final class BackupLampPolicy {
  private BackupLampPolicy() {}
  // Preserve the existing NBT and WorldState scale; duration is now difficulty-dependent.
@@ -21,7 +21,7 @@ public final class BackupLampPolicy {
   long safe=Math.max(0L,Math.min((long)capacity,(long)charge));
   return (int)(safe*100L/capacity);
  }
- public static boolean lit(boolean linked,boolean mains,boolean enabled,int charge){return linked&&enabled&&!mains&&charge>0;}
+ public static boolean lit(boolean linked,boolean mains,boolean enabled,int charge){return linked&&enabled&&mains;}
  /** Advances normalized charge and carries fractional progress across ticks/saves. */
  public static int[] tick(boolean linked,boolean mains,boolean enabled,int charge,int remainder,Timing timing){
   charge=Math.max(0,Math.min(CAPACITY,charge));
