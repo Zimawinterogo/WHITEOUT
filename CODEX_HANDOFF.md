@@ -165,3 +165,39 @@ Merged cleanly from `feature/integration-candidate` (`60a0358`, containing `66b5
   - `PASS: music continuity for all 16 saved slots and non-music keys`
   - `PASS DuoReliabilityPolicyTest: votes, dual-arrival, double-finale guard, reconnect EndTitle`
 - **Status:** Integration candidate only — **not** a finished release until full `gradlew.bat assembleWhiteout` build and live SOLO/DUO Minecraft verification are completed.
+
+## Player Experience Polish (branch: `feature/player-experience-polish`, base: `feature/integration-candidate-v2` @ `74e4929`)
+
+- **TASK 1 — Navigation & gradual hints (`2c984a8`):**
+  - Added `NavigationHintPolicy.java` + `NavigationHintPolicyTest.java` (PASS on JDK 21).
+  - Two-stage hints for mandatory beats in cycles 1..10: stage 1 observation at `60s`, stage 2 concrete direction at `120s`.
+  - Deduplicated per `cycle:step:stage`; never fires immediately; never reveals optional caches/events or markers.
+- **TASK 2 — Survival balance (`e28a581`, PRELIMINARY):**
+  - Added `SurvivalBalancePolicy.java` + `SurvivalBalancePolicyTest.java` (PASS on JDK 21).
+  - Grounded in `ShelterRest` (`13` half-second samples = `6.5s` rest → `120` samples = `60s` warmth, `minFood = 8`, `exposure = rate * 0.5f`) and `SupplyCache` (6 optional food caches in cycles 2,4,5,8,9,10; 2 fuses; 1 fuel).
+  - Blocks repeat barrel claims (`canClaimSupplyBarrel`), flags DUO cycles where a single shared food cache requires shelter rest.
+- **TASK 3 — Cycle diversity audit (1..10, grounded in `SignalScript.java`):**
+  - Cycle 1 («Занесу по дороге»): lake/forest exit, tracks + thermos onboarding.
+  - Cycle 2 («Я же закрывал»): own yard & gate furrow, first return illusion.
+  - Cycle 3 («Смена»): sawmill humming + shift intercom (`use`), industrial shift from home.
+  - Cycle 4 («Журнал приёма»): ranger station journal + radio model (`use`), introduces 3-second delay.
+  - Cycle 5 («Лишний шаг»): blizzard navigation along white markers/lamps to elevated post.
+  - Cycle 6 («Вчера»): post road check + return to cabin + unbroken window anomaly.
+  - Cycle 7 («Сухие варежки»): service cabin shelter + gate latch memo (`use`), calm before chase.
+  - Cycle 8 («Не отставай»): signal flare chase along clearing to station door, peak tension.
+  - Cycle 9 («Три секунды»): transmission hall recordings + shutdown panel (`use`) + disappearing figure.
+  - Cycle 10 («По другую сторону»): twin gates with shared latch mechanism, SOLO/DUO final choice.
+  - Pacing note: sawmill/generator/cabin stops differ in interaction type (`reach` vs `use`) and atmosphere; watch cycle 3–4 back-to-back `use` steps during live playtest.
+- **TASK 4 — Interaction prompts (`2658ffb`):**
+  - Added `InteractionPromptPolicy.java` + `InteractionPromptPolicyTest.java` (PASS on JDK 21).
+  - Requires line-of-sight (`!wall`), reach check, and `!hiddenAnomaly`; deduplicates same-tick `MAIN_HAND`/`OFF_HAND` triggers; preserves re-reading for `NOTE`/`PHOTO`.
+- **TASK 5 — Accessibility settings (`fe9922e`):**
+  - Added `AccessibilityConfig.java` + `AccessibilityConfigTest.java` (PASS on JDK 21).
+  - Covers camera shake (`0..100`), visual static (`0..100`), dialogue text scale (`80..150`), text speed (`50..200`), atmosphere volume (`0..100`), decorative UI particles toggle; key=value persistence with safe clamping and Frosted UI V2 palette constants.
+- **TASK 6 — Finale sequence verification:**
+  - Verified `S1` keeps ambiguous final line (`"Оно вышло со мной?"` at `curtainAt - 28`), `S2`/`D2` curtain at `76`, `D3` at `54`, `D1` at `t+36` after threshold/walk.
+  - Verified `SoloFinalePolicyTest` (7.5s pacing) and `DuoReliabilityPolicyTest` (double-finale & vote guards from `74e4929`).
+- **Remaining manual checks:**
+  - Wire client HUD/screen hooks for `NavigationHintPolicy`, `InteractionPromptPolicy`, and `AccessibilityConfig` inside Minecraft runtime.
+  - Live playtest all 10 cycles (SOLO & DUO), survival feel, RX 580 + Sodium/Iris visuals, and finale pacing.
+  - Main world, `main` branch, and Prism profile (`1.21.1`) were not modified during this task.
