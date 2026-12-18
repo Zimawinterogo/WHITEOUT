@@ -679,7 +679,7 @@ tasks.named('build') { dependsOn 'assembleWhiteout' }
 def regressions = ['ShelterRestTest','CrisisCatalogTest','CrisisPhasesTest','CrisisProgressStoreTest','StoryWorldConditionsTest','StoryObjectiveTransactionTest','StoryReceiptsTest','StoryAuthorityTest','StoryAuthorityStoreTest','DialogueRouteTest','PassportRulesTest','LakeStoryPolicyTest','LakeDialogueLinesTest','LakePersistenceTest','WindowFrostTest','CircuitRulesTest','StarterLogicTest','NewFeaturesTest',
  'GridStatePolicyTest','ForestCandidatePolicyTest','AuditRegressionTest','BuildingAtmosphereTest',
  'BackupLampPolicyTest','MultiNetworkRulesTest','SnapshotChunksTest','ZoneFolderOrderTest',
- 'ZoneIdBatcherTest','ZoneBulkPolicyTest','ZoneMusicContinuityTest','GeneratorLifecycleTest','DiagnosticDataTest','LegacyPersistenceTest','GeneratorMeshTest','AuditHardeningTest','StoreSafetyTest','BackpackPolicyTest','BackpackSyncTest','BackpackModelTest','WeatherDepthTimingTest','LoopPolicyTest','InvestigationTest','SoloFinalePolicyTest','SoloReplayPolicyTest','NarrativeHistoryTest','ReplayRecoveryPolicyTest']
+ 'ZoneIdBatcherTest','ZoneBulkPolicyTest','ZoneMusicContinuityTest','GeneratorLifecycleTest','DiagnosticDataTest','LegacyPersistenceTest','GeneratorMeshTest','AuditHardeningTest','StoreSafetyTest','BackpackPolicyTest','BackpackSyncTest','BackpackModelTest','WeatherDepthTimingTest','LoopPolicyTest','InvestigationTest','MomentTest','SoloFinalePolicyTest','SoloReplayPolicyTest','NarrativeHistoryTest','ReplayRecoveryPolicyTest']
 tasks.register('compileRegressionTests', JavaCompile) {
  dependsOn 'classes'
  source regressions.collect { 'tests/'+it+'.java' }
@@ -691,7 +691,7 @@ regressions.each { testName ->
  tasks.register('regression'+testName, JavaExec) {
   dependsOn 'compileRegressionTests'
   classpath=files(layout.buildDirectory.dir('regression-tests')) + sourceSets.main.output + sourceSets.main.compileClasspath
-  mainClass=testName
+  mainClass=testName=="MomentTest"?"dev.whiteout.power.MomentTest":testName
   javaLauncher=javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(21) }
  }
  tasks.named('check') { dependsOn 'regression'+testName }

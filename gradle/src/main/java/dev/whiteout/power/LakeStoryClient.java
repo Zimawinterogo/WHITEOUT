@@ -65,7 +65,9 @@ public final class LakeStoryClient {
    if(mc.currentScreen==null)drawGoal(ctx,mc,(ticks+lastDelta)/20.0);
   });
  }
- private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}
+ private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==14){MomentView.receive(packet.text());return;}
+  if(packet.kind()==15){var p=MinecraftClient.getInstance().player;if(p!=null)MomentView.until=p.age+100;return;}
+  if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}
   if(packet.kind()==12){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
   MinecraftClient mc=MinecraftClient.getInstance();
   if(packet.kind()==4 && mc.player!=null){

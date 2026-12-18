@@ -100,7 +100,7 @@ public final class LastLight {
  }
  private static int sleeveUntil;
  static int trailCycle;
- static void resetSignals(){trailCycle=0;sleeveUntil=0;}
+ static void resetSignals(){MomentView.clear();trailCycle=0;sleeveUntil=0;}
  static void showSleeve(){
   var player=MinecraftClient.getInstance().player;
   if(player!=null)sleeveUntil=player.age+67;
@@ -141,8 +141,25 @@ public final class LastLight {
  }
  private static void render(WorldRenderContext c){
   if(c.consumers()!=null&&scene.isEmpty()){
+    MomentView.render(c);
+    if(MomentView.cycle==4){
+     var eye=c.camera().getPos();
+     if(eye.distanceTo(new Vec3d(8326,72,8654))<26){
+      var buf=c.consumers().getBuffer(RenderLayer.getEntityTranslucent(SNOW));
+      for(int i=0;i<12;i++){
+       int x=8319+i,y=x<=8322?73:x<=8325?72:71;
+       var pos=new BlockPos(x,y,8654);
+       var world=MinecraftClient.getInstance().world;
+       var shape=world.getBlockState(pos).getOutlineShape(world,pos);
+       var m=c.matrixStack();m.push();m.translate(x+.5-eye.x,y+(shape.isEmpty()?0:shape.getMax(Direction.Axis.Y))+.02-eye.y,8654.5-eye.z+(i%2==0?.13:-.13));
+       m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90));boot.render(m,buf,0xf000f0,OverlayTexture.DEFAULT_UV,0xc04c4140);m.pop();
+      }
+     }
+    }
     trailPrints(c);
     var p=MinecraftClient.getInstance().player;
+    if(p!=null&&MomentView.cycle==8&&p.age<MomentView.until)
+     actor(c,p.getUuid(),new Vec3d(8713.5,73,9158.85),3.14f,0,0,0,false);
     if(p!=null&&p.age<sleeveUntil&&sleeveUntil-p.age<=67&&c.camera().getPos().distanceTo(new Vec3d(9178.5,80,8767.5))<20){
      float elapsed=67-(sleeveUntil-p.age);
      actor(c,p.getUuid(),new Vec3d(9177.85+smooth(elapsed/64)*1.7,79.15,8768.45),0,elapsed*.17f,.12f,.82f,false);
@@ -217,7 +234,7 @@ public final class LastLight {
   m.push();m.translate(v.x,v.y+swing*swing*.09,v.z);
   m.multiply(RotationAxis.POSITIVE_Y.rotation(yaw));m.scale(-.9375f,-.9375f,.9375f);m.translate(0,-1.5,0);
   var buf=c.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(skin.texture()));
-  if(scene.isEmpty()){
+  if(scene.isEmpty()&&MomentView.cycle!=8){
    for(var part:new ModelPart[]{b.leftArm,b.leftSleeve,b.body,b.jacket})
     part.render(m,buf,0xb00090,OverlayTexture.DEFAULT_UV,0xff63333a);
    m.pop();return;

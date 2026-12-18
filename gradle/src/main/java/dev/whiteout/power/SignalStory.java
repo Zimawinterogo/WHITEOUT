@@ -201,6 +201,7 @@ public final class SignalStory {
   Offer offer=offers.get(p.getUuid());if(offer==null||!offer.nonce.equals(nonce))return;
   String op=offer.choices.get(index);if(op==null)return;offers.remove(p.getUuid());
   var data=personal(p);if(!data.vote.isEmpty())return;
+  if(op.startsWith("side/")){sideChoice(p,op);return;}
   if(op.startsWith("tape/")){
    if(state.cycle!=9||state.step!=1||state.delayed.containsKey("signal2")||
       !p.canInteractWithBlockAt(point(9,"panel"),0))return;
@@ -497,6 +498,12 @@ public final class SignalStory {
    }
    if(ticks>0)continue;
    switch(event.getKey()){
+    case "side.tone"->{if(state.cycle==5)sound(anchor(Moment.PHONE),SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),.7f);}
+    case "side.disconnect"->{if(state.cycle==5){
+     state.events.add("side.hung");sideLamp(8328,8392,false);
+     for(int x:WINDOWS)sideLamp(x,8396,true);
+     checkpoint=true;
+    }}
     case "yard"->{
      if(!state.events.contains("yard.gate"))state.events.add("yard.walk");
      yardSound(point(2,"house"));say("Я",state.events.contains("yard.gate")?"Стой… Калитка скрипнула ещё раз. Внутри дома.":"Я остановился. А в доме кто-то ещё идёт.");
@@ -636,6 +643,7 @@ public final class SignalStory {
  private void syncCycle(){
   if(observedCycle!=state.cycle){
    if(observedCycle!=0){state.delayed.clear();offers.clear();state.arrivals.clear();}
+   clearSideBlocks(observedCycle);sideViews.clear();
    observedCycle=state.cycle;visibility.clear();
   }
   for(var p:players()){
@@ -731,36 +739,218 @@ public final class SignalStory {
   if(c==10&&unfinished()&&(pos.equals(knockDoor())||pos.equals(knockDoor().up())||pos.equals(point(10,"left"))||pos.equals(point(10,"right")))){
    p.sendMessage(Text.literal("Тяга свободно болтается. Куда вставить фиксатор?"),true);return true;
   }
-  // A detour is optional. Both participants can claim their own ration, once per run.
-  BlockPos start=switch(c){
-   case 2,5 -> local(8305,73,8311);
-   case 4,7 -> local(8292,73,8341);
-   case 8,9 -> local(8330,73,8392);
-   default -> null;
-  };
-  if(start==null)return false;
-  var seen=personal(p).seen;
-  String id="detour."+c;
-  if(pos.equals(start)&&!seen.contains(id)&&!(c==9&&state.step==0)){
-   seen.add(id);
-   line(p,"Я",c==2||c==5?"За углём пустая обёртка. У входа в дом под камнем может остаться ещё еда.":c==4||c==7?"На крышке отпечаток шестерни. У основания вышки был такой же знак.":"Смена оставляла паёк в кирпичном корпусе. Если успею, загляну в бочку.");
-   save();return true;
+  return sideUse(p,pos);
+ }
+ private BlockPos anchor(Moment m){return local(m.x,m.y,m.z);}
+ private static ItemStack reward(Item item){
+  var stack=new ItemStack(item);
+  var nbt=new net.minecraft.nbt.NbtCompound();
+  nbt.putBoolean("whiteout_optional_supply",true);
+  stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA,net.minecraft.component.type.NbtComponent.of(nbt));
+  return stack;
+ }
+ private static boolean optionalSupply(ItemStack stack){
+  var data=stack.get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA);
+  return data!=null&&data.copyNbt().getBoolean("whiteout_optional_supply");
+ }
+ private void giveExtra(ServerPlayerEntity p,Item item,String title){
+  var stack=item==Items.STICK&&!personal(p).seen.contains("box.loan")?new ItemStack(item):reward(item);
+  if(!title.isEmpty())stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal(title));
+  if(!p.getInventory().insertStack(stack))p.dropItem(stack,false);
+ }
+ private void memory(ServerPlayerEntity p,String text){line(p,"Я",text);save();}
+ private void board(ServerPlayerEntity p,boolean move){
+  int c=state.cycle;
+  var f=personal(p).seen;
+  int k=Moment.position(f,c);
+  if(move&&k%2==0&&k<6&&f.add("board."+c)){k++;save();}
+  String caption=k==0?"Белые начинают.":k%2==1?"Мой ход записан.":"Чёрные ответили. "+Moment.MOVES[k-1];
+  if(k<6&&k%2==0)show(p,"Партия · "+k,caption,"side/board/"+c,Moment.MOVES[k],"close","Оставить");
+  else show(p,"Партия · "+k,caption,"close","Уйти");
+ }
+ private void box(ServerPlayerEntity p,boolean confirm){
+  var f=personal(p).seen;
+  int c=state.cycle;
+  if(Moment.deposit(f)==0&&c<10){
+   if(!confirm){
+    if(p.getMainHandStack().isEmpty()&&f.add("box.splinter")){
+     save();if(!failed)p.setStackInHand(Hand.MAIN_HAND,reward(Items.STICK));
+     memory(p,"Из-под крышки торчит палка. На конце маленький надрез.");
+     return;
+    }
+    show(p,"На случай возвращения","Под крышкой узкая щель для мелочей. Оставить одну обычную палку из руки?","side/box/"+c,"Оставить палку","close","Забрать с собой");return;
+   }
+   var stack=p.getMainHandStack();
+   if(stack.isEmpty()||!stack.isOf(Items.STICK)||(!stack.getComponentChanges().isEmpty()&&!ItemStack.areItemsAndComponentsEqual(stack,reward(Items.STICK)))){
+    line(p,"Я","Сюда бы простую палку. Остальное ещё пригодится.");return;
+   }
+   if(!f.add("box."+c))return;
+   if(optionalSupply(stack))f.add("box.loan");
+   save();if(!failed)stack.decrement(1);
+   return;
   }
-  BlockPos reward=c==2||c==5?local(8324,72,8315):c==4||c==7?local(8306,74,8379):local(8357,72,8432);
-  if(pos.equals(reward)&&seen.contains(id)&&seen.add(id+".taken")){
-   var food=new ItemStack(c==2||c==5?Items.BAKED_POTATO:c==4||c==7?Items.BREAD:Items.COOKED_COD);
-   if(!p.getInventory().insertStack(food))p.dropItem(food,false);
-   line(p,"Я","Нашёл запас смены. Хоть до следующего поста хватит.");save();return true;
+  if(confirm)return;
+  String key=Moment.collection(f,c);
+  if(key.isEmpty()||!f.add(key)){if(f.add("box.dust."+c))memory(p,"Только древесная пыль.");return;}
+  save();if(failed)return;
+  if(key.equals("returned"))giveExtra(p,Items.STICK,"");
+  else if(c<=6)giveExtra(p,Items.BAKED_POTATO,"");
+  else giveExtra(p,Items.STRING,"Петля с моего рукава");
+  memory(p,key.equals("returned")?"Знакомый сучок. Даже надрез остался.":"Сверху уже успело намести. А внутри сухо.");
+ }
+ private void sideChoice(ServerPlayerEntity p,String op){
+  boolean chess=op.equals("side/board/"+state.cycle);
+  Moment m=chess?Moment.BOARD:Moment.BOX;
+  if(!expanded()||!m.active(state.cycle)||p.isSpectator()||!p.canInteractWithBlockAt(anchor(m),0))return;
+  if(chess)board(p,true);
+  else if(op.equals("side/box/"+state.cycle))box(p,true);
+ }
+ private void sideLamp(int x,int z,boolean on){
+  var at=local(x,75,z);
+  var world=server.getOverworld();
+  var block=world.getBlockState(at);
+  if(block.isOf(Blocks.REDSTONE_LAMP)&&block.get(RedstoneLampBlock.LIT)!=on)
+   world.setBlockState(at,block.with(RedstoneLampBlock.LIT,on),Block.NOTIFY_LISTENERS);
+ }
+ private static final int[] WINDOWS={8328,8329,8331};
+ private void reserve(boolean open){
+  for(int z=8421;z<=8422;z++)for(int y=73;y<=74;y++)
+   setSwitch(local(8359,y,z),Blocks.IRON_DOOR,DoorBlock.OPEN,open);
+ }
+ private boolean sideUse(ServerPlayerEntity p,BlockPos pos){
+  if(p.isSneaking()||p.isSpectator()||!personal(p).vote.isEmpty())return false;
+  for(var m:Moment.values()){
+   if(!m.active(state.cycle)||!pos.equals(anchor(m)))continue;
+   var f=personal(p).seen;
+   if(m==Moment.BOARD){board(p,false);return true;}
+   if(m==Moment.BOX){box(p,false);return true;}
+   if(m==Moment.STILL||m==Moment.CAMP)return false;
+   if(m==Moment.OTHER&&Moment.photo(f)){photo(p);return true;}
+   if(m==Moment.COAT&&!f.contains("LOG"))return false;
+   if((m==Moment.CUP||m==Moment.BOOK)&&!f.contains("PRINT"))return false;
+   if(m==Moment.GLASS&&f.contains("GLASS")){
+    packet(p,15,"reflection");return true;
+   }
+   if(m==Moment.PHONE){
+    if(state.events.contains("side.hung")||state.delayed.containsKey("side.disconnect"))return true;
+    f.remove("PHONE");
+   }
+   if(m==Moment.PRINT&&f.contains("PRINT")){roomPhoto(p);return true;}
+   if(!f.add(m.name()))return false;
+   switch(m){
+    case ROD -> {
+     sound(pos,SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE,1);
+     save();if(!failed)giveExtra(p,Items.TRIPWIRE_HOOK,"Ключ от рыбацкого ящика");
+     memory(p,"На леске ключ. Рыбак всегда его так прятал.");
+    }
+    case SUPPER -> memory(p,duo()&&roleB(p)?"Света нет. А чашки ещё тёплые.":"У телефона две чашки. Одну переставили к самому краю.");
+    case LOG -> memory(p,"В сменном журнале моя фамилия. Напротив — печь в кирпичном цехе.");
+    case COAT -> memory(p,"Моя куртка. В кармане тот самый надорванный билет.");
+    case EXTRA -> {
+     state.events.add("side.power");sideLamp(8328,8392,true);
+     sound(pos,SoundEvents.BLOCK_LEVER_CLICK,.8f);
+     memory(p,"Щёлкнуло за лесом. В окне станции загорелся свет.");
+    }
+    case PHONE -> {
+     sound(pos,SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),.7f);
+     later("side.tone",2);later("side.disconnect",6);save();
+    }
+    case PAIR,TWIN -> memory(p,f.contains("PAIR")&&f.contains("TWIN")?
+     "Обе пары мои. А под второй лежит снимок дома. На обороте завтрашнее число.":"Мои перчатки. Только на соседней полке такие же.");
+    case SIGNAL -> {
+     state.events.add("side.release");reserve(true);
+     for(int x:WINDOWS)sideLamp(x,8396,true);
+     memory(p,"На щитке погасла надпись «Резерв заперт». Это у кирпичного цеха.");
+    }
+    case PRINT -> {save();roomPhoto(p);}
+    case CUP,BOOK -> {
+     sound(pos,SoundEvents.BLOCK_WOOD_PLACE,.7f);
+     if(Moment.complete(f))memory(p,duo()&&roleB(p)?"Тогда дождь шёл. Мы до темноты слушали, как стучит по крыше.":"В тот вечер было сухо. Мы вынесли стулья на крыльцо и сидели до темноты.");
+     else save();
+    }
+    case GLASS -> {packet(p,15,"reflection");memory(p,"За стеклом всё на месте. Только нас там больше.");}
+    case HEARTH -> memory(p,state.events.contains("side.power")?"На лампе та же метка, что на выключателе в цехе. Здесь ещё тепло.":"Здесь можно отогреться. Дверь почти не продувает.");
+    case HALF,OTHER -> {
+     memory(p,Moment.photo(f)?"Края сошлись. Где это снято? Я там никогда не был.":"Половина снимка. Край оборван совсем недавно.");
+     if(Moment.photo(f))photo(p);
+    }
+    default -> throw new IllegalStateException(m.name());
+   }
+   return true;
   }
   return false;
  }
-
+ private void photo(ServerPlayerEntity p){
+  show(p,duo()&&roleB(p)?"Снимок · запад":"Снимок · восток","На обороте карандашом выведено: «До ледостава».","close","Убрать");
+ }
+ private void roomPhoto(ServerPlayerEntity p){
+  show(p,"Вечер на крыльце","Подпись на снимке: «Чашка на западном стуле. Книга на северном».","close","Отложить");
+ }
+ private final Map<ServerPlayerEntity,String> sideViews=new WeakHashMap<>();
+ private void sideTick(){
+  int c=state.cycle,t=server.getTicks();
+  if(t%5!=0)return;
+  boolean rang=false;
+  for(var p:players()){
+   var f=personal(p).seen;
+   if(c==4&&near(p,anchor(Moment.CAMP),4)&&f.add("CAMP")){
+    save();if(!failed)giveExtra(p,Items.BREAD,"");
+    memory(p,f.contains("ROD")?"Подошёл ключ с удочки. Под хлебом — мой билет со вчерашней смены.":"В жестянке хлеб. На дне — мой билет со вчерашней смены.");
+   }
+   if(c==5&&near(p,anchor(Moment.PHONE),23)){
+    if(state.events.contains("side.hung")){for(int x:WINDOWS)sideLamp(x,8396,true);}
+    else if(state.events.contains("side.power"))sideLamp(8328,8392,true);
+   }
+   if(c==5&&!rang&&near(p,anchor(Moment.PHONE),19)&&!state.events.contains("side.hung")&&!state.delayed.containsKey("side.disconnect")&&t%100==0){
+    rang=true;var phone=anchor(Moment.PHONE);
+    server.getOverworld().playSound(null,phone,SoundEvents.BLOCK_BELL_USE,SoundCategory.BLOCKS,1.2f,1.8f);
+   }
+   if(c==6&&near(p,anchor(Moment.SIGNAL),39)&&!state.events.contains("side.release")){
+    for(int i=0;i<3;i++)sideLamp(WINDOWS[i],8396,t%100>=15*i&&t%100<15*i+35);
+   }
+   if(c==6&&state.events.contains("side.release")&&near(p,local(8359,73,8421),10)
+     &&!server.getOverworld().getBlockState(local(8359,73,8421)).getOrEmpty(DoorBlock.OPEN).orElse(true))reserve(true);
+   if(c==6&&state.events.contains("side.release")&&near(p,local(8357,73,8422),2)&&f.add("inside.reserve"))
+    memory(p,"Кто-то отметил на стене три окна. Под каждым — время моего прихода.");
+   if(c==9&&near(p,anchor(Moment.HEARTH),28)){
+    if(state.events.contains("side.power"))setSwitch(local(8290,74,8347),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);
+    if(t%20==0)sound(anchor(Moment.HEARTH),SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE,.8f);
+   }
+   if(c==10){
+    if(near(p,anchor(Moment.STILL),4)&&!f.contains("thaw")&&f.add("STILL"))save();
+    if(f.contains("STILL")&&!near(p,anchor(Moment.STILL),10)&&f.add("thaw")){
+     sound(anchor(Moment.STILL),SoundEvents.BLOCK_WOOD_BREAK,.6f);
+     memory(p,"Ветер вернулся. А на снегу теперь стоит чей-то чемодан.");
+    }
+   }
+   if(duo()&&c==2&&near(p,anchor(Moment.SUPPER),3)&&players().stream().anyMatch(q->q!=p&&near(q,anchor(Moment.BOX),3))&&f.add("wall"))
+    memory(p,"За стеной кто-то повторяет каждый твой шаг.");
+   if(duo()&&c==4&&near(p,local(8293,73,8343),3)&&f.add("personal.note"))
+    memory(p,roleB(p)?"На полях мой почерк: «Спроси его про лодку».":"Моим почерком: «Я лодку не отвязывал».");
+   int mask=0;
+   for(var m:Moment.values())if(f.contains(m.name()))mask|=1<<m.ordinal();
+   String view=c+" "+mask+" "+Moment.position(f,c)+" "+(duo()&&roleB(p))+" "+state.events.contains("side.power")+" "+f.contains("thaw")+" "+state.events.contains("side.hung");
+   if(!view.equals(sideViews.put(p,view)))packet(p,14,view);
+  }
+ }
+ private void clearSideBlocks(int c){
+  if(!expanded())return;
+  if(c==6||c==5&&(state.events.contains("side.hung")||state.events.contains("side.power"))){
+   int dx=(c-1)%3*384;
+   for(int x:WINDOWS)setSwitch(new BlockPos(x+dx,75,8780),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+   if(c==5)setSwitch(new BlockPos(8712,75,8776),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+   if(c==6&&state.events.contains("side.release"))for(int z=8805;z<=8806;z++)for(int y=73;y<=74;y++)
+    setSwitch(new BlockPos(9127,y,z),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
+  }
+  if(c==9&&state.events.contains("side.power"))setSwitch(new BlockPos(9058,74,9115),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
+ }
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   syncCycle();
   if(!state.ending.isEmpty()){closing();return;}
   if(!recoverSoloLocation())return;
   if(ready()&&expanded()){
+   sideTick();
    var clue=pending();
    if(clue!=null){
     BlockPos at=local(clue.x(),clue.y(),clue.z());
@@ -870,12 +1060,9 @@ public final class SignalStory {
  private final SupplyCache[] supplies=new SupplyCache[11];
  private SupplyCache supply(){
   int n=state.cycle;
-  if(expanded()&&n!=2&&n!=3)return null;
+  if(expanded())return null;
   if(n<2||n>10||!trail())return null;
-  if(supplies[n]==null){
-   var base=SupplyCache.at(n);
-   supplies[n]=expanded()&&n==3?new SupplyCache(local(8317,71,8236),base.barrel(),base.boiler(),base.item(),base.hint()):base;
-  }
+  if(supplies[n]==null)supplies[n]=SupplyCache.at(n);
   return supplies[n];
  }
  private void search(ServerPlayerEntity player,BlockPos pos){
@@ -1166,7 +1353,11 @@ public final class SignalStory {
  }
  static void resetProps(MinecraftServer s,java.util.List<ServerPlayerEntity> party){
   var r=RUNS.get(s);var w=s.getOverworld();
-  for(var p:party){p.closeHandledScreen();clearCompass(p.getInventory());}
+  for(var p:party){
+   p.closeHandledScreen();var inventory=p.getInventory();clearCompass(inventory);
+   for(int i=0;i<inventory.size();i++)if(optionalSupply(inventory.getStack(i)))inventory.removeStack(i);
+   inventory.markDirty();
+  }
   // Restart happens far from earlier cycles; load only the authored reset targets.
   for(int n=2;n<=10;n++){
    var section=r.sites.get(""+n);
@@ -1209,6 +1400,7 @@ public final class SignalStory {
    run.setSwitch(run.point(3,"breaker"),Blocks.LEVER,LeverBlock.POWERED,false);
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
+  run.clearSideBlocks(run.state.cycle);run.sideViews.clear();
   run.visibility.clear();run.observedCycle=0;
   run.state=new State();
   run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
