@@ -1069,13 +1069,16 @@ public final class SignalStory {
   var cache=supply();
   if(cache==null||player.isSneaking()||player.isSpectator())return;
   String key="reserve."+state.cycle;
-  if(state.events.contains(key))return;
   var world=server.getOverworld();
   if(pos.equals(cache.note())&&world.getBlockState(pos).isOf(Blocks.BARREL)){
-   if(!personal(player).seen.add(key))return;
-   packet(player,10,cache.hint());remember(player,"note","Записка",cache.hint());
-   save();
+   // Always allow re-reading the story note from the barrel; record history only once.
+   packet(player,10,cache.hint());
+   if(personal(player).seen.add(key)){
+    remember(player,"note","Записка",cache.hint());
+    save();
+   }
   }else if(pos.equals(cache.barrel())){
+   if(state.events.contains(key))return;
    var box=cache.container(world);
    if(box==null)return;
    boolean empty=box.getLootTable()==null&&box.isEmpty();
@@ -1250,20 +1253,28 @@ public final class SignalStory {
   if(bypassRoute(p)||p.getServerWorld()!=p.getServer().getOverworld()||
     !run.member(p)||!run.ready()||run.state.cycle!=n||!LoopPolicy.arrived(n,p.getX(),p.getZ()))return;
   try{
-   if(n==1){
-    if(!LakeStory.canExitLake(p)||run.unfinished())return;
-    LakeStory.crossedForestExit(p);
-   }
-   run.cross(p,n);
+   if(!run.canAdvance(p,n))return;
+   if(n==1)LakeStory.crossedForestExit(p);
+   else run.cross(p,n);
   }catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Route progress paused: "+ex);}
  }
+ private boolean canAdvance(ServerPlayerEntity p,int from){
+  boolean lakeOk=from!=1||LakeStory.canExitLake(p);
+  boolean delayedGate=state.delayed.containsKey("splice")||state.delayed.containsKey("handle");
+  return LoopPolicy.canAdvance(from,state.cycle,!failed,
+   !state.ending.isEmpty(),unfinished(),lakeOk,state.step,
+   SignalScript.beats(from).size(),needsPower(),needsModel(),delayedGate);
+ }
  private void cross(ServerPlayerEntity p,int from){
-  if(!member(p)||state.cycle!=from||unfinished()||failed||!state.ending.isEmpty()||from>=10)return;
+  if(!member(p)||!canAdvance(p,from))return;
   state.arrivals.add(p.getUuidAsString());
   checkpoint=true;
   if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
    state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
    syncCycle();
+   if(state.cycle==2){
+    say("Я","Снова этот поворот… Впереди вроде мой двор.");
+   }
    if(state.cycle==3){
     sound(point(3,"arrival"),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.52f);
     say("Из динамика","Илья… ты на проходной? Приём.");
@@ -1283,9 +1294,7 @@ public final class SignalStory {
    if(BROKEN_NOTIFIED.add(p.getUuid()))p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
    return true;
   }
-  boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||run.unfinished()||
-   (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
-    run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
+  boolean blocked=!run.member(p)||!run.ready()||!run.canAdvance(p,from);
   if(blocked){
    // Отменить телепорт мало: без возврата игрок проходит зону насквозь.
    boolean member=run.member(p);
@@ -1433,7 +1442,7 @@ public final class SignalStory {
     if(run.investigate(sp,pos)||run.trailUse(sp,pos))return ActionResult.SUCCESS;
     if(run.member(sp)&&run.ready()&&!sp.isSneaking()&&!sp.isSpectator()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()){
      var cache=run.supply();String note="reserve."+cycle;
-     if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)&&!run.state.events.contains(note)&&!run.personal(sp).seen.contains(note)){
+     if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)){
       run.search(sp,pos);return ActionResult.SUCCESS;
      }
     }

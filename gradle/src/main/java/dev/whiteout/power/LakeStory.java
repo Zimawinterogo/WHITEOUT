@@ -372,7 +372,7 @@ public final class LakeStory {
  public static void crossedForestExit(ServerPlayerEntity p){
   State state=scene(p.getWorld());
   if(state==null||recoveryPending(p.getServer())||firstCycle(state)==null||!state.tracksFound||state.forestExited)return;
-  state.forestExited=true;save(p.getServer(),state);SignalStory.first(p);
+  state.forestExited=true;save(p.getServer(),state);goal(p.getServer(),"");clear(p.getServer());SignalStory.first(p);
  }
  private static boolean participant(ServerPlayerEntity p){
   return p.isAlive()&&!p.isSpectator()&&DuoTestMode.active(p)==null&&SignalStory.storyActive(p);
