@@ -165,3 +165,24 @@ Merged cleanly from `feature/integration-candidate` (`60a0358`, containing `66b5
   - `PASS: music continuity for all 16 saved slots and non-music keys`
   - `PASS DuoReliabilityPolicyTest: votes, dual-arrival, double-finale guard, reconnect EndTitle`
 - **Status:** Integration candidate only — **not** a finished release until full `gradlew.bat assembleWhiteout` build and live SOLO/DUO Minecraft verification are completed.
+
+## Performance & Release Engineering (base: eature/integration-candidate-v2 @ 9958db1)
+
+- ix/performance-optimization (8d65928):
+  - MomentView.java: replaced per-call 
+ew Vec3d(...) allocation in mbience() with scalar squared-distance math, added props.clear() in clear(), replaced repeated unguarded world.getTime() calls with null-safe local long wt.
+  - SignalStory.java: cleared cached maps/sets (BROKEN_NOTIFIED, offers, endTitles, locationWarned, isibility, sideViews, 
+otified, openedSupplies) in SERVER_STOPPING.
+- ix/save-integrity (4b8aa87):
+  - Added SaveIntegrityPolicy.java (Check, alidEnding, sanitizeNonNegative, sanitizeString, alidate) and wired non-destructive validation + null-safe collection initialization into SignalStory.
+  - Added gradle/tests/SaveIntegrityPolicyTest.java (verified on JDK 21: PASS).
+- eature/release-automation (2eed623):
+  - Upgraded 	ools/build_whiteout_and_echo.ps1 (JDK 21 auto-detect, GRADLE_USER_HOME, offline by default with -Online, runs pure-Java policy tests, builds Whiteout + Echo, prints SHA-256, logs to 	ools/logs/build-*.log).
+  - Added 	ools/deploy_test.ps1 (defaults to WHITEOUT-SOLO-Key, refuses 1.21.1/main, checks Minecraft closed and duplicate JARs, -DryRun, backup to minecraft\mods_backups\<timestamp>, SHA-256 verification).
+  - Added 	ools/rollback_test.ps1 (lists backups, verifies SHA-256, saves current JARs to pre-rollback-<timestamp>, asks confirmation unless -Force).
+  - PowerShell AST syntax check: 0 errors across all 3 scripts.
+- eature/release-packaging (957a58e):
+  - Added README_PLAYER.md, RELEASE_CHECKLIST.md, KNOWN_ISSUES.md, BUILD_MANIFEST.json (eleaseStatus: "CANDIDATE_NOT_VERIFIED_IN_GAME"), and 	ools/build_release_package.ps1 (0 PowerShell syntax errors).
+- Limitations & Safety:
+  - Full gradlew.bat builds and live Minecraft runtime/gameplay tests were not executed in this environment; no FPS numbers claimed.
+  - main, the main world, and the main Prism profile (1.21.1) were not modified.
