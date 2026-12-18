@@ -88,11 +88,14 @@ public final class Encounter {
             var spawn=trail.safe(actor.getPos(),5);
             // SignalStory currently spawns at track + 18; older maps used + 9.
             // Keep a visible distant spawn, and only search if the crest hides it.
-            if(mode==5&&(actor.getPos().distanceTo(origin.add(0,0,18))<1
-                        ||actor.getPos().distanceTo(origin.add(0,0,9))<1)){
+            // Whiteout snaps the stand to the snow surface, up to two blocks off the marker.
+            var offset=actor.getPos().subtract(origin);
+            if(mode==5&&Math.abs(offset.y)<=2&&Math.abs(offset.x)<1
+                    &&(Math.abs(offset.z-18)<1||Math.abs(offset.z-9)<1)){
                 var viewer=players.getFirst();
                 if(spawn==null||spawn.distanceTo(viewer.getPos())<10
                         ||!trail.visible(viewer,spawn.add(0,1.65,0))){
+                    spawn=null;
                     searchSpawn:
                     for(int dz=18;dz>=10;dz--){
                         for(int dx:new int[]{0,1,-1,2,-2}){
@@ -105,6 +108,10 @@ public final class Encounter {
                         }
                     }
                 }
+            }
+            if(spawn==null&&mode==5){
+                // No safe sightline. Skip this glimpse instead of exposing a nearby stand.
+                actor.discard();write(actorId,null);return;
             }
             if(spawn!=null)actor.setPosition(spawn);
         }
@@ -185,7 +192,7 @@ public final class Encounter {
         if(mode==5){
             if(age>=40){
                 world.spawnParticles(ParticleTypes.SNOWFLAKE,actor.getX(),actor.getY()+1,actor.getZ(),24,.4,.65,.4,.025);
-                actor.discard();write(actorId,null);save.run();return;
+                actor.discard();write(actorId,null);return;
             }
             actor.setYaw((float)Math.toDegrees(Math.atan2(actor.getX()-player.getX(),player.getZ()-actor.getZ())));
         }
