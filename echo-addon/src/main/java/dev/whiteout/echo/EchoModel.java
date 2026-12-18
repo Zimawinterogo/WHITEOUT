@@ -86,7 +86,7 @@ public final class EchoModel {
             float angle=MathHelper.wrapDegrees(desired-yaw);
             alert=Math.max(Math.abs(angle)>65?1:0,alert-elapsed*.065f);
             yaw+=MathHelper.clamp(angle,-elapsed*10,elapsed*10);
-            stride+=elapsed*(.22f+.16f*walk)*walk;
+            stride+=elapsed*(.19f+.21f*walk)*walk;
             last=actor.getPos();
             time=now;
         }
@@ -102,7 +102,8 @@ public final class EchoModel {
         stack.push();
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180-motion.yaw));
         stack.scale(-1,-1,1);
-        stack.translate(0,-21/16f,0);
+        stack.translate(0,-21/16f-.028f*swing*swing,.035f*motion.walk);
+        stack.multiply(RotationAxis.POSITIVE_X.rotation(.105f*motion.walk));
         for(int index=0;index<2;index++){
             int side=index*2-1;
             stack.push();

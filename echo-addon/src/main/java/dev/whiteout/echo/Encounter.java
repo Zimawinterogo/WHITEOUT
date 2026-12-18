@@ -18,12 +18,11 @@ public final class Encounter {
     private final Field state,cycle,actorId,failures,step,events;
     private ArmorStandEntity actor;
     private ServerWorld world;
-    private Vec3d origin,shelter,previous,goal,hide,seen;
+    private Vec3d origin,shelter,goal,seen;
     private List<ServerPlayerEntity> group;
     private Runnable save;
-    private int lease,age,idle,stops,vanish,search,cooldown,mode;
-    private double stride,budget,speed,afterCover;
-    private boolean moving;
+    private int lease,age,search,cooldown,mode;
+    private double stride,speed;
     private UUID observer;
     private Deque<Vec3d> path=new ArrayDeque<>();
     private final Map<UUID,Vec3d> checkpoints=new HashMap<>();
@@ -79,10 +78,9 @@ public final class Encounter {
             actor=stand;
             actor.setInvisible(false);
             mode=activeCycle();
-            age=idle=stops=vanish=search=cooldown=0;
-            speed=stride=budget=afterCover=0;
-            moving=false;
-            previous=goal=hide=seen=null;
+            age=search=cooldown=0;
+            speed=stride=0;
+            goal=seen=null;
             observer=null;
             checkpoints.clear();
             path.clear();
@@ -175,76 +173,29 @@ public final class Encounter {
 
     private void tick(){
         var player=group.stream().filter(this::present)
-            .filter(p->!safeInside(p)||mode==5&&vanish>0)
+            .filter(p->!safeInside(p))
             .min(Comparator.comparingDouble(actor::squaredDistanceTo)).orElse(null);
         if(player==null||player.getPos().distanceTo(origin)>120){observer=null;return;}
         age++;
         if(!player.getUuid().equals(observer)){
             observer=player.getUuid();
-            previous=player.getPos();
             seen=null;search=0;
         }
         var trail=new Trail(world);
-        if(mode==5)watch(player,trail);
+        if(mode==5){
+            if(age>=40){
+                world.spawnParticles(ParticleTypes.SNOWFLAKE,actor.getX(),actor.getY()+1,actor.getZ(),24,.4,.65,.4,.025);
+                actor.discard();write(actorId,null);save.run();return;
+            }
+            actor.setYaw((float)Math.toDegrees(Math.atan2(actor.getX()-player.getX(),player.getZ()-actor.getZ())));
+        }
         else chase(player,trail);
-        previous=player.getPos();
-    }
-
-    private void watch(ServerPlayerEntity player,Trail trail){
-        if(vanish>0){
-            double walked=player.getPos().subtract(previous).horizontalLength();
-            if(walked<1.5)afterCover+=walked;
-            ++vanish;
-            if(vanish>=13&&(afterCover>=3.2||vanish>=120)){
-                for(var member:group){
-                    if(!present(member))continue;
-                    Vec3d back=member.getRotationVec(1).multiply(-1,0,-1).normalize();
-                    Vec3d behind=member.getPos().add(back.multiply(2.2));
-                    foot(behind);
-                    if(ServerPlayNetworking.canSend(member,DragMarks.ID))
-                        ServerPlayNetworking.send(member,new DragMarks(behind,member.getYaw()));
-                }
-                actor.discard();
-                write(actorId,null);
-            }
-            return;
-        }
-        double distance=player.getPos().subtract(previous).horizontalLength();
-        if(distance>.025&&distance<1.5){
-            idle=0;moving=true;
-            budget=Math.min(1.8,budget+distance*.87);
-        }else{
-            idle++;
-            if(moving&&idle==4){
-                moving=false;stops++;budget=.82;stride=.6;
-            }
-        }
-        var ahead=shelter.subtract(origin).multiply(1,0,1).normalize();
-        if(hide==null&&(stops>=2||player.getPos().distanceTo(origin)>19)&&age%10==0&&(!moving&&idle>12||stops<2))
-            hide=trail.cover(player,actor.getPos());
-        if(hide!=null){
-            if(actor.getPos().distanceTo(hide)<3.5&&!trail.visible(player,actor.getPos().add(0,1.6,0))&&!trail.visible(player,actor.getPos().add(0,2.8,0))){
-                vanish=1;
-                actor.setInvisible(true);
-                return;
-            }
-            if(age%40==0&&trail.visible(player,hide.add(0,1.6,0)))hide=null;
-            if(hide!=null){
-                if(actor.getPos().distanceTo(hide)<.65 && trail.fits(hide))actor.setPosition(hide);
-                else if(walk(trail,hide,.145)<.001 && age%20==0)hide=null;
-            }
-        }else if(budget>0){
-            budget=Math.max(0,budget-walk(trail,actor.getPos().add(ahead.multiply(4)),Math.min(.16,budget)));
-            if(budget<.005)budget=0;
-        }else if(idle>100&&idle%120<26&&actor.distanceTo(player)>6){
-            walk(trail,player.getPos(),.085);
-        }
     }
 
     private void chase(ServerPlayerEntity player,Trail trail){
         if(age==1)sound(actor.getPos(),SoundEvents.BLOCK_POWDER_SNOW_BREAK,.7f,.65f);
-        if(age<40)return;
-        if(age==40)seen=origin;
+        if(age<34)return;
+        if(age==34)seen=origin;
         int count=(int)read(failures);
         if(cooldown>0){cooldown--;return;}
         for(var member:group){
@@ -264,13 +215,13 @@ public final class Encounter {
             seen=player.getPos();search=0;
         }else if(++search>80){
             if(seen!=null)sound(actor.getPos(),SoundEvents.BLOCK_SNOW_STEP,.7f,.55f);
-            seen=null;speed=0;path.clear();return;
+            seen=player.getPos();search=0;path.clear();
         }else if(seen!=null&&search==28){
             // Losing line of sight buys time. Investigate the last visible position.
             sound(actor.getPos(),SoundEvents.BLOCK_WOOD_HIT,.65f,.48f);
-            speed=0;path.clear();
+            seen=player.getPos();path.clear();
         }
-        if(!visible&&search>=28&&search<45)return;
+        if(!visible&&search%12==0)seen=player.getPos();
         if(visible&&distance<2.4&&Math.abs(actor.getY()-player.getY())<1.8&&count<2){
             var checkpoint=checkpoints.get(player.getUuid());
             if(checkpoint!=null&&trail.fits(checkpoint)&&checkpoint.equals(trail.floor(checkpoint))){
@@ -293,7 +244,7 @@ public final class Encounter {
         }
         if(seen==null)return;
         if(count>=2&&distance<3.5)return;
-        double limit=count==0?.246:count==1?.205:.131;
+        double limit=count==0?.257:count==1?.217:.142;
         if(!visible)limit=Math.min(limit,.135);
         if(visible&&distance<7&&count<2&&age%28==0){
             sound(actor.getPos(),SoundEvents.ENTITY_PLAYER_BREATH,.8f,.56f);
@@ -304,7 +255,7 @@ public final class Encounter {
 
     private double walk(Trail trail,Vec3d target,double amount){
         Vec3d from=actor.getPos();
-        if(path.isEmpty()&&age%5!=0&&goal!=null)return 0;
+        if(path.isEmpty()&&age%2!=0&&goal!=null)return 0;
         if(path.isEmpty()||goal==null||goal.distanceTo(target)>2.5||age%20==0){
             goal=target;
             var anchor=trail.floor(from);
@@ -313,7 +264,16 @@ public final class Encounter {
             if(anchor.distanceTo(from)>.025 && !path.isEmpty() && path.peek().distanceTo(from)>anchor.distanceTo(path.peek()))
                 path.addFirst(anchor);
         }
-        if(path.isEmpty())return 0;
+        if(path.isEmpty()){
+            var forward=target.subtract(from).multiply(1,0,1).normalize();
+            for(float angle:new float[]{0,.55f,-.55f,1.1f,-1.1f}){
+                var candidate=trail.floor(from.add(forward.rotateY(angle).multiply(amount)));
+                if(candidate!=null&&trail.fits(candidate)&&Math.abs(candidate.y-from.y)<=1){
+                    path.add(candidate);break;
+                }
+            }
+            if(path.isEmpty())return 0;
+        }
         var next=path.peek();
         double length=next.subtract(from).horizontalLength();
         Vec3d dest=length<=amount?next:from.lerp(next,amount/length);

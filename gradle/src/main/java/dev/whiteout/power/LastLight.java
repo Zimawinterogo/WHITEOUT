@@ -32,7 +32,7 @@ public final class LastLight {
   var mc=MinecraftClient.getInstance();
   if(message.isEmpty()){
    if(scene.equals("D2")&&!outside&&mc.world!=null){
-    var at=new BlockPos(right?8308:8304,75,9483);
+    var at=new BlockPos(right?8322:8318,75,9565);
     if(mc.world.getBlockState(at).isOf(net.minecraft.block.Blocks.LIGHT))
      mc.world.setBlockState(at,net.minecraft.block.Blocks.AIR.getDefaultState(),2);
    }
@@ -63,7 +63,7 @@ public final class LastLight {
    if(mc.world!=null&&mc.player!=null)SignalDirector.install();
    if(scene.isEmpty()||mc.player==null||mc.world==null)return;
    if(scene.equals("D2")&&!outside&&frame>=33){
-   var at=new BlockPos(right?8308:8304,75,9483);
+   var at=new BlockPos(right?8322:8318,75,9565);
    if(mc.world.getBlockState(at).isAir())
     mc.world.setBlockState(at,net.minecraft.block.Blocks.LIGHT.getDefaultState(),2);
    }
@@ -98,26 +98,38 @@ public final class LastLight {
    }
    m.pop();
  }
+ private static int sleeveUntil;
+ static void showSleeve(){
+  var player=MinecraftClient.getInstance().player;
+  if(player!=null)sleeveUntil=player.age+67;
+ }
+ private static final int[] TRACE={8410,70,8378,8409,70,8378,8408,70,8378,8407,70,8378,8406,70,8378,8405,70,8378,8404,70,8378,8403,70,8378,8402,70,8378,8401,70,8378,8400,70,8378,8399,70,8378,8398,70,8378,8397,70,8378,8396,70,8378,8395,70,8378,8395,70,8379,8395,71,8380,8395,71,8381,8395,71,8382,8395,71,8383,8395,71,8384,8395,71,8385,8395,71,8386,8395,71,8387,8395,71,8388,8395,71,8389,8395,71,8390,8394,71,8390,8394,71,8391,8394,71,8392,8394,71,8393,8394,71,8394,8393,71,8394,8392,71,8394,8392,71,8395,8392,70,8396,8392,70,8397,8391,70,8397,8390,70,8397,8389,70,8397,8388,70,8397,8387,70,8397,8386,70,8397,8385,70,8397,8384,70,8397,8383,70,8397,8382,70,8397,8381,70,8397,8380,70,8397,8380,70,8398,8379,70,8398,8378,70,8398,8377,70,8398,8376,70,8398,8375,70,8398,8374,70,8398,8373,70,8398,8372,70,8398,8371,70,8398,8370,70,8398,8369,70,8398,8368,70,8398,8367,70,8398,8366,70,8398,8365,70,8398,8364,70,8398,8363,70,8398,8362,70,8398,8361,70,8398,8360,70,8398,8359,70,8398,8358,70,8398,8357,70,8398,8356,70,8398,8355,70,8398,8354,70,8398,8353,70,8398,8352,70,8398,8351,70,8398,8350,70,8398,8349,70,8398,8348,70,8398,8347,70,8398,8346,70,8398,8345,70,8398,8344,70,8398,8344,70,8399,8344,70,8400,8343,70,8400,8342,70,8400,8341,70,8400,8340,70,8400,8339,70,8400,8338,70,8400,8337,70,8400,8336,70,8400,8335,70,8400,8334,70,8400,8334,70,8401,8334,70,8402,8334,70,8403,8334,70,8404,8334,70,8405,8334,70,8406,8334,70,8407,8334,70,8408,8334,70,8409,8334,70,8410,8334,70,8411,8333,70,8411,8333,70,8412,8333,70,8413,8333,70,8414,8333,70,8415,8332,70,8415,8331,70,8415,8330,70,8415,8330,70,8416,8330,70,8417,8329,70,8417,8328,70,8417,8327,70,8417,8327,70,8418,8327,70,8419,8326,70,8419,8325,70,8419,8324,70,8419,8323,70,8419,8322,70,8419,8321,70,8419,8320,70,8419,8320,70,8420,8320,70,8421,8320,70,8422,8320,70,8423};
  private static void trailPrints(WorldRenderContext c){
   var eye=c.camera().getPos();
   boolean yard=Math.abs(eye.x-8709)<30&&Math.abs(eye.z-8312)<30;
-  if(!yard&&(Math.abs(eye.x-8411)>38||Math.abs(eye.z-8376)>42))return;
+  if(!yard&&(Math.abs(eye.x-8365)>82||Math.abs(eye.z-8400)>62))return;
   var world=MinecraftClient.getInstance().world;
   var buf=c.consumers().getBuffer(RenderLayer.getEntityTranslucent(SNOW));
-  for(int i=0;i<(yard?18:43);i++){
+  for(int i=0;i<(yard?18:TRACE.length/3);i++){
    double side=i%2==0?.16:-.16;
-   double x=yard?8718.4-.68*i:8410.6+Math.sin(i*.27)*.55+Math.max(0,i-13)*.31;
-   double z=yard?8312.5+side+.2*Math.sin(i*.44):8382.4-i*.69;
-   if(!yard)x+=side;
-   for(int y=yard?72:(z>=8378?78:73);y>=69;y--){
+   double x=yard?8718.4-.68*i:TRACE[3*i]+.5;
+   double z=yard?8312.5+side+.2*Math.sin(i*.44):TRACE[3*i+2]+.5;
+   float direction=90;
+   if(!yard){
+    int next=3*Math.min(i+1,TRACE.length/3-1);
+    if(Math.abs(eye.x-x)>28||Math.abs(eye.z-z)>28)continue;
+    double vx=TRACE[next]-TRACE[3*i],vz=TRACE[next+2]-TRACE[3*i+2];
+    direction=(float)Math.toDegrees(Math.atan2(vx,vz));x+=side*vz;z-=side*vx;
+   }
+   for(int y=yard?72:TRACE[i*3+1]+1;y>=(yard?69:TRACE[i*3+1]);y--){
     var at=BlockPos.ofFloored(x,y,z);
     var state=world.getBlockState(at);
     if(state.isAir())continue;
     var shape=state.getOutlineShape(world,at);
     if(shape.isEmpty())continue;
-    if(!state.isOf(net.minecraft.block.Blocks.SNOW)&&!state.isOf(net.minecraft.block.Blocks.SNOW_BLOCK)&&!state.isOf(net.minecraft.block.Blocks.COARSE_DIRT)&&!state.isOf(net.minecraft.block.Blocks.GRASS_BLOCK)&&!state.isOf(net.minecraft.block.Blocks.DIRT)&&!state.isOf(net.minecraft.block.Blocks.SPRUCE_PLANKS))break;
+    if(yard&&!state.isOf(net.minecraft.block.Blocks.SNOW)&&!state.isOf(net.minecraft.block.Blocks.SNOW_BLOCK)&&!state.isOf(net.minecraft.block.Blocks.COARSE_DIRT)&&!state.isOf(net.minecraft.block.Blocks.GRASS_BLOCK)&&!state.isOf(net.minecraft.block.Blocks.DIRT)&&!state.isOf(net.minecraft.block.Blocks.SPRUCE_PLANKS))break;
     var m=c.matrixStack();m.push();m.translate(x-eye.x,y+shape.getMax(Direction.Axis.Y)+.014-eye.y,z-eye.z);
-    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((yard?90:0)+(i%2==0?5:-6)));
+    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(direction+(i%2==0?5:-6)));
     m.scale(1.25f,1,i%2==0?1.75f:1.05f);
     boot.render(m,buf,LightmapTextureManager.MAX_LIGHT_COORDINATE,OverlayTexture.DEFAULT_UV,0xda364352);
     m.pop();break;
@@ -125,21 +137,28 @@ public final class LastLight {
   }
  }
  private static void render(WorldRenderContext c){
-  if(c.consumers()!=null&&scene.isEmpty())trailPrints(c);
+  if(c.consumers()!=null&&scene.isEmpty()){
+    trailPrints(c);
+    var p=MinecraftClient.getInstance().player;
+    if(p!=null&&p.age<sleeveUntil&&sleeveUntil-p.age<=67&&c.camera().getPos().distanceTo(new Vec3d(9178.5,80,8767.5))<20){
+     float elapsed=67-(sleeveUntil-p.age);
+     actor(c,p.getUuid(),new Vec3d(9177.85+smooth(elapsed/64)*1.7,79.15,8768.45),0,elapsed*.17f,.12f,.82f,false);
+    }
+   }
   if(scene.isEmpty()||c.consumers()==null)return;
   var eye=c.camera().getPos();
   float t=age(c.tickCounter().getTickDelta(false));
   if(scene.equals("S2")){
-   if(eye.z>9400&&t<28)thermos(c,new Vec3d(8299.5,73,9485.5),.86f);
+   if(eye.z>9400&&t<28)thermos(c,new Vec3d(8313.5,73,9567.5),.86f);
    if(eye.z<8400&&t>=28){
     double z=8319.6+Math.min(8.7,Math.max(0,t-32)*.182);
-    actor(c,self,new Vec3d(8310.5+.33*Math.sin(t*.09),71.03+smooth((float)(z-8324.25)),z),MathHelper.PI,t,.47f*(1-smooth((t-75)/4)),0,true);
+    actor(c,self,new Vec3d(8310.5+.33*Math.sin(t*.09),71.03+smooth((float)((z-8323.75)/1.9)),z),MathHelper.PI,t,.47f*(1-smooth((t-75)/4)),0,true);
    }
   }else if(scene.equals("D3")&&t>=8){
    float walk=Math.max(0,t-9);
-   double x=8304.8+smooth((walk-10)/24)*2.2;
-   actor(c,right?other:self,new Vec3d(x,73,9485.15+Math.max(0,walk-9)*.21),MathHelper.PI,t,walk<9?0:.48f,1-smooth((walk-7)/4),false);
-   actor(c,right?self:other,new Vec3d(8307.38,73,9484.85+walk*.215),MathHelper.PI,t,.48f,0,false);
+   double x=8318.8+smooth((walk-10)/24)*2.2;
+   actor(c,right?other:self,new Vec3d(x,73,9567.15+Math.max(0,walk-9)*.21),MathHelper.PI,t,walk<9?0:.48f,1-smooth((walk-7)/4),false);
+   actor(c,right?self:other,new Vec3d(8321.38,73,9566.85+walk*.215),MathHelper.PI,t,.48f,0,false);
   }else if(outside&&eye.z>9600){
    if(scene.equals("D2")){
     tracks(c,t);
@@ -185,16 +204,21 @@ public final class LastLight {
   var skin=entry.getSkinTextures();
   boolean slim=skin.model()==SkinTextures.Model.SLIM;
   var b=bodies.computeIfAbsent(id,k->new PlayerEntityModel<AbstractClientPlayerEntity>(mc.getEntityModelLoader().getModelPart(slim?EntityModelLayers.PLAYER_SLIM:EntityModelLayers.PLAYER),slim));
-  float swing=stride*MathHelper.sin(t*1.6f);
+  float swing=stride*MathHelper.sin(t*1.28f);
   b.leftLeg.pitch=b.leftPants.pitch=swing;b.rightLeg.pitch=b.rightPants.pitch=-swing;
   b.leftArm.pitch=b.leftSleeve.pitch=-swing-1.35f*hold;
   b.rightArm.pitch=b.rightSleeve.pitch=flask?.08f:swing;
   b.leftArm.roll=b.leftSleeve.roll=-hold*.75f-.07f;
   b.head.pitch=b.hat.pitch=.04f*MathHelper.sin(t*.42f);
   var v=at.subtract(c.camera().getPos());var m=c.matrixStack();
-  m.push();m.translate(v.x,v.y+Math.abs(swing)*.07,v.z);
+  m.push();m.translate(v.x,v.y+swing*swing*.09,v.z);
   m.multiply(RotationAxis.POSITIVE_Y.rotation(yaw));m.scale(-.9375f,-.9375f,.9375f);m.translate(0,-1.5,0);
   var buf=c.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(skin.texture()));
+  if(scene.isEmpty()){
+   for(var part:new ModelPart[]{b.leftArm,b.leftSleeve,b.body,b.jacket})
+    part.render(m,buf,0xb00090,OverlayTexture.DEFAULT_UV,0xff63333a);
+   m.pop();return;
+  }
   for(var part:new ModelPart[]{b.head,b.hat,b.body,b.jacket,b.leftLeg,b.rightLeg,b.leftPants,b.rightPants,b.leftArm,b.leftSleeve,b.rightArm,b.rightSleeve})
    part.render(m,buf,0xe000d0,OverlayTexture.DEFAULT_UV,0xffdfe6eb);
   m.pop();

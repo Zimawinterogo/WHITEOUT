@@ -23,7 +23,8 @@ final class TrailCompass {
   var font=mc.textRenderer;
   int width=mc.getWindow().getScaledWidth();
   int w=Math.min(210,width/2),left=9,top=10;
-  var rows=font.wrapLines(Text.literal(goal),w-42);
+  boolean search=goal.startsWith("?");
+  var rows=font.wrapLines(Text.literal(search?goal.substring(1):goal),w-42);
   int h=24+rows.size()*10;
   double dx=x+.5-p.getX(),dz=z+.5-p.getZ();
   double angle=Math.atan2(-dx,dz)-Math.toRadians(p.getYaw());
@@ -40,14 +41,14 @@ final class TrailCompass {
    int u=15+(int)Math.round(11*Math.sin(r)),v=cy+(int)Math.round(11*Math.cos(r));
    g.fill(u,v,u+1,v+1,i%8==0?0xffeee7cf:0x9babc4c6);
   }
-  for(int i=-6;i<=9;i++){
+  if(!search)for(int i=-6;i<=9;i++){
    int u=15+(int)Math.round(Math.sin(angle)*i),v=cy-(int)Math.round(Math.cos(angle)*i);
    int radius=Math.abs(i)<4?1:0;
    g.fill(u-radius,v-radius,u+radius+1,v+radius+1,i>0?0xffedab74:0xff8ba3ab);
   }
   g.fill(14,cy-1,17,cy+2,0xfff4ebd9);
   g.drawTextWithShadow(font,"КОМПАС",37,6,0xff9cb6bc);
-  String dist=Math.round(Math.hypot(dx,dz))+" м";
+  String dist=search?"ПОИСК":Math.round(Math.hypot(dx,dz))+" м";
   g.drawTextWithShadow(font,dist,w-6-font.getWidth(dist),6,0xffedbe89);
   int y=18;
   for(var row:rows){g.drawTextWithShadow(font,row,37,y,0xffedf0ea);y+=10;}

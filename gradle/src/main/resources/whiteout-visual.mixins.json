@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ForestHungerMixin", "ZoneHistoryMixin", "PlayerStoryDataMixin", "StoryStoreMixin", "ScopedCheckpointMixin", "ForestCycleMixin"],
   "client": [
-    "SharedDirectorAccess",
+    "CameraOnlyMixin", "SharedDirectorAccess",
     "SharedDirectorMixin",
     "ForestStaminaMixin", "LobbyColdMixin", "RimeOverlayMixin", "LastLightHudMixin",
     "LobbyBatteryMixin",

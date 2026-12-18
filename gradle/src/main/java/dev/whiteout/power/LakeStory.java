@@ -352,7 +352,7 @@ public final class LakeStory {
   if(state.stage==4)return "Выяснить, почему нет света";
   if(state.stage==5||state.stage==6)return "Найти резервное питание";
   if(state.stage==8)return state.reserveUnlocked?"Восстановить электричество":state.reserveKey?"Добраться до генераторной":"Найти ключ от генераторной";
-  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Выйти из леса":"Откуда доносился звон?";
+  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Продолжить путь":"Откуда доносился звон?";
   return activeGoal(state.stage);
  }
  private static boolean upstairs(ServerPlayerEntity p){

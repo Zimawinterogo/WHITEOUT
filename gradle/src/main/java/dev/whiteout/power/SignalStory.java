@@ -122,7 +122,7 @@ public final class SignalStory {
   return data.history;
  }
  private void remember(ServerPlayerEntity p,String kind,String who,String text){
-  if(failed||duo()||!member(p))return;
+  if(failed||!member(p))return;
   if(NarrativeHistory.append(historyEntries(p),state.cycle,kind,who,text))historyDirty=true;
  }
  static void rememberLake(ServerPlayerEntity p,String id){
@@ -130,7 +130,7 @@ public final class SignalStory {
   if(run!=null&&run.state.cycle==1)run.remember(p,"dialogue","Я",LakeDialogueLines.defaultText(id));
  }
  private void history(ServerPlayerEntity p,int requested){
-  if(duo()||!member(p)||!ready()||state.closingTicks!=0||!ServerPlayNetworking.canSend(p,LakeStoryPackets.HistoryPage.ID))return;
+  if(!member(p)||!ready()||state.closingTicks!=0||!ServerPlayNetworking.canSend(p,LakeStoryPackets.HistoryPage.ID))return;
   var list=historyEntries(p);int n=list.size(),i=NarrativeHistory.index(requested,n);
   var e=n==0?null:list.get(i);
   if(e==null)ServerPlayNetworking.send(p,new LakeStoryPackets.HistoryPage(0,0,0,"","",""));
@@ -235,8 +235,8 @@ public final class SignalStory {
  }
  private void finale(ServerPlayerEntity p){
   if(!personal(p).vote.isEmpty())return;
-  show(p,"Старый выезд",duo()?"Общий привод. Один фиксатор на человека. Два одновременных запроса собственного прохода блокируют общий привод.":"Один фиксатор на две двери. Чтобы впустить отставшего, придётся остаться внутри и придержать дверь.",
-   "choose/first",duo()?"Удержать выход для напарника":"Открыть выезд и выйти на дорогу",
+  show(p,"Последняя дверь",duo()?"Общий привод. Один фиксатор на человека. Два одновременных запроса собственного прохода блокируют общий привод.":"Один фиксатор на две двери. Чтобы впустить отставшего, придётся остаться внутри и придержать дверь.",
+   "choose/first",duo()?"Удержать выход для напарника":"Выйти самому и отпустить вторую дверь",
    "choose/second",duo()?"Забрать проход себе и закрыть за собой":"Открыть боковую дверь и дождаться человека");
  }
  private BlockPos knockDoor(){
@@ -257,7 +257,7 @@ public final class SignalStory {
   state.ending=SignalScript.ending(duo(),(int)trust);
   state.closingTicks=1;state.curtainAt=0;state.revealX=0;state.delayed.clear();offers.clear();
   if(!duo()){save();if(failed)return;}
-  for(var p:group)packet(p,6,"");
+  for(var p:group){packet(p,6,"");packet(p,12,"");}
   sound(point(10,"left"),SoundEvents.BLOCK_LEVER_CLICK,.78f);
   if(duo())sound(point(10,"right"),SoundEvents.BLOCK_LEVER_CLICK,.95f);
   if(state.ending.equals("S2"))setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,true);
@@ -276,7 +276,10 @@ public final class SignalStory {
   var world=server.getOverworld();
   boolean right=roleB(p);
   if(t==2){
-   if(state.ending.equals("S2"))p.teleport(world,8299.5,73,9482.5,0,15);
+   if(expanded()){
+    var a=state.ending.equals("S2")?knockDoor().north(2):point(10,right?"right":"left").south().down();
+    p.teleport(world,a.getX()+.5,a.getY(),a.getZ()+.5,0,7);
+   }else if(state.ending.equals("S2"))p.teleport(world,8299.5,73,9482.5,0,15);
    else p.teleport(world,right?8308.9:8304.1,73,9481.5,0,4);
   }
   if(t==20&&road(p)){
@@ -326,6 +329,9 @@ public final class SignalStory {
    setSwitch(knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,id.equals("S2"));
   }
   for(var p:group)stage(p,t);
+  if(t==5&&id.equals("S1"))say("Я","Я отпустил вторую тягу. За дверью всё ещё стучат. Теперь уже с той стороны.");
+  if(t==24&&id.equals("S1"))say("Я","Рассвет. Впервые дорога не вернула меня домой. Только следы идут впереди.");
+  if(t==24&&id.equals("S2"))say("Я","Я держал дверь, пока шаги не стихли. А потом снова услышал свой голос из дома.");
   if(t==9&&id.equals("S1"))sound(knockDoor(),SoundEvents.BLOCK_WOOD_HIT,.8f);
   if(id.equals("S2")){
    if(t==7)for(var p:group)if(personal(p).seen.contains("thermos"))line(p,"Я","Я же его с собой забрал.");
@@ -392,6 +398,7 @@ public final class SignalStory {
   if(c==6&&k==0){sound(point(c,"light"),SoundEvents.BLOCK_LEVER_CLICK,1);later("beam",12);}
   if(c==7&&k==0)say("На стене","Два рычага, два гнезда. Пока держишь рычаг, открыта соседняя створка. Рядом можно проверить вызов.");
   if(c==8&&k==1){
+   state.delayed.remove("run");state.delayed.remove("secondCall");
    var door=point(8,"entry");
    var block=server.getOverworld().getBlockState(door);
    if(block.getBlock() instanceof DoorBlock){
@@ -431,7 +438,13 @@ public final class SignalStory {
   save();
  }
  private void spawnActor(String key){
-  removeActor();int zOff=state.cycle==5?18:12;BlockPos base=point(state.cycle,key).add(0,0,zOff);
+  removeActor();BlockPos base=point(state.cycle,key).south(18);
+  if(state.cycle==8){
+   var player=players().getFirst();
+   var back=player.getRotationVec(1).multiply(-1,0,-1).normalize();
+   if(back.lengthSquared()<.1)back=net.minecraft.util.math.Vec3d.fromPolar(0,player.getYaw()).multiply(-1);
+   base=BlockPos.ofFloored(player.getPos().add(back.multiply(21)));
+  }
   var actor=new ArmorStandEntity(server.getOverworld(),base.getX()+.5,base.getY(),base.getZ()+.5);
   actor.setNoGravity(true);actor.setInvulnerable(true);actor.setSilent(true);
   actor.equipStack(EquipmentSlot.HEAD,new ItemStack(Items.WITHER_SKELETON_SKULL));
@@ -496,7 +509,7 @@ public final class SignalStory {
      repeat("call","Динамик","Я у тебя.");repeat("worker","Динамик","Открой.");
     }
     case "beam"->{
-     for(var p:players())if(near(p,point(6,"light"),6))packet(p,9,"06_beam");
+     for(var p:players())if(near(p,point(6,"light"),6)){packet(p,9,"06_beam");packet(p,11,"sleeve");}
      var light=point(6,"light");
      var lever=server.getOverworld().getBlockState(light);
      if(lever.isOf(Blocks.LEVER))setSwitch(light.south(),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,lever.get(LeverBlock.POWERED));
@@ -642,10 +655,98 @@ public final class SignalStory {
   checkpoint=true;
   return true;
  }
+ private boolean expanded(){return sites.get("1").containsKey("investigation");}
+ private BlockPos local(int x,int y,int z){
+  int n=state.cycle-1;
+  return new BlockPos(x+n%3*384,y,z+n/3*384);
+ }
+ private Investigation.Task pending(){
+  if(!expanded())return null;
+  int c=state.cycle;
+  if(c==1){
+   if(!ready()||!LakeStory.canExitLake(players().getFirst()))return null;
+  }else if(state.step<SignalScript.beats(c).size()||needsModel()||state.delayed.containsKey("splice")||state.delayed.containsKey("handle"))return null;
+  var chain=Investigation.chain(c);
+  int index=Investigation.pending(c,state.events);
+  return index==chain.size()?null:chain.get(index);
+ }
+ private boolean unfinished(){
+  return expanded()&&Investigation.pending(state.cycle,state.events)<Investigation.chain(state.cycle).size();
+ }
+ private void navigate(ServerPlayerEntity p,BlockPos pos,String goal,boolean search){
+  var task=pending();
+  if(task!=null){
+   pos=local(task.x(),task.y(),task.z());
+   goal=task.goal();search=true;
+  }
+  // Within a search area the client gets neither the target coordinates nor the distance.
+  if(search&&near(p,pos,24))packet(p,6,"0\n0\n?"+goal);
+  else if(search)packet(p,6,((pos.getX()>>4)*16+8)+"\n"+((pos.getZ()>>4)*16+8)+"\n"+goal);
+  else packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
+ }
+ private boolean investigate(ServerPlayerEntity p,BlockPos pos){
+  if(!expanded()||!member(p)||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return false;
+  int c=state.cycle;
+  var task=pending();
+  if(task!=null&&pos.equals(local(task.x(),task.y(),task.z()))){
+   int index=Investigation.pending(c,state.events);
+   state.events.add(Investigation.flag(c,index));
+   sound(pos,c==3?SoundEvents.BLOCK_NOTE_BLOCK_BELL.value():SoundEvents.BLOCK_LEVER_CLICK,.72f+index*.13f);
+   say("Я",task.result());
+   if(c==3&&index==0)repeat("worker","Из цеха","Илья, я у проходной. Открой.");
+   if(c==8&&index==2){
+    for(int i=-1;i<=1;i++)setSwitch(pos.add(i,1,1),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);
+   }
+   if(c==9&&index==0)state.events.add("pin.found");
+   if(c==10&&index==0)sound(pos,SoundEvents.BLOCK_IRON_DOOR_CLOSE,.7f);
+   save();return true;
+  }
+  if(c==10&&unfinished()&&(pos.equals(knockDoor())||pos.equals(knockDoor().up())||pos.equals(point(10,"left"))||pos.equals(point(10,"right")))){
+   p.sendMessage(Text.literal("Тяга свободно болтается. Куда вставить фиксатор?"),true);return true;
+  }
+  // A detour is optional. Both participants can claim their own ration, once per run.
+  BlockPos start=switch(c){
+   case 2,5 -> local(8305,73,8311);
+   case 4,7 -> local(8292,73,8341);
+   case 8,9 -> local(8330,73,8392);
+   default -> null;
+  };
+  if(start==null)return false;
+  var seen=personal(p).seen;
+  String id="detour."+c;
+  if(pos.equals(start)&&!seen.contains(id)&&!(c==9&&state.step==0)){
+   seen.add(id);
+   line(p,"Я",c==2||c==5?"За углём пустая обёртка. У входа в дом под камнем может остаться ещё еда.":c==4||c==7?"На крышке отпечаток шестерни. У основания вышки был такой же знак.":"Смена оставляла паёк в кирпичном корпусе. Если успею, загляну в бочку.");
+   save();return true;
+  }
+  BlockPos reward=c==2||c==5?local(8324,72,8315):c==4||c==7?local(8306,74,8379):local(8357,72,8432);
+  if(pos.equals(reward)&&seen.contains(id)&&seen.add(id+".taken")){
+   var food=new ItemStack(c==2||c==5?Items.BAKED_POTATO:c==4||c==7?Items.BREAD:Items.COOKED_COD);
+   if(!p.getInventory().insertStack(food))p.dropItem(food,false);
+   line(p,"Я","Нашёл запас смены. Хоть до следующего поста хватит.");save();return true;
+  }
+  return false;
+ }
+
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   if(!state.ending.isEmpty()){closing();return;}
   if(!recoverSoloLocation())return;
+  if(ready()&&expanded()){
+   var clue=pending();
+   if(clue!=null){
+    BlockPos at=local(clue.x(),clue.y(),clue.z());
+    for(var viewer:players()){
+     if(!near(viewer,at,5))continue;
+     var block=server.getOverworld().getBlockState(at);
+     if(!block.isOf(Blocks.CHISELED_COPPER)&&!block.isOf(Blocks.CHISELED_STONE_BRICKS)
+       &&!block.isOf(Blocks.GLASS)&&!at.equals(local(8402,72,8392)))break;
+     if(viewer.raycast(4.5,1,false) instanceof net.minecraft.util.hit.BlockHitResult hit
+        &&hit.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK&&hit.getBlockPos().equals(at)
+        &&investigate(viewer,at))break;
+    }
+   }
+  }
   if(state.cycle==1){
    if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
     assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
@@ -654,7 +755,7 @@ public final class SignalStory {
     BlockPos pos=LakeStory.destination(p,point(1,"exit"));
     String goal=LakeStory.objective(p);
     if(pos==null||goal.isBlank()){packet(p,6,"");continue;}
-    packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
+    navigate(p,pos,goal,goal.contains("ключ")||goal.contains("топливо")||goal.contains("термос"));
    }
    return;
   }
@@ -687,7 +788,7 @@ public final class SignalStory {
     entered=players().stream().anyMatch(p->near(p,target,2)&&p.getX()>=target.getX()
       &&p.getY()>=target.getY()-.5&&p.getY()<target.getY()+1.5);
    }
-   if(state.cycle==8&&beat.point().equals("entry")){
+   if((state.cycle==8||state.cycle==9)&&beat.point().equals("entry")){
     entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
       &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
    }
@@ -699,6 +800,7 @@ public final class SignalStory {
    if(needsPower()&&players().stream().anyMatch(p->near(p,point(3,"breaker"),6))&&!server.getOverworld().getBlockState(point(3,"breaker")).isOf(Blocks.LEVER)){
     state.events.add("mill.feed");save();
    }
+   if(state.cycle==10&&expanded())entered=players().stream().allMatch(p->near(p,target,4));
    if(!beat.use()&&entered){completeBeat(beat);return;}
 
   }
@@ -710,7 +812,7 @@ public final class SignalStory {
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
-   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Найти выход из леса";
+   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Продолжить путь";
    if(trail()&&state.cycle==2&&state.step==1)goal="Куда ведут следы у калитки?";
    if(needsPower()){pos=point(3,"breaker");goal="Вернуть связь с цехом";}
    if(needsModel()){
@@ -723,10 +825,11 @@ public final class SignalStory {
     pos=point(6,"window");goal="Что там в окне?";
    }
    if(knock)goal="Узнать, кто за дверью";
+   if(expanded()&&state.cycle==10&&!duo()&&!knock&&state.step>0)goal="Решить, кому открыть дверь";
    if(!personal(p).vote.isEmpty()){p.sendMessage(Text.literal("Решение принято. Ждём напарника."),true);continue;}
    if(state.cycle==6&&duo()&&state.step==1&&!roleB(p))goal="Осмотреть дом и дождаться напарника";
    if(state.cycle==9&&state.delayed.containsKey("signal2"))goal="Прослушать три записи";
-   packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
+   navigate(p,pos,goal,needsModel()||needsPower()||state.step<beats.size()&&beats.get(state.step).use());
   }
  }
  private void glint(BlockPos pos){
@@ -739,6 +842,7 @@ public final class SignalStory {
  private final SupplyCache[] supplies=new SupplyCache[11];
  private SupplyCache supply(){
   int n=state.cycle;
+  if(expanded()&&n!=2&&n!=3)return null;
   if(n<2||n>10||!trail())return null;
   if(supplies[n]==null)supplies[n]=SupplyCache.at(n);
   return supplies[n];
@@ -812,6 +916,14 @@ public final class SignalStory {
   fieldHints();
   int c=state.cycle;
   if(c==4&&state.step==3)reply();
+  if(c==2&&players().stream().anyMatch(p->near(p,point(2,"house"),17))&&state.events.add("yard.return")){
+   say("Я","Погоди… Я же шёл прямо. Как я опять оказался у своего дома?");save();
+  }
+  if(c==8&&state.step==0&&state.clock%2==0){
+   var at=point(8,"chase").up(2);
+   if(players().stream().anyMatch(p->near(p,at,38)))
+    server.getOverworld().spawnParticles(net.minecraft.particle.ParticleTypes.FLAME,at.getX()+.5,at.getY(),at.getZ()+.5,10,.12,.28,.12,.01);
+  }
   if(c==5&&state.step==1&&state.actor==null&&state.events.add("extra.step")){
    say("Я","Блядь. Только не оборачивайся.");save();
   }
@@ -921,20 +1033,24 @@ public final class SignalStory {
     !run.member(p)||!run.ready()||run.state.cycle!=n||!LoopPolicy.arrived(n,p.getX(),p.getZ()))return;
   try{
    if(n==1){
-    if(!LakeStory.canExitLake(p))return;
+    if(!LakeStory.canExitLake(p)||run.unfinished())return;
     LakeStory.crossedForestExit(p);
    }
    run.cross(p,n);
   }catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Route progress paused: "+ex);}
  }
  private void cross(ServerPlayerEntity p,int from){
-  if(!member(p)||state.cycle!=from||failed||!state.ending.isEmpty()||from>=10)return;
+  if(!member(p)||state.cycle!=from||unfinished()||failed||!state.ending.isEmpty()||from>=10)return;
   state.arrivals.add(p.getUuidAsString());
   checkpoint=true;
   if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
    state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
-   for(var member:players())packet(member,6,"");
-   if(state.cycle==2)say("Я","Погоди… Я же шёл прямо. Как я опять оказался у своего дома?");
+   for(var member:players()){packet(member,6,"");packet(member,12,"");}
+   if(state.cycle==3){
+    sound(point(3,"arrival"),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.52f);
+    say("Из динамика","Илья… ты на проходной? Приём.");
+    say("Я","Чей это голос? Доносится со стороны лесопилки.");
+   }
   }
   save();
  }
@@ -949,7 +1065,7 @@ public final class SignalStory {
    if(BROKEN_NOTIFIED.add(p.getUuid()))p.sendMessage(Text.literal("[Whiteout] Настройки истории не загружены, переход закрыт. Проверьте whiteout-signal-sites.json и журнал сервера."),false);
    return true;
   }
-  boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||
+  boolean blocked=from!=run.state.cycle||run.failed||!run.member(p)||!run.ready()||from==10||run.unfinished()||
    (from==1?!LakeStory.canExitLake(p):run.needsModel()||run.state.delayed.containsKey("splice")||
     run.state.delayed.containsKey("handle")||run.state.step<SignalScript.beats(from).size());
   if(blocked){
@@ -967,7 +1083,7 @@ public final class SignalStory {
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
      String reminder=switch(from){
       case 1->"Я ещё не разобрался, куда пропал рыбак.";
-      case 2->"Стоп. А следы у моей калитки? Надо вернуться и проверить.";
+      case 2->"Надо закончить осмотр. На дороге ещё слышны шаги.";
       case 3->"Я так и не выяснил, откуда этот голос.";
       case 4->"Надо дождаться ответа по рации.";
       case 5->"До поста я так и не добрался.";
@@ -976,7 +1092,7 @@ public final class SignalStory {
       case 8->"Здесь меня догонят. Надо укрыться на станции.";
       default->"На станции ещё остались следы.";
      };
-     run.line(p,"Я",reminder);
+     var task=run.pending();run.line(p,"Я",task==null?reminder:task.goal());
     }
    }
   }
@@ -1090,7 +1206,7 @@ public final class SignalStory {
      cycle==9&&pos.equals(run.point(9,"panel"))||
      (cycle==4||cycle==9)&&pos.equals(run.point(cycle,"clue"))||
      cycle==7&&pos.equals(run.point(7,"notice")));
-    if(run.trailUse(sp,pos))return ActionResult.SUCCESS;
+    if(run.investigate(sp,pos)||run.trailUse(sp,pos))return ActionResult.SUCCESS;
     if(run.member(sp)&&run.ready()&&!sp.isSneaking()&&!sp.isSpectator()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()){
      var cache=run.supply();String note="reserve."+cycle;
      if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)&&!run.state.events.contains(note)&&!run.personal(sp).seen.contains(note)){

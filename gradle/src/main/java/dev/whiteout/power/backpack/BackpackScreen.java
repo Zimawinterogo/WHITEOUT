@@ -63,7 +63,7 @@ public final class BackpackScreen extends HandledScreen<PlayerScreenHandler> {
  }
  @Override protected void applyBlur(float delta){}
  @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta){
-  dev.whiteout.power.FieldMaterials.backdrop(context,width,height);
+  context.fill(0,0,width,height,0x73000000);
   drawBackground(context,delta,mouseX,mouseY);
  }
  @Override protected void drawBackground(DrawContext context,float delta,int mouseX,int mouseY){
