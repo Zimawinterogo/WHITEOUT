@@ -37,17 +37,19 @@ void main() {
     float forward = clamp(-view.z / max(dist, 0.00001), 0.0, 1.0);
     float angularRadius = sqrt(max(0.0, 1.0 - forward * forward)) / max(forward, 0.001);
 
-    float hotspot = exp(-1.30 * pow(angularRadius / 0.15, 2.0));
-    float spill = 1.0 - smoothstep(0.20, 0.48, angularRadius);
-    float beam = clamp(0.60 * hotspot + 0.40 * spill, 0.0, 1.0) * clamp(Lamp, 0.0, 1.0);
-    float reach = 1.0 - smoothstep(8.0, 38.0, dist);
+    float hotspot = exp(-1.25 * pow(angularRadius / 0.16, 2.0));
+    float spill = 1.0 - smoothstep(0.18, 0.46, angularRadius);
+    float beam = clamp(0.55 * hotspot + 0.45 * spill, 0.0, 1.0) * clamp(Lamp, 0.0, 1.0);
+
+    // Smooth falloff so opaque packed_ice does not pop harshly at mid/far grazing angles.
+    float reach = 1.0 - smoothstep(5.0, 26.0, dist);
+    reach = reach * sqrt(max(reach, 0.0));
 
     float fogStrength = clamp(Fog, 0.0, 1.0);
     float zoneVisibility = max(1.0, Visibility);
     bool boundedFog = Visibility <= 255.0;
     // Zone visibility is authoritative; flashlight extends it by up to five blocks.
     float limit = zoneVisibility + 5.0 * beam;
-
 
     float density = (0.001 + fogStrength * 0.055) * (1.0 - 0.30 * beam * reach);
     float haze = (1.0 - exp(-dist * density)) * fogStrength;
@@ -59,15 +61,32 @@ void main() {
                         smoothstep(0.35, 0.90, fogStrength)) * Daylight;
     vec3 rgb = mix(original.rgb, fogColor, clamp(fog, 0.0, 1.0));
 
+    // Align translucent ice & opaque packed_ice flashlight response beyond close window range
+    // so adjacent ice/packed_ice blocks do not show abrupt glowing seams or cube steps.
+    float beamDepth = opaqueDepth;
+    if (rawDepth < opaqueDepth && rawDepth < 0.999999) {
+        vec4 rProj = InverseProjection * vec4(uv * 2.0 - 1.0, rawDepth * 2.0 - 1.0, 1.0);
+        float rDist = length(rProj.xyz / max(abs(rProj.w), 0.00001));
+        if (rDist > 2.2) {
+            beamDepth = mix(opaqueDepth, rawDepth, 0.85);
+        }
+    }
+    vec4 bProj = InverseProjection * vec4(uv * 2.0 - 1.0, beamDepth * 2.0 - 1.0, 1.0);
+    float bDist = length(bProj.xyz / max(abs(bProj.w), 0.00001));
+    float bReach = 1.0 - smoothstep(5.0, 26.0, bDist);
+    bReach = bReach * sqrt(max(bReach, 0.0));
+
     // Flashlight only lights existing surfaces. Do not re-expose distant geometry.
     float shaderDimmer = mix(1.0, 0.66, clamp(ShaderPack, 0.0, 1.0));
-    if (depth < 0.999999 && !handPixel) {
+    if (beamDepth < 0.999999 && !handPixel) {
         float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-        float darkness = 1.0 - smoothstep(0.18, 0.80, luma);
-        float light = beam * reach * (0.45 + 0.55 * darkness) * shaderDimmer;
-        light *= 1.0 - 0.72 * fog;
-        vec3 lift = vec3(0.21, 0.204, 0.19) * (vec3(1.0) - clamp(rgb, 0.0, 1.0));
-        vec3 bounce = rgb * vec3(0.25, 0.23, 0.21);
+        float darkness = 1.0 - smoothstep(0.14, 0.72, luma);
+        // Reduce harsh lift/bounce on bright/reflective surfaces like packed_ice.
+        float glareGuard = 1.0 - 0.35 * smoothstep(0.32, 0.68, luma);
+        float light = beam * bReach * (0.38 + 0.48 * darkness) * glareGuard * shaderDimmer;
+        light *= 1.0 - 0.76 * fog;
+        vec3 lift = vec3(0.13, 0.128, 0.122) * (vec3(1.0) - clamp(rgb, 0.0, 1.0));
+        vec3 bounce = rgb * vec3(0.16, 0.15, 0.14);
         rgb = min(vec3(1.0), rgb + light * (lift + bounce));
     }
 
