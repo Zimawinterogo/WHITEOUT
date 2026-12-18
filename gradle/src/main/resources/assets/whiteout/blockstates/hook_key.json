@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "whiteout:block/hook_key" },
+    "facing=east":  { "model": "whiteout:block/hook_key", "y": 90 },
+    "facing=south": { "model": "whiteout:block/hook_key", "y": 180 },
+    "facing=west":  { "model": "whiteout:block/hook_key", "y": 270 }
+  }
+}

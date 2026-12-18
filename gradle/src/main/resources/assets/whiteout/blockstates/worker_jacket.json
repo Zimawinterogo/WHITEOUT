@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "whiteout:block/worker_jacket" },
+    "facing=east":  { "model": "whiteout:block/worker_jacket", "y": 90 },
+    "facing=south": { "model": "whiteout:block/worker_jacket", "y": 180 },
+    "facing=west":  { "model": "whiteout:block/worker_jacket", "y": 270 }
+  }
+}

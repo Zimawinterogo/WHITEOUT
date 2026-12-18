@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "whiteout:block/exchange_box" },
+    "facing=east":  { "model": "whiteout:block/exchange_box", "y": 90 },
+    "facing=south": { "model": "whiteout:block/exchange_box", "y": 180 },
+    "facing=west":  { "model": "whiteout:block/exchange_box", "y": 270 }
+  }
+}

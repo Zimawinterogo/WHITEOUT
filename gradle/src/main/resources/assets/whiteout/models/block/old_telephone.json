@@ -1,0 +1,27 @@
+{
+  "credit": "WHITEOUT Blockbench-compatible block model",
+  "textures": {
+    "0": "whiteout:prop/old_telephone",
+    "particle": "whiteout:prop/old_telephone"
+  },
+  "elements": [
+    { "from": [3, 0, 4], "to": [13, 2, 12], "faces": {"north":{"uv":[0, 0, 8, 8],"texture":"#0"},"east":{"uv":[0, 0, 8, 8],"texture":"#0"},"south":{"uv":[0, 0, 8, 8],"texture":"#0"},"west":{"uv":[0, 0, 8, 8],"texture":"#0"},"up":{"uv":[0, 0, 8, 8],"texture":"#0"},"down":{"uv":[0, 0, 8, 8],"texture":"#0"}} },
+    { "from": [3.8, 2, 4.5], "to": [12.2, 3.8, 8.8], "faces": {"north":{"uv":[0, 0, 8, 8],"texture":"#0"},"east":{"uv":[0, 0, 8, 8],"texture":"#0"},"south":{"uv":[0, 0, 8, 8],"texture":"#0"},"west":{"uv":[0, 0, 8, 8],"texture":"#0"},"up":{"uv":[0, 0, 8, 8],"texture":"#0"},"down":{"uv":[0, 0, 8, 8],"texture":"#0"}} },
+    { "from": [4.2, 1.8, 8.6], "to": [11.8, 2.8, 11.6], "faces": {"north":{"uv":[0, 0, 8, 8],"texture":"#0"},"east":{"uv":[0, 0, 8, 8],"texture":"#0"},"south":{"uv":[0, 0, 8, 8],"texture":"#0"},"west":{"uv":[0, 0, 8, 8],"texture":"#0"},"up":{"uv":[0, 0, 8, 8],"texture":"#0"},"down":{"uv":[0, 0, 8, 8],"texture":"#0"}} },
+    { "from": [6.2, 2.7, 8.8], "to": [9.8, 3.2, 11.3], "faces": {"north":{"uv":[8, 0, 16, 8],"texture":"#0"},"east":{"uv":[8, 0, 16, 8],"texture":"#0"},"south":{"uv":[8, 0, 16, 8],"texture":"#0"},"west":{"uv":[8, 0, 16, 8],"texture":"#0"},"up":{"uv":[8, 0, 16, 8],"texture":"#0"},"down":{"uv":[8, 0, 16, 8],"texture":"#0"}} },
+    { "from": [5, 3.8, 6.2], "to": [6, 4.8, 7.4], "faces": {"north":{"uv":[8, 8, 16, 16],"texture":"#0"},"east":{"uv":[8, 8, 16, 16],"texture":"#0"},"south":{"uv":[8, 8, 16, 16],"texture":"#0"},"west":{"uv":[8, 8, 16, 16],"texture":"#0"},"up":{"uv":[8, 8, 16, 16],"texture":"#0"},"down":{"uv":[8, 8, 16, 16],"texture":"#0"}} },
+    { "from": [10, 3.8, 6.2], "to": [11, 4.8, 7.4], "faces": {"north":{"uv":[8, 8, 16, 16],"texture":"#0"},"east":{"uv":[8, 8, 16, 16],"texture":"#0"},"south":{"uv":[8, 8, 16, 16],"texture":"#0"},"west":{"uv":[8, 8, 16, 16],"texture":"#0"},"up":{"uv":[8, 8, 16, 16],"texture":"#0"},"down":{"uv":[8, 8, 16, 16],"texture":"#0"}} },
+    { "from": [2.2, 0.4, 7.6], "to": [3.2, 1.2, 8.6], "faces": {"north":{"uv":[0, 8, 8, 16],"texture":"#0"},"east":{"uv":[0, 8, 8, 16],"texture":"#0"},"south":{"uv":[0, 8, 8, 16],"texture":"#0"},"west":{"uv":[0, 8, 8, 16],"texture":"#0"},"up":{"uv":[0, 8, 8, 16],"texture":"#0"},"down":{"uv":[0, 8, 8, 16],"texture":"#0"}} },
+    { "from": [2, 0.8, 6.2], "to": [2.9, 1.6, 7.2], "faces": {"north":{"uv":[0, 8, 8, 16],"texture":"#0"},"east":{"uv":[0, 8, 8, 16],"texture":"#0"},"south":{"uv":[0, 8, 8, 16],"texture":"#0"},"west":{"uv":[0, 8, 8, 16],"texture":"#0"},"up":{"uv":[0, 8, 8, 16],"texture":"#0"},"down":{"uv":[0, 8, 8, 16],"texture":"#0"}} },
+    { "from": [2.4, 1.8, 5.8], "to": [3.2, 2.6, 6.6], "faces": {"north":{"uv":[0, 8, 8, 16],"texture":"#0"},"east":{"uv":[0, 8, 8, 16],"texture":"#0"},"south":{"uv":[0, 8, 8, 16],"texture":"#0"},"west":{"uv":[0, 8, 8, 16],"texture":"#0"},"up":{"uv":[0, 8, 8, 16],"texture":"#0"},"down":{"uv":[0, 8, 8, 16],"texture":"#0"}} },
+    { "from": [3.6, 4.7, 5.9], "to": [12.4, 5.6, 7.6], "faces": {"north":{"uv":[0, 8, 8, 16],"texture":"#0"},"east":{"uv":[0, 8, 8, 16],"texture":"#0"},"south":{"uv":[0, 8, 8, 16],"texture":"#0"},"west":{"uv":[0, 8, 8, 16],"texture":"#0"},"up":{"uv":[0, 8, 8, 16],"texture":"#0"},"down":{"uv":[0, 8, 8, 16],"texture":"#0"}} },
+    { "from": [2.8, 3.9, 5.4], "to": [4.9, 5.4, 8], "faces": {"north":{"uv":[0, 0, 8, 8],"texture":"#0"},"east":{"uv":[0, 0, 8, 8],"texture":"#0"},"south":{"uv":[0, 0, 8, 8],"texture":"#0"},"west":{"uv":[0, 0, 8, 8],"texture":"#0"},"up":{"uv":[0, 0, 8, 8],"texture":"#0"},"down":{"uv":[0, 0, 8, 8],"texture":"#0"}} },
+    { "from": [11.1, 3.9, 5.4], "to": [13.2, 5.4, 8], "faces": {"north":{"uv":[0, 0, 8, 8],"texture":"#0"},"east":{"uv":[0, 0, 8, 8],"texture":"#0"},"south":{"uv":[0, 0, 8, 8],"texture":"#0"},"west":{"uv":[0, 0, 8, 8],"texture":"#0"},"up":{"uv":[0, 0, 8, 8],"texture":"#0"},"down":{"uv":[0, 0, 8, 8],"texture":"#0"}} }
+  ],
+  "display": {
+    "gui": { "rotation": [30, 225, 0], "scale": [1.1, 1.1, 1.1] },
+    "ground": { "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7] },
+    "thirdperson_righthand": { "rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.6, 0.6, 0.6] },
+    "firstperson_righthand": { "rotation": [0, 45, 0], "scale": [0.65, 0.65, 0.65] }
+  }
+}

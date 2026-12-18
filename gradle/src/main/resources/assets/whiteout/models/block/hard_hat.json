@@ -1,0 +1,18 @@
+{
+  "credit": "WHITEOUT Blockbench-compatible block model",
+  "textures": {
+    "0": "whiteout:prop/story_props_atlas",
+    "particle": "whiteout:prop/story_props_atlas"
+  },
+  "elements": [
+    { "from": [4.2, 0, 3.5], "to": [11.8, 0.7, 12.5], "faces": {"north":{"uv":[8, 4, 12, 8],"texture":"#0"},"east":{"uv":[8, 4, 12, 8],"texture":"#0"},"south":{"uv":[8, 4, 12, 8],"texture":"#0"},"west":{"uv":[8, 4, 12, 8],"texture":"#0"},"up":{"uv":[8, 4, 12, 8],"texture":"#0"},"down":{"uv":[8, 4, 12, 8],"texture":"#0"}} },
+    { "from": [5, 0.7, 4.8], "to": [11, 3.2, 11.2], "faces": {"north":{"uv":[8, 4, 12, 8],"texture":"#0"},"east":{"uv":[8, 4, 12, 8],"texture":"#0"},"south":{"uv":[8, 4, 12, 8],"texture":"#0"},"west":{"uv":[8, 4, 12, 8],"texture":"#0"},"up":{"uv":[8, 4, 12, 8],"texture":"#0"},"down":{"uv":[8, 4, 12, 8],"texture":"#0"}} },
+    { "from": [7.2, 3.2, 5], "to": [8.8, 3.9, 11], "faces": {"north":{"uv":[8, 4, 12, 8],"texture":"#0"},"east":{"uv":[8, 4, 12, 8],"texture":"#0"},"south":{"uv":[8, 4, 12, 8],"texture":"#0"},"west":{"uv":[8, 4, 12, 8],"texture":"#0"},"up":{"uv":[8, 4, 12, 8],"texture":"#0"},"down":{"uv":[8, 4, 12, 8],"texture":"#0"}} }
+  ],
+  "display": {
+    "gui": { "rotation": [30, 225, 0], "scale": [1.1, 1.1, 1.1] },
+    "ground": { "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7] },
+    "thirdperson_righthand": { "rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.6, 0.6, 0.6] },
+    "firstperson_righthand": { "rotation": [0, 45, 0], "scale": [0.65, 0.65, 0.65] }
+  }
+}

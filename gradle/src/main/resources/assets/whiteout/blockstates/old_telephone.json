@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,hung=false": { "model": "whiteout:block/old_telephone" },
+    "facing=east,hung=false":  { "model": "whiteout:block/old_telephone", "y": 90 },
+    "facing=south,hung=false": { "model": "whiteout:block/old_telephone", "y": 180 },
+    "facing=west,hung=false":  { "model": "whiteout:block/old_telephone", "y": 270 },
+    "facing=north,hung=true":  { "model": "whiteout:block/old_telephone_hung" },
+    "facing=east,hung=true":   { "model": "whiteout:block/old_telephone_hung", "y": 90 },
+    "facing=south,hung=true":  { "model": "whiteout:block/old_telephone_hung", "y": 180 },
+    "facing=west,hung=true":   { "model": "whiteout:block/old_telephone_hung", "y": 270 }
+  }
+}

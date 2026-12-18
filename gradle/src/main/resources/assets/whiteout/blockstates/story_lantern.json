@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "whiteout:block/story_lantern" },
+    "facing=east":  { "model": "whiteout:block/story_lantern", "y": 90 },
+    "facing=south": { "model": "whiteout:block/story_lantern", "y": 180 },
+    "facing=west":  { "model": "whiteout:block/story_lantern", "y": 270 }
+  }
+}

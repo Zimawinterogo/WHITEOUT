@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "whiteout:block/story_mug" },
+    "facing=east":  { "model": "whiteout:block/story_mug", "y": 90 },
+    "facing=south": { "model": "whiteout:block/story_mug", "y": 180 },
+    "facing=west":  { "model": "whiteout:block/story_mug", "y": 270 }
+  }
+}

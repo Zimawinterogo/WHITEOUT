@@ -832,7 +832,7 @@ public final class SignalStory {
     packet(p,15,"reflection");return true;
    }
    if(m==Moment.PHONE){
-    if(state.events.contains("side.hung")||state.delayed.containsKey("side.disconnect"))return true;
+    if(state.events.contains("side.hung")||state.delayed.containsKey("side.disconnect")){sound(pos,SoundEvents.BLOCK_WOODEN_PRESSURE_PLATE_CLICK_OFF,.55f);p.sendMessage(net.minecraft.text.Text.literal("В линии только тихие короткие гудки."),true);return true;}
     f.remove("PHONE");
    }
    if(m==Moment.PRINT&&f.contains("PRINT")){roomPhoto(p);return true;}
