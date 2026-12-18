@@ -40,6 +40,7 @@ public final class StoryDialogueHud {
   if(registered)return; registered=true;
   HudRenderCallback.EVENT.register(StoryDialogueHud::renderScene);
   DialoguePanel.registerDebugCommand();
+  DevToolkitHud.register();
  }
  static void renderScene(net.minecraft.client.gui.DrawContext ctx,net.minecraft.client.render.RenderTickCounter counter){
    MinecraftClient mc=MinecraftClient.getInstance();
