@@ -17,6 +17,12 @@ public class SoloReplayPolicyTest {
   check(!SoloReplayPolicy.validPosition(Double.NaN,73,8300,0,10),"nan");
   check(!SoloReplayPolicy.validPosition(30000000,73,8300,0,10),"border");
   check(!SoloReplayPolicy.validPosition(8300,73,8300,0,91),"pitch");
+  check(SoloReplayPolicy.shouldClearStoryItem(true,"Компас Ильи",false),"story compass cleared");
+  check(SoloReplayPolicy.shouldClearStoryItem(false,"",true),"optional supply cleared");
+  check(SoloReplayPolicy.shouldClearStoryItem(false,"Запасной сухпаёк",true),"named optional supply cleared");
+  check(!SoloReplayPolicy.shouldClearStoryItem(true,"Compass",false),"normal compass preserved");
+  check(!SoloReplayPolicy.shouldClearStoryItem(true,"",false),"unnamed compass preserved");
+  check(!SoloReplayPolicy.shouldClearStoryItem(false,"Хлеб",false),"normal item preserved");
   System.out.println("SoloReplayPolicyTest OK");
  }
 }

@@ -13,4 +13,8 @@ public final class SoloReplayPolicy {
    &&Math.abs(x)<29999984&&Math.abs(z)<29999984&&y>=-2048&&y<=2048
    &&Float.isFinite(yaw)&&Float.isFinite(pitch)&&Math.abs(pitch)<=90;
  }
+ /** Only story-issued items may be removed during replay reset; normal items are preserved. */
+ public static boolean shouldClearStoryItem(boolean isCompass,String customName,boolean optionalSupplyTag){
+  return optionalSupplyTag||(isCompass&&"Компас Ильи".equals(customName));
+ }
 }
