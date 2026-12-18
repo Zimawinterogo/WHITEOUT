@@ -13,6 +13,14 @@ REQUIRED = {
         'dev/whiteout/power/SignalStory.class',
         'dev/whiteout/power/LakeStory.class',
         'dev/whiteout/power/PowerDevices.class',
+        'dev/whiteout/power/MomentView.class',
+        'dev/whiteout/power/MomentPropModels.class',
+        *(f'assets/whiteout/textures/gui/photos/photo_{name}.png'
+          for name in ('porch_evening', 'pier_east', 'pier_west')),
+        *(f'assets/whiteout/textures/gui/field/{name}.png'
+          for name in ('keycap', 'canvas', 'paper', 'slate', 'steel', 'oxide', 'cork')),
+        *(f'assets/whiteout/textures/prop/{name}.png'
+          for name in ('old_telephone', 'chessboard', 'story_props_atlas')),
         'whiteout-visual.mixins.json', 'whiteout-visual-refmap.json',
         *(f'assets/whiteout/sounds/music_slot_{i}.ogg' for i in range(1, 8)),
     ),
@@ -79,6 +87,8 @@ def inspect(path, mod_id, version):
                         errors.append(f'{path.name}: empty {name}')
                     elif name.endswith('.class') and prefix != b'\xca\xfe\xba\xbe':
                         errors.append(f'{path.name}: invalid class header {name}')
+                    elif name.endswith('.png') and prefix != b'\x89PNG':
+                        errors.append(f'{path.name}: invalid PNG header {name}')
                     elif name.endswith('.ogg') and prefix != b'OggS':
                         errors.append(f'{path.name}: invalid OGG header {name}')
         return digest(path), errors

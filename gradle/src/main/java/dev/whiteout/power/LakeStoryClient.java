@@ -84,6 +84,7 @@ public final class LakeStoryClient {
   if(packet.kind()==LakeStoryPackets.RESET){
    // Deduplication belongs to one run, not to the client's entire connection.
    seenDialogues.clear();notifyReset();
+   dev.whiteout.client.SurvivalState.meter.cold=0;
    clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();
    if(mc.currentScreen instanceof EndTitle||mc.currentScreen instanceof SignalCard||mc.currentScreen instanceof FoldedNote||mc.currentScreen instanceof NarrativeHistoryScreen)mc.setScreen(null);
    return;

@@ -80,6 +80,16 @@ public final class ForestEffort {
   if(message!=null)p.sendMessage(net.minecraft.text.Text.literal(message),true);
   if(left>0||before>0)ServerPlayNetworking.send(p,new Warmth(left));
  }
+ static void resetForReplay(ServerPlayerEntity p){
+  samples.remove(p);
+  p.setHealth(p.getMaxHealth());
+  var food=new net.minecraft.nbt.NbtCompound();
+  food.putInt("foodLevel",20);
+  food.putFloat("foodSaturationLevel",2f); // Session 01 starting world
+  food.putFloat("foodExhaustionLevel",0f);
+  food.putInt("foodTickTimer",0);
+  p.getHungerManager().readNbt(food);
+ }
  public static void register(){
   PayloadTypeRegistry.playS2C().register(Warmth.ID,Warmth.CODEC);
   PayloadTypeRegistry.playC2S().register(Exposure.ID,Exposure.CODEC);

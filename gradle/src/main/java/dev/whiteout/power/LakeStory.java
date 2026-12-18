@@ -687,6 +687,8 @@ public final class LakeStory {
     p.sendMessage(Text.literal("Лобби недоступно. Начинаем с первого цикла."),false);
    }
    var start=BlockPos.fromLong(cycle.start());
+   // A confirmed SOLO replay must not inherit starvation, cold or an old rest timer.
+   ForestEffort.resetForReplay(p);
    if(target==null)p.teleport(world,start.getX()+.5,landingY,start.getZ()+.5,10,5);
    else p.teleport(world,target.x(),target.y(),target.z(),target.yaw(),target.pitch());
    p.fallDistance=0;

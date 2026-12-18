@@ -72,6 +72,7 @@ public final class SignalStory {
   if(state.recordings==null)state.recordings=new LinkedHashMap<>();
   if(state.arrivals==null)state.arrivals=new HashSet<>();
   if(state.events==null)state.events=new HashSet<>();
+  runId=state.events.stream().filter(k->k.startsWith("run.")).findFirst().orElse("");
   if(state.people==null)state.people=new HashMap<>();
   if(state.delayed==null)state.delayed=new HashMap<>();
   var check=SaveIntegrityPolicy.validate(state.cycle,state.step,state.clock,state.closingTicks,state.a,state.b,state.ending);
@@ -490,10 +491,37 @@ public final class SignalStory {
    float yaw=(float)(Math.toDegrees(Math.atan2(target.getZ()-actor.getZ(),target.getX()-actor.getX()))-90.0);
    actor.setYaw(yaw);
   }
-  if(server.getOverworld().spawnEntity(actor))state.actor=actor.getUuid();
+  var world=server.getOverworld();
+  if(group.stream().anyMatch(p->p.squaredDistanceTo(actor)<36))return;
+  for(int dy:new int[]{0,1,-1,2,-2}){
+   var candidate=base.up(dy);
+   actor.setPosition(candidate.getX()+.5,candidate.getY(),candidate.getZ()+.5);
+   if(world.isSpaceEmpty(actor,actor.getBoundingBox())&&
+      !world.getBlockState(candidate.down()).getCollisionShape(world,candidate.down()).isEmpty()){
+    if(world.spawnEntity(actor))state.actor=actor.getUuid();
+    return;
+   }
+  }
  }
  private void removeActor(){
   if(state.actor!=null){var e=server.getOverworld().getEntity(state.actor);if(e!=null)e.discard();state.actor=null;}
+ }
+ private void stepActor(net.minecraft.entity.Entity actor,net.minecraft.util.math.Vec3d delta){
+  var world=server.getOverworld();
+  for(double angle:new double[]{0,.65,-.65,1.25,-1.25}){
+   var horizontal=delta.multiply(1,0,1).rotateY((float)angle);
+   var box=actor.getBoundingBox().offset(horizontal);
+   // Follow snow layers, stairs and single steps without cutting through solid walls.
+   for(double rise:new double[]{0,.5,1}){
+    var raised=box.offset(0,rise,0);
+    if(!world.isSpaceEmpty(actor,raised))continue;
+    var sweep=raised.stretch(0,-rise-1.05,0);
+    double down=net.minecraft.util.shape.VoxelShapes.calculateMaxOffset(
+      net.minecraft.util.math.Direction.Axis.Y,raised,world.getBlockCollisions(actor,sweep),-rise-1.05);
+    if(rise+down< -1.001)continue;
+    actor.setPosition(actor.getPos().add(horizontal).add(0,rise+down,0));return;
+   }
+  }
  }
  private void moveActor(){
   if(state.actor==null)return;var entity=server.getOverworld().getEntity(state.actor);if(entity==null)return;
@@ -507,15 +535,15 @@ public final class SignalStory {
   if(state.cycle==8){
    if(++state.chaseTicks<9)return;
    if(distance<2.2&&state.failures<2){
-    teleport(p,point(8,"chase"));state.failures++;state.chaseTicks=0;entity.setPosition(p.getX(),p.getY(),p.getZ()-12);save();
+    teleport(p,point(8,"chase"));state.failures++;state.chaseTicks=0;
+    // The old fixed respawn was inside the stairs on the authored trail.
+    spawnActor("chase");save();
    }else if(distance>2){
     double speed=state.failures<2?0.27:0.21;
-    var next=entity.getPos().add(dir.normalize().multiply(speed));
-    entity.setPosition(next.x,next.y,next.z);
+    stepActor(entity,dir.normalize().multiply(speed));
    }
   }else if(state.cycle==5&&distance>6.0&&p.getVelocity().horizontalLengthSquared()>.0001){
-   var next=entity.getPos().add(dir.normalize().multiply(0.18));
-   entity.setPosition(next.x,next.y,next.z);
+   stepActor(entity,dir.normalize().multiply(0.18));
   }
  }
  private void delayed(){
@@ -637,10 +665,11 @@ public final class SignalStory {
   }
   if(needsModel()){
    if(pos.equals(point(7,"model"))){
-    state.events.add("model.first");save();
+    state.events.add("model.first");
+    state.delayed.put("releaseModel",32);save();
     p.sendMessage(Text.literal("Щёлкнуло. Восемь секунд на соседний рычаг."),true);
    }else if(pos.equals(point(7,"replica"))){
-    if(!state.events.contains("model.first")){p.sendMessage(Text.literal("Сначала рычаг в центре."),true);return true;}
+    if(!state.events.contains("model.first")||state.delayed.getOrDefault("releaseModel",0)<=0){p.sendMessage(Text.literal("Сначала рычаг в центре."),true);return true;}
     state.events.add("model.tested");sound(pos,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.8f);
     say("Я","Ага. С моей стороны открывается чужая калитка.");save();
    }
@@ -800,10 +829,12 @@ public final class SignalStory {
   return sideUse(p,pos);
  }
  private BlockPos anchor(Moment m){return local(m.x,m.y,m.z);}
- private static ItemStack reward(Item item){
+ private String runId="";
+ private ItemStack reward(Item item){
   var stack=new ItemStack(item);
   var nbt=new net.minecraft.nbt.NbtCompound();
   nbt.putBoolean("whiteout_optional_supply",true);
+  if(!runId.isEmpty())nbt.putString("whiteout_run",runId);
   stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA,net.minecraft.component.type.NbtComponent.of(nbt));
   return stack;
  }
@@ -815,6 +846,7 @@ public final class SignalStory {
   var stack=item==Items.STICK&&!personal(p).seen.contains("box.loan")?new ItemStack(item):reward(item);
   if(!title.isEmpty())stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal(title));
   if(!p.getInventory().insertStack(stack))p.dropItem(stack,false);
+  checkpoint=true;
  }
  private void memory(ServerPlayerEntity p,String text){line(p,"Я",text);save();}
  private void board(ServerPlayerEntity p,boolean move){
@@ -832,7 +864,7 @@ public final class SignalStory {
   if(Moment.deposit(f)==0&&c<10){
    if(!confirm){
     if(p.getMainHandStack().isEmpty()&&f.add("box.splinter")){
-     save();if(!failed)p.setStackInHand(Hand.MAIN_HAND,reward(Items.STICK));
+     save();if(!failed){p.setStackInHand(Hand.MAIN_HAND,reward(Items.STICK));checkpoint=true;}
      memory(p,"Из-под крышки торчит палка. На конце маленький надрез.");
      return;
     }
@@ -844,7 +876,7 @@ public final class SignalStory {
    }
    if(!f.add("box."+c))return;
    if(optionalSupply(stack))f.add("box.loan");
-   save();if(!failed)stack.decrement(1);
+   save();if(!failed){stack.decrement(1);checkpoint=true;}
    return;
   }
   if(confirm)return;
@@ -884,7 +916,9 @@ public final class SignalStory {
    if(m==Moment.BOX){box(p,false);return true;}
    if(m==Moment.STILL||m==Moment.CAMP)return false;
    if(m==Moment.OTHER&&Moment.photo(f)){photo(p);return true;}
-   if(m==Moment.COAT&&!f.contains("LOG"))return false;
+   if(m==Moment.COAT&&!f.contains("LOG")){
+    p.sendMessage(Text.literal("На куртке номер смены."),true);return true;
+   }
    if((m==Moment.CUP||m==Moment.BOOK)&&!f.contains("PRINT"))return false;
    if(m==Moment.GLASS&&f.contains("GLASS")){
     packet(p,15,"reflection");return true;
@@ -894,7 +928,22 @@ public final class SignalStory {
     f.remove("PHONE");
    }
    if(m==Moment.PRINT&&f.contains("PRINT")){roomPhoto(p);return true;}
-   if(!f.add(m.name()))return false;
+   if(!f.add(m.name())){
+    // Reinspect the prop without triggering its underlying furnace, rewards or dialogue.
+    String label=switch(m){
+     case SUPPER -> "Чашки ещё тёплые.";
+     case LOG -> "В сменном журнале моя фамилия. Напротив — печь в кирпичном цехе.";
+     case COAT -> "В кармане тот самый надорванный билет.";
+     case EXTRA -> "Свет уже включён.";
+     case PAIR,TWIN -> f.contains("PAIR")&&f.contains("TWIN")?"Обе пары мои.":"Мои перчатки.";
+     case SIGNAL -> "Резерв открыт.";
+     case CUP,BOOK -> Moment.complete(f)?"Всё как на снимке.":"На своём месте.";
+     case HEARTH -> "Здесь можно отогреться.";
+     default -> "";
+    };
+    if(label.isEmpty())return false;
+    p.sendMessage(Text.literal(label),true);return true;
+   }
    switch(m){
     case ROD -> {
      sound(pos,SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE,1);
@@ -946,8 +995,7 @@ public final class SignalStory {
  }
  private final Map<ServerPlayerEntity,String> sideViews=new WeakHashMap<>();
  private void sideTick(){
-  int c=state.cycle,t=server.getTicks();
-  if(t%5!=0)return;
+  int c=state.cycle,t=(int)(server.getOverworld().getTime()%100);
   boolean rang=false;
   for(var p:players()){
    var f=personal(p).seen;
@@ -959,12 +1007,12 @@ public final class SignalStory {
     if(state.events.contains("side.hung")){for(int x:WINDOWS)sideLamp(x,8396,true);}
     else if(state.events.contains("side.power"))sideLamp(8328,8392,true);
    }
-   if(c==5&&!rang&&near(p,anchor(Moment.PHONE),19)&&!state.events.contains("side.hung")&&!state.delayed.containsKey("side.disconnect")&&t%100==0){
+   if(c==5&&!rang&&near(p,anchor(Moment.PHONE),19)&&!state.events.contains("side.hung")&&!state.delayed.containsKey("side.disconnect")&&t<5){
     rang=true;var phone=anchor(Moment.PHONE);
     server.getOverworld().playSound(null,phone,SoundEvents.BLOCK_BELL_USE,SoundCategory.BLOCKS,1.2f,1.8f);
    }
    if(c==6&&near(p,anchor(Moment.SIGNAL),39)&&!state.events.contains("side.release")){
-    for(int i=0;i<3;i++)sideLamp(WINDOWS[i],8396,t%100>=15*i&&t%100<15*i+35);
+    for(int i=0;i<3;i++)sideLamp(WINDOWS[i],8396,(t-15*i+100)%100<35);
    }
    if(c==6&&state.events.contains("side.release")&&near(p,local(8359,73,8421),10)
      &&!server.getOverworld().getBlockState(local(8359,73,8421)).getOrEmpty(DoorBlock.OPEN).orElse(true))reserve(true);
@@ -972,7 +1020,7 @@ public final class SignalStory {
     memory(p,"Кто-то отметил на стене три окна. Под каждым — время моего прихода.");
    if(c==9&&near(p,anchor(Moment.HEARTH),28)){
     if(state.events.contains("side.power"))setSwitch(local(8290,74,8347),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,true);
-    if(t%20==0)sound(anchor(Moment.HEARTH),SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE,.8f);
+    if(t%20<5)sound(anchor(Moment.HEARTH),SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE,.8f);
    }
    if(c==10){
     if(near(p,anchor(Moment.STILL),4)&&!f.contains("thaw")&&f.add("STILL"))save();
@@ -1004,7 +1052,7 @@ public final class SignalStory {
  }
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
-  syncCycle();
+  cleanupLoaded();syncCycle();
   if(!state.ending.isEmpty()){closing();return;}
   if(!recoverSoloLocation())return;
   if(ready()&&expanded()){
@@ -1092,7 +1140,7 @@ public final class SignalStory {
    if(trail()&&state.cycle==2&&state.step==1)goal="Куда ведут следы у калитки?";
    if(needsPower()){pos=point(3,"breaker");goal="Вернуть связь с цехом";}
    if(needsModel()){
-    boolean second=state.events.contains("model.first");
+    boolean second=state.events.contains("model.first")&&state.delayed.getOrDefault("releaseModel",0)>0;
     pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Разобраться с приводом";
    }
    if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Проверить связь":
@@ -1414,7 +1462,7 @@ public final class SignalStory {
   }
  }
  private static void clearCompass(net.minecraft.inventory.Inventory inv){clearStoryItems(inv);}
- private static void giveCompass(ServerPlayerEntity p){
+ private void giveCompass(ServerPlayerEntity p){
   var inv=p.getInventory();
   for(int i=0;i<inv.size();i++){
    var stack=inv.getStack(i);
@@ -1422,7 +1470,12 @@ public final class SignalStory {
   }
   var stack=new ItemStack(Items.COMPASS);
   stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal("Компас Ильи"));
-  if(!inv.insertStack(stack))p.dropItem(stack,false);
+  // The C1 tick retries automatically. Never spawn a compass every second at full capacity.
+  if(!inv.insertStack(stack)){
+   if(personal(p).seen.add("compass.full"))p.sendMessage(Text.literal("Освободи место для компаса"),true);
+   return;
+  }
+  personal(p).seen.remove("compass.full");
   inv.markDirty();
  }
  static void resetProps(MinecraftServer s,java.util.List<ServerPlayerEntity> party){
@@ -1482,6 +1535,8 @@ public final class SignalStory {
   run.clearSideBlocks(run.state.cycle);run.sideViews.clear();
   run.visibility.clear();run.observedCycle=0;run.hintCycle=-1;
   run.state=new State();
+  run.runId="run."+UUID.randomUUID();
+  run.state.events.add(run.runId);
   run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
   run.save();
  }
@@ -1490,11 +1545,37 @@ public final class SignalStory {
   var map=run.sites.get(Integer.toString(cycle));if(map==null)return "Свободный участок.";
   var rows=new ArrayList<String>();map.forEach((key,pos)->rows.add(key+"  "+run.point(cycle,key).toShortString()));return String.join("\n",rows);
  }
+ // Recheck after entity loading finishes. The actor UUID is assigned after spawnEntity returns.
+ private final Set<UUID> pendingCleanup=new HashSet<>();
+ private void loaded(net.minecraft.entity.Entity e){
+  if(e instanceof ArmorStandEntity&&e.getCommandTags().contains("whiteout_signal_echo")
+     ||e instanceof net.minecraft.entity.ItemEntity item&&optionalSupply(item.getStack()))
+   pendingCleanup.add(e.getUuid());
+ }
+ private void cleanupLoaded(){
+  if(pendingCleanup.isEmpty())return;
+  for(var id:pendingCleanup){
+   var e=server.getOverworld().getEntity(id);
+   if(e instanceof ArmorStandEntity&&e.getCommandTags().contains("whiteout_signal_echo")&&!id.equals(state.actor))e.discard();
+   if(e instanceof net.minecraft.entity.ItemEntity item&&optionalSupply(item.getStack())){
+    var data=item.getStack().get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA);
+    if(!runId.equals(data.copyNbt().getString("whiteout_run")))item.discard();
+   }
+  }
+  pendingCleanup.clear();
+ }
  static void register(){
+  net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e,w)->{
+   var r=RUNS.get(w.getServer());
+   if(r!=null&&w==w.getServer().getOverworld())r.loaded(e);
+  });
   ServerLifecycleEvents.SERVER_STARTED.register(s->{
    BROKEN_NOTIFIED.clear();
    if(!Files.isRegularFile(s.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
-   try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
+   try{
+    var r=new SignalStory(s);RUNS.put(s,r);
+    for(var entity:s.getOverworld().iterateEntities())r.loaded(entity);
+   }catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });
   ServerLifecycleEvents.SERVER_STOPPING.register(s->{BROKEN_NOTIFIED.clear();var run=RUNS.remove(s);if(run!=null){if(!run.failed)run.save();run.offers.clear();run.endTitles.clear();run.locationWarned.clear();run.visibility.clear();run.sideViews.clear();run.notified.clear();run.openedSupplies.clear();}});
   ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0&&!run.failed)try{run.tick();run.syncCheckpoint();}catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Signal story paused: "+ex);}});

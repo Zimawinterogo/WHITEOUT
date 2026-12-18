@@ -28,6 +28,31 @@ public class MomentTest {
   a.add("OTHER");check(Moment.photo(a));
   a.add("CUP");check(!Moment.complete(a));a.add("BOOK");check(Moment.complete(a));
   a.clear();check(!Moment.photo(a)&&!Moment.complete(a)&&Moment.deposit(a)==0);
+  // A save/reload between each interaction must not make a parcel renewable.
+  for(int start=2;start<10;start++){
+   Set<String> flags=Set.of("box."+start);
+   int parcels=0,returns=0;
+   for(int cycle=start;cycle<=10;cycle++){
+    for(int click=0;click<3;click++){
+     var key=Moment.collection(flags,cycle);
+     if(key.isEmpty())continue;
+     check(cycle>start);
+     if(key.equals("returned")){check(cycle==10);returns++;}
+     else {check(key.equals("parcel")&&cycle<10);parcels++;}
+     flags=new HashSet<>(flags);check(flags.add(key));
+    }
+   }
+   check(returns==1&&parcels==(start<9?1:0));
+  }
+  // Clearing all optional flags must not revoke a completed investigation.
+  for(int c=1;c<=10;c++){
+   var flags=new HashSet<String>();
+   for(int i=0;i<Investigation.chain(c).size();i++)flags.add(Investigation.flag(c,i));
+   check(Investigation.pending(c,flags)==Investigation.chain(c).size());
+   flags.clear();
+   for(var m:Moment.values())flags.add(m.name());
+   check(Investigation.pending(c,flags)==0);
+  }
   System.out.println("PASS MomentTest");
  }
 }

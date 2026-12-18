@@ -19,7 +19,7 @@ final class EndTitle extends SharpScreen {
   addDrawableChild(ButtonWidget.builder(Text.literal(label),b->action.run()).dimensions((width-w)/2,y,w,20).build());
  }
  @Override protected void init(){
-  int y=height/2+22;
+  int y=panelTop()+68;
   if(replay){button(confirm.equals("whiteout solo-replay confirm")?"Подтвердить новую игру":"Начать заново",y,()->action("whiteout solo-replay confirm"));y+=23;}
   if(lobby){button(confirm.equals("whiteout solo-lobby return confirm")?"Подтвердить возврат":"Вернуться в лобби",y,()->action("whiteout solo-lobby return confirm"));y+=23;}
   button("В главное меню",y,()->{
@@ -28,17 +28,20 @@ final class EndTitle extends SharpScreen {
    client.setScreen(new TitleScreen());
   });
  }
+ private int panelTop(){return Math.max(0,Math.min(height/2-46,height-150));}
  @Override public void render(DrawContext g,int x,int y,float delta){
   g.fill(0,0,width,height,0xff0b1217);
   int panelW=Math.min(width-24,240),panelH=150;
-  int px=(width-panelW)/2,py=height/2-46;
+  int px=(width-panelW)/2,py=panelTop();
   g.fill(px,py,px+panelW,py+panelH,0xcd101b21);
   g.fill(px,py,px+panelW,py+1,0x998ea4a6);
   g.fill(px,py+panelH-1,px+panelW,py+panelH,0x448ea4a6);
-  g.drawCenteredTextWithShadow(textRenderer,"W H I T E O U T",width/2,height/2-32,0xffeef4f6);
-  g.fill(width/2-18,height/2-14,width/2+18,height/2-13,0xff9cb6bc);
-  g.drawCenteredTextWithShadow(textRenderer,"К О Н Е Ц",width/2,height/2-5,0xff9cb6bc);
+  g.drawCenteredTextWithShadow(textRenderer,"W H I T E O U T",width/2,py+14,0xffeef4f6);
+  g.fill(width/2-18,py+32,width/2+18,py+33,0xff9cb6bc);
+  g.drawCenteredTextWithShadow(textRenderer,"К О Н Е Ц",width/2,py+41,0xff9cb6bc);
   super.render(g,x,y,delta);
  }
+ // Escape used to strand the player in the finished world without replay controls.
+ @Override public boolean shouldCloseOnEsc(){return false;}
  @Override public boolean shouldPause(){return false;}
 }
