@@ -763,7 +763,7 @@ public final class SignalStory {
   int c=state.cycle;
   var f=personal(p).seen;
   int k=Moment.position(f,c);
-  if(move&&k%2==0&&k<6&&f.add("board."+c)){k++;save();}
+  if(move&&k%2==0&&k<6&&f.add("board."+c)){sound(anchor(Moment.BOARD),SoundEvents.BLOCK_WOOD_PLACE,.78f);k++;save();}
   String caption=k==0?"Белые начинают.":k%2==1?"Мой ход записан.":"Чёрные ответили. "+Moment.MOVES[k-1];
   if(k<6&&k%2==0)show(p,"Партия · "+k,caption,"side/board/"+c,Moment.MOVES[k],"close","Оставить");
   else show(p,"Партия · "+k,caption,"close","Уйти");
@@ -868,7 +868,7 @@ public final class SignalStory {
      if(Moment.complete(f))memory(p,duo()&&roleB(p)?"Тогда дождь шёл. Мы до темноты слушали, как стучит по крыше.":"В тот вечер было сухо. Мы вынесли стулья на крыльцо и сидели до темноты.");
      else save();
     }
-    case GLASS -> {packet(p,15,"reflection");memory(p,"За стеклом всё на месте. Только нас там больше.");}
+    case GLASS -> {sound(pos,SoundEvents.BLOCK_GLASS_PLACE,.62f);packet(p,15,"reflection");memory(p,"За стеклом всё на месте. Только нас там больше.");}
     case HEARTH -> memory(p,state.events.contains("side.power")?"На лампе та же метка, что на выключателе в цехе. Здесь ещё тепло.":"Здесь можно отогреться. Дверь почти не продувает.");
     case HALF,OTHER -> {
      memory(p,Moment.photo(f)?"Края сошлись. Где это снято? Я там никогда не был.":"Половина снимка. Край оборван совсем недавно.");
