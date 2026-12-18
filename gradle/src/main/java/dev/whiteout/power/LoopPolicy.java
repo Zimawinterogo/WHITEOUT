@@ -17,6 +17,9 @@ public final class LoopPolicy {
   int col=(int)Math.floor((x-8128)/384),row=(int)Math.floor((z-8128)/384);
   return 1+col+3*row;
  }
+ public static boolean bypassRoute(boolean spectator,boolean creative,boolean soloMember){
+  return spectator||creative&&!soloMember;
+ }
  public static boolean arrived(int from,double x,double z){
   return from>=1&&from<10&&plotAt(x,z)==from+1;
  }

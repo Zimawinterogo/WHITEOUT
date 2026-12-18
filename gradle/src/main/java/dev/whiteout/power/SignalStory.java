@@ -39,7 +39,7 @@ public final class SignalStory {
  private boolean failed,historyDirty;
  private final Map<UUID,Offer> offers=new HashMap<>();
  private final Set<ServerPlayerEntity> endTitles=Collections.newSetFromMap(new WeakHashMap<>());
- private final Set<ServerPlayerEntity> checkedLocation=Collections.newSetFromMap(new WeakHashMap<>()), locationWarned=Collections.newSetFromMap(new WeakHashMap<>());
+ private final Set<ServerPlayerEntity> locationWarned=Collections.newSetFromMap(new WeakHashMap<>());
  private record Offer(String nonce,Map<String,String> choices){}
  private static final class Personal {
   Set<String> seen=new HashSet<>(),clues=new LinkedHashSet<>(),shared=new HashSet<>();
@@ -621,15 +621,15 @@ public final class SignalStory {
  private boolean recoverSoloLocation(){
   if(duo()||!state.intro||!ready())return true;
   var p=players().getFirst();
-  if(p.isCreative()||checkedLocation.contains(p))return true;
-  if(!LoopPolicy.needsLocationRecovery(state.cycle,p.getX(),p.getZ())){
-   checkedLocation.add(p);return true;
+  if(p.isCreative())return true;
+  if(LoopPolicy.plotAt(p.getX(),p.getZ())==state.cycle){
+   return true;
   }
-  // Only on first active tick of this live player; never pull an ordinary
-  // walking player back every tick. Durable narrative progress wins over a
-  // stale position in a different authored plot after a process crash.
+  // Only a committed forest route changes the plot. Recover stale saves and off-road crossings.
   var world=server.getOverworld();var at=point(state.cycle,state.cycle==1?"start":"arrival");
   world.getChunk(at.getX()>>4,at.getZ()>>4);
+  // Forest arrival markers are one block above the packed trail.
+  if(state.cycle>1&&world.isAir(at)&&world.isAir(at.down()))at=at.down();
   var floor=world.getBlockState(at).getCollisionShape(world,at);
   double x=at.getX()+.5,y=at.getY()+(floor.isEmpty()?0:floor.getMax(net.minecraft.util.math.Direction.Axis.Y)),z=at.getZ()+.5;
   if(y>=at.getY()+1||world.getBlockState(at.down()).getCollisionShape(world,at.down()).isEmpty()
@@ -639,7 +639,7 @@ public final class SignalStory {
   }
   p.teleport(world,x,y,z,p.getYaw(),p.getPitch());p.fallDistance=0;
   if(LoopPolicy.plotAt(p.getX(),p.getZ())!=state.cycle)return false;
-  checkedLocation.add(p);checkpoint=true;
+  checkpoint=true;
   return true;
  }
  private void tick(){
@@ -691,7 +691,7 @@ public final class SignalStory {
     entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
       &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
    }
-   if(state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Потянуть калитку или осмотреть забор сбоку"),true);}
+   if(state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Куда ведут следы у калитки?"),true);}
    if(state.cycle==2&&state.step==0&&players().stream().anyMatch(p->near(p,point(2,"gate"),10)))entered=true;
    if(state.cycle==2&&state.step==1)entered=false;
    
@@ -710,19 +710,19 @@ public final class SignalStory {
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
-   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Идти дальше";
-   if(trail()&&state.cycle==2&&state.step==1)goal="Потянуть калитку или осмотреть забор сбоку";
-   if(needsPower()){pos=point(3,"breaker");goal="Подать питание на вызов";}
+   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Найти выход из леса";
+   if(trail()&&state.cycle==2&&state.step==1)goal="Куда ведут следы у калитки?";
+   if(needsPower()){pos=point(3,"breaker");goal="Вернуть связь с цехом";}
    if(needsModel()){
     boolean second=state.events.contains("model.first");
-    pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Потянуть рычаг в центре макета";
+    pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Разобраться с приводом";
    }
-   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Послать контрольный тон":
+   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Проверить связь":
     state.delayed.containsKey("probe")?"Слушай, когда вернётся тон":"Сигнал вернулся. Нажми передачу";
    if(state.cycle==6&&state.step==1&&near(p,point(6,"light"),5)&&!personal(p).seen.contains("beam.window")){
-    pos=point(6,"window");goal="Посмотри вниз на окно в луче";
+    pos=point(6,"window");goal="Что там в окне?";
    }
-   if(knock)goal="Постучать в боковую дверь";
+   if(knock)goal="Узнать, кто за дверью";
    if(!personal(p).vote.isEmpty()){p.sendMessage(Text.literal("Решение принято. Ждём напарника."),true);continue;}
    if(state.cycle==6&&duo()&&state.step==1&&!roleB(p))goal="Осмотреть дом и дождаться напарника";
    if(state.cycle==9&&state.delayed.containsKey("signal2"))goal="Прослушать три записи";
@@ -910,10 +910,14 @@ public final class SignalStory {
  }
  public static void thermos(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.state.recordings.put("thermos",p.getName().getString()+"\n"+LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());for(var other:run.players())run.personal(other).seen.add("thermos");run.save();}}
  public static void first(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.cross(p,1);}}
+ private static boolean bypassRoute(ServerPlayerEntity p){
+  var run=RUNS.get(p.getServer());
+  return LoopPolicy.bypassRoute(p.isSpectator(),p.isCreative(),run!=null&&!run.duo()&&run.member(p)&&run.state.intro);
+ }
  public static void crossRoute(ServerPlayerEntity p,String id){
   var run=RUNS.get(p.getServer());if(run==null||LakeStory.recoveryPending(p.getServer())||!id.matches("plot_[0-9]{2}_next"))return;
   int n=Integer.parseInt(id.substring(5,7));
-  if(p.isCreative()||p.isSpectator()||p.getServerWorld()!=p.getServer().getOverworld()||
+  if(bypassRoute(p)||p.getServerWorld()!=p.getServer().getOverworld()||
     !run.member(p)||!run.ready()||run.state.cycle!=n||!LoopPolicy.arrived(n,p.getX(),p.getZ()))return;
   try{
    if(n==1){
@@ -930,13 +934,13 @@ public final class SignalStory {
   if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
    state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
    for(var member:players())packet(member,6,"");
-   if(state.cycle==2)say("Я","Погоди… Знакомая дорога. Надо дойти до дома, проверить двор.");
+   if(state.cycle==2)say("Я","Погоди… Я же шёл прямо. Как я опять оказался у своего дома?");
   }
   save();
  }
  public static boolean stopRoute(ServerPlayerEntity p,String id){
-  if(!id.matches("plot_[0-9]{2}_next")||p.isCreative()||p.isSpectator())return false;
-  int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return false;
+  if(!id.matches("plot_[0-9]{2}_next")||bypassRoute(p))return false;
+  int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return RUNS.get(p.getServer())!=null&&!RUNS.get(p.getServer()).duo();
   if(LakeStory.recoveryPending(p.getServer()))return true;
   var run=RUNS.get(p.getServer());
   if(run==null){
@@ -953,7 +957,11 @@ public final class SignalStory {
    boolean member=run.member(p);
    if(member&&(run.failed||!run.state.ending.isEmpty()))return true;
    int target=LoopPolicy.target(from,run.state.cycle,run.state.arrivals.contains(p.getUuidAsString()),member);
-   if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   if(!run.duo()&&member&&from==target&&from<10){
+    // Turn around on the approach instead of sending the player home.
+    var exit=run.point(from,"exit");
+    loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
+   }else if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
    else loopBack(p,target);
    if(member&&from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){
@@ -1055,7 +1063,7 @@ public final class SignalStory {
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.state=new State();
-  run.offers.clear();run.endTitles.clear();run.checkedLocation.clear();run.locationWarned.clear();
+  run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
   run.save();
  }
  public static String sites(ServerWorld w,int cycle){

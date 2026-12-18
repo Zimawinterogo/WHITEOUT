@@ -13,6 +13,10 @@ public class LoopPolicyTest {
   check(m.find(),"нет поля "+key);return Integer.parseInt(m.group(1));
  }
  public static void main(String[] args)throws Exception{
+  check(!LoopPolicy.bypassRoute(false,true,true),"creative participant must commit crossings");
+  check(!LoopPolicy.bypassRoute(false,false,true),"survival participant must pass gates");
+  check(LoopPolicy.bypassRoute(true,false,true),"spectator inspection");
+  check(LoopPolicy.bypassRoute(false,true,false),"outside story editor");
   target(3,3,false,true,3);
   target(4,3,true,true,4);
   target(4,3,false,true,3);

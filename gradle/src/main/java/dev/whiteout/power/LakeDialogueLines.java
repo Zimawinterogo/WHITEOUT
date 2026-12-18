@@ -26,8 +26,8 @@ public final class LakeDialogueLines {
   new Entry(FAILED_START,"Да чтоб тебя. Даже не схватывает."),
   new Entry(TO_SAWMILL,"На лесопилке вроде был запасной. Блин, опять через этот снег."),
   new Entry(SAWMILL_ARRIVAL,"Света нет и здесь…"),
-  new Entry(BRICK_ROOM,"Надо найти резервный генератор. А вот и ключ на бочке… «Верхний настил»."),
-  new Entry(RESERVE_STARTED,"Завёлся, чёрт! Теперь обратно к рыбаку."),
+  new Entry(BRICK_ROOM,"Надо найти резервный генератор. А вот и ключ на бочке… «Генераторная»."),
+  new Entry(RESERVE_STARTED,"Завёлся. Теперь к рыбаку."),
   new Entry(DECAYED_HOUSE,"Какого хрена… Я вчера тут был. Пол был целый."),
   new Entry(GLASS_FINALE,"Стекло… Наверху! Эй, ты там?")
  );

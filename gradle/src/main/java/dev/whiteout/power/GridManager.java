@@ -348,7 +348,7 @@ public final class GridManager {
  static boolean lakeReserveBound(MinecraftServer server){
   Config c=networks(server).grids.get("circuit_3");
   return c!=null&&healthy(c)&&"minecraft:overworld".equals(c.dimension)&&c.generatorBound&&c.panelBound
-   &&c.generator().equals(new BlockPos(8375,76,8414))&&c.panel().equals(new BlockPos(8402,72,8392));
+   &&c.generator().equals(new BlockPos(8357,73,8422))&&c.panel().equals(new BlockPos(8402,72,8392));
  }
  public static boolean networkPowered(MinecraftServer s,String id){
   Config c=MAIN.equals(id)?get(s):networks(s).grids.get(id);

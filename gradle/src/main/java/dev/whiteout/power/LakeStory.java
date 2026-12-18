@@ -54,9 +54,9 @@ public final class LakeStory {
  private static final BlockPos MILL_GEN=new BlockPos(8355,72,8436);
  // The barrel is inside the brick workshop. The lock is on the elevated mill deck.
  private static final BlockPos KEY_BARREL=new BlockPos(8357,72,8432);
- private static final BlockPos LOCK=new BlockPos(8372,76,8413);
- private static final BlockPos RESERVE=new BlockPos(8375,76,8414);
- private static final BlockPos LAMP=new BlockPos(8373,76,8414);
+ private static final BlockPos LOCK=new BlockPos(8359,73,8421);
+ private static final BlockPos RESERVE=new BlockPos(8357,73,8422);
+ private static final BlockPos LAMP=new BlockPos(8357,75,8422);
  private static final BlockPos OLD_RESERVE=new BlockPos(8385,72,8409);
  private static final BlockPos OLD_LAMP=new BlockPos(8383,72,8411);
  private static final BlockPos SOUND_ORIGIN=new BlockPos(8410,80,8383);
@@ -166,7 +166,7 @@ public final class LakeStory {
   State state=scene(device.getWorld());
   if(state==null||!device.getPos().equals(HOME_GEN)||device.fuel<=0)return;
   if(!state.homeFueled){state.homeFueled=true;var server=((ServerWorld)device.getWorld()).getServer();save(server,state);
-    if(state.stage==3)goal(server,"Попробовать завести генератор");}
+    if(state.stage==3)goal(server,"Вернуть свет в дом");}
  }
  /** Called only after DeviceEntity authenticated the starter operator, range, fuel and cooldown. */
  public static boolean homePull(DeviceEntity device,ServerPlayerEntity player){
@@ -347,12 +347,12 @@ public final class LakeStory {
  private static String cycleGoal(State state){
   if(firstCycle(state)==null)return "";
   if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку":state.introStarted?"Забрать термос":"Осмотреть дом";
-  if(state.stage==1)return "Проверить дверь дома рыбака";
-  if(state.stage==3)return state.homeFueled?"Попробовать завести генератор":"Заправить генератор у дома";
-  if(state.stage==4)return "Осмотреть щиток у дома";
-  if(state.stage==5||state.stage==6)return "Зайти в кирпичное здание у лесопилки";
-  if(state.stage==8)return state.reserveUnlocked?"Запустить резервный генератор":state.reserveKey?"Открыть генераторную на верхнем настиле":"Взять ключ с бочки в кирпичном здании";
-  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Выйти из леса":"Подняться к окну";
+  if(state.stage==1)return "Найти рыбака";
+  if(state.stage==3)return state.homeFueled?"Вернуть свет в дом":"Найти топливо";
+  if(state.stage==4)return "Выяснить, почему нет света";
+  if(state.stage==5||state.stage==6)return "Найти резервное питание";
+  if(state.stage==8)return state.reserveUnlocked?"Восстановить электричество":state.reserveKey?"Добраться до генераторной":"Найти ключ от генераторной";
+  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Выйти из леса":"Откуда доносился звон?";
   return activeGoal(state.stage);
  }
  private static boolean upstairs(ServerPlayerEntity p){
@@ -494,7 +494,7 @@ public final class LakeStory {
   return true;
  }
  private static void openReserve(ServerWorld world,boolean open){
-  for(BlockPos at:List.of(LOCK,LOCK.up())){
+  for(BlockPos at:List.of(LOCK,LOCK.up(),LOCK.south(),LOCK.south().up())){
    BlockState st=world.getBlockState(at);
    if(st.isOf(Blocks.IRON_DOOR)&&st.get(Properties.OPEN)!=open)
     world.setBlockState(at,st.with(Properties.OPEN,open),Block.NOTIFY_ALL);
@@ -512,11 +512,12 @@ public final class LakeStory {
    goal(world.getServer(),cycleGoal(s));return true;
   }
   // A pre-update save can still have the open deck. Use the key directly on the unit there.
-  if(!pos.equals(LOCK)&&!pos.equals(LOCK.up())&&!pos.equals(RESERVE))return false;
+  boolean doorPart=pos.equals(LOCK)||pos.equals(LOCK.up())||pos.equals(LOCK.south())||pos.equals(LOCK.south().up());
+  if(!doorPart&&!pos.equals(RESERVE))return false;
   boolean hasDoor=world.getBlockState(LOCK).isOf(Blocks.IRON_DOOR);
   if(!hasDoor){
    if(!pos.equals(RESERVE)||s.stage!=8||!s.reserveKey||s.reserveUnlocked)return false;
-  }else if(!pos.equals(LOCK)&&!pos.equals(LOCK.up()))return false;
+  }else if(!doorPart)return false;
   if(s.stage<9&&!s.reserveUnlocked){
    if(s.stage!=8||!s.reserveKey){
     p.sendMessage(Text.literal("Заперто. Ключ хранится в кирпичном здании у лесопилки."),true);return true;
