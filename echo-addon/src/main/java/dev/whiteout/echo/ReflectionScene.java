@@ -1,4 +1,4 @@
-package dev.whiteout.echo;
+﻿package dev.whiteout.echo;
 
 import java.util.UUID;
 import net.minecraft.client.model.*;
@@ -24,7 +24,7 @@ public class ReflectionScene implements ClientModInitializer {
     private boolean observed;
     private float bodyYaw, headYaw, headPitch;
     private PlayerEntityModel<AbstractClientPlayerEntity> model;
-    private SkinTextures skin;
+    private static final net.minecraft.util.Identifier WATCHER_SKIN=net.minecraft.util.Identifier.of("whiteout_echo","textures/entity/reflection_watcher.png");
     private final ModelPart throat=throatMesh();
     private final ModelPart stain=stainMesh();
 
@@ -121,10 +121,7 @@ public class ReflectionScene implements ClientModInitializer {
             if(!locate(client,eye,look.multiply(1,0,1).normalize()))return;
             bodyYaw=headYaw=(float)Math.atan2(start.x-eye.x,start.z-eye.z);
             headPitch=0;
-            skin=entry.getSkinTextures();
-            boolean slim=skin.model()==SkinTextures.Model.SLIM;
-            model=new PlayerEntityModel<>(client.getEntityModelLoader().getModelPart(
-                slim?EntityModelLayers.PLAYER_SLIM:EntityModelLayers.PLAYER),slim);
+            model=new PlayerEntityModel<>(client.getEntityModelLoader().getModelPart(EntityModelLayers.PLAYER),false);
         }
         if(start.distanceTo(eye)>35){source=null;return;}
         if(retreat>0){if(++retreat>19)source=null;return;}
@@ -154,7 +151,7 @@ public class ReflectionScene implements ClientModInitializer {
         float neck=MathHelper.clamp((gaze-112)/36f,0,1);
         int light=WorldRenderer.getLightmapCoordinates(context.world(),BlockPos.ofFloored(pos.add(0,1,0)));
         int tint=((int)(255*MathHelper.clamp((1-phase)*3,0,1))<<24)|0xd7e1e4;
-        var buffer=context.consumers().getBuffer(RenderLayer.getEntityTranslucent(skin.texture()));
+        var buffer=context.consumers().getBuffer(RenderLayer.getEntityTranslucent(WATCHER_SKIN));
         stack.push();
         stack.translate(relative.x,relative.y,relative.z);
         stack.multiply(RotationAxis.POSITIVE_Y.rotation(bodyYaw));
@@ -163,7 +160,7 @@ public class ReflectionScene implements ClientModInitializer {
         model.leftArm.yScale=model.rightArm.yScale=model.leftSleeve.yScale=model.rightSleeve.yScale=1+arms*.87f;
         model.leftLeg.pitch=model.leftPants.pitch=.45f*MathHelper.sin(phase*9);
         model.rightLeg.pitch=model.rightPants.pitch=-model.leftLeg.pitch;
-        model.head.roll=model.hat.roll=neck*.26f;
+        model.head.roll=model.hat.roll=.07f+neck*.26f;
         model.head.pivotY=model.hat.pivotY=-neck*6;
         model.head.pitch=model.hat.pitch=headPitch;
         model.head.yaw=model.hat.yaw=MathHelper.clamp(MathHelper.wrapDegrees((bodyYaw-headYaw)*57.29578f),-55,55)*.01745329f;
@@ -182,7 +179,7 @@ public class ReflectionScene implements ClientModInitializer {
         if(arms>0){
             var charcoal=context.consumers().getBuffer(RenderLayer.getEntityTranslucent(
                 net.minecraft.util.Identifier.of("whiteout_echo","textures/entity/weave.png")));
-            boolean slim=skin.model()==SkinTextures.Model.SLIM;
+            boolean slim=false;
             float width=slim?3.58f:4.58f;
             float stretch=model.leftArm.yScale;
             for(int side:new int[]{-1,1}){
