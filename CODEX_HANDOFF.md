@@ -182,7 +182,73 @@ otified, openedSupplies) in SERVER_STOPPING.
   - Added 	ools/rollback_test.ps1 (lists backups, verifies SHA-256, saves current JARs to pre-rollback-<timestamp>, asks confirmation unless -Force).
   - PowerShell AST syntax check: 0 errors across all 3 scripts.
 - eature/release-packaging (957a58e):
-  - Added README_PLAYER.md, RELEASE_CHECKLIST.md, KNOWN_ISSUES.md, BUILD_MANIFEST.json (eleaseStatus: "CANDIDATE_NOT_VERIFIED_IN_GAME"), and 	ools/build_release_package.ps1 (0 PowerShell syntax errors).
+  - Added README_PLAYER.md, RELEASE_CHECKLIST.md, KNOWN_ISSUES.md, BUILD_MANIFEST.json (
+eleaseStatus: "CANDIDATE_NOT_VERIFIED_IN_GAME"), and 	ools/build_release_package.ps1 (0 PowerShell syntax errors).
 - Limitations & Safety:
   - Full gradlew.bat builds and live Minecraft runtime/gameplay tests were not executed in this environment; no FPS numbers claimed.
   - main, the main world, and the main Prism profile (1.21.1) were not modified.
+## Player Experience Polish (branch: `feature/player-experience-polish`, base: `feature/integration-candidate-v2` @ `74e4929`)
+
+- **TASK 1 — Navigation & gradual hints (`2c984a8`):**
+  - Added `NavigationHintPolicy.java` + `NavigationHintPolicyTest.java` (PASS on JDK 21).
+  - Two-stage hints for mandatory beats in cycles 1..10: stage 1 observation at `60s`, stage 2 concrete direction at `120s`.
+  - Deduplicated per `cycle:step:stage`; never fires immediately; never reveals optional caches/events or markers.
+- **TASK 2 — Survival balance (`e28a581`, PRELIMINARY):**
+  - Added `SurvivalBalancePolicy.java` + `SurvivalBalancePolicyTest.java` (PASS on JDK 21).
+  - Grounded in `ShelterRest` (`13` half-second samples = `6.5s` rest → `120` samples = `60s` warmth, `minFood = 8`, `exposure = rate * 0.5f`) and `SupplyCache` (6 optional food caches in cycles 2,4,5,8,9,10; 2 fuses; 1 fuel).
+  - Blocks repeat barrel claims (`canClaimSupplyBarrel`), flags DUO cycles where a single shared food cache requires shelter rest.
+- **TASK 3 — Cycle diversity audit (1..10, grounded in `SignalScript.java`):**
+  - Cycle 1 («Занесу по дороге»): lake/forest exit, tracks + thermos onboarding.
+  - Cycle 2 («Я же закрывал»): own yard & gate furrow, first return illusion.
+  - Cycle 3 («Смена»): sawmill humming + shift intercom (`use`), industrial shift from home.
+  - Cycle 4 («Журнал приёма»): ranger station journal + radio model (`use`), introduces 3-second delay.
+  - Cycle 5 («Лишний шаг»): blizzard navigation along white markers/lamps to elevated post.
+  - Cycle 6 («Вчера»): post road check + return to cabin + unbroken window anomaly.
+  - Cycle 7 («Сухие варежки»): service cabin shelter + gate latch memo (`use`), calm before chase.
+  - Cycle 8 («Не отставай»): signal flare chase along clearing to station door, peak tension.
+  - Cycle 9 («Три секунды»): transmission hall recordings + shutdown panel (`use`) + disappearing figure.
+  - Cycle 10 («По другую сторону»): twin gates with shared latch mechanism, SOLO/DUO final choice.
+  - Pacing note: sawmill/generator/cabin stops differ in interaction type (`reach` vs `use`) and atmosphere; watch cycle 3–4 back-to-back `use` steps during live playtest.
+- **TASK 4 — Interaction prompts (`2658ffb`):**
+  - Added `InteractionPromptPolicy.java` + `InteractionPromptPolicyTest.java` (PASS on JDK 21).
+  - Requires line-of-sight (`!wall`), reach check, and `!hiddenAnomaly`; deduplicates same-tick `MAIN_HAND`/`OFF_HAND` triggers; preserves re-reading for `NOTE`/`PHOTO`.
+- **TASK 5 — Accessibility settings (`fe9922e`):**
+  - Added `AccessibilityConfig.java` + `AccessibilityConfigTest.java` (PASS on JDK 21).
+  - Covers camera shake (`0..100`), visual static (`0..100`), dialogue text scale (`80..150`), text speed (`50..200`), atmosphere volume (`0..100`), decorative UI particles toggle; key=value persistence with safe clamping and Frosted UI V2 palette constants.
+- **TASK 6 — Finale sequence verification:**
+  - Verified `S1` keeps ambiguous final line (`"Оно вышло со мной?"` at `curtainAt - 28`), `S2`/`D2` curtain at `76`, `D3` at `54`, `D1` at `t+36` after threshold/walk.
+  - Verified `SoloFinalePolicyTest` (7.5s pacing) and `DuoReliabilityPolicyTest` (double-finale & vote guards from `74e4929`).
+- **Remaining manual checks:**
+  - Wire client HUD/screen hooks for `NavigationHintPolicy`, `InteractionPromptPolicy`, and `AccessibilityConfig` inside Minecraft runtime.
+  - Live playtest all 10 cycles (SOLO & DUO), survival feel, RX 580 + Sodium/Iris visuals, and finale pacing.
+  - Main world, `main` branch, and Prism profile (`1.21.1`) were not modified during this task.
+
+## Final Agent Handoff (`feature/integration-candidate-v3`)
+
+### Merged branches into `feature/integration-candidate-v3` (base: `feature/integration-candidate-v2` @ `74e4929`)
+- `fix/performance-optimization` (`8d65928`) — merged `3a20f52`
+- `fix/save-integrity` (`4b8aa87`) — merged `a9d0a1c`
+- `feature/release-automation` (`4841a32`, incl. `rollback_test.ps1` `-Include` fix, Minecraft process guard, JDK 21 & test checks) — merged `c372a21`
+- `feature/release-packaging` (`8a0a2c4`, incl. UTF-8 no-BOM `BUILD_MANIFEST.json`) — merged `88370ab`
+- `feature/player-experience-polish` (`1bf5779`) — merged in this commit (conflict in `CODEX_HANDOFF.md` resolved by preserving both sections)
+
+### Additional bug fixes in `feature/integration-candidate-v2` (`74e4929`)
+- `SignalStory.java`: added `!state.ending.isEmpty() || state.closingTicks != 0 || !data.vote.isEmpty()` guard in `choose/` and `commit/` handlers.
+- `EndTitle.java`: increased `panelH` from `134` to `150` so the bottom button has clean padding.
+
+### Stash & Working Tree
+- `stash@{0}`: `On feature/integration-candidate: preserve uncommitted PowerClient ICE SolidLayer fix` (intentionally preserved, NOT applied automatically).
+- Untracked folder: `release/` (pre-existing).
+- `main` branch and main world were NOT modified.
+
+### Unfinished Tasks & Known Issues
+- Wire client HUD/screen hooks for `NavigationHintPolicy`, `InteractionPromptPolicy`, and `AccessibilityConfig` inside Minecraft runtime.
+- Full `gradlew.bat` build and live Minecraft runtime testing (SOLO + DUO, all 10 cycles, survival feel, finale pacing, AMD RX 580 + Sodium/Iris) were NOT executed in this environment; `BUILD_MANIFEST.json` remains `CANDIDATE_NOT_VERIFIED_IN_GAME`.
+- Compass teleport root cause: `config/worldedit/worldedit.properties` (`nav-wand-item=minecraft:compass`, `nav-wand-distance=50`), not Whiteout/Echo code.
+- Blizzard ice visibility: `whiteout/shaders/winter.fsh` still uses `opaqueDepth` for fog distance (only flashlight `beamDepth` updated); optional `PowerClient.java` ICE `SolidLayer` workaround stays in `stash@{0}`.
+- User preference: future updates/installs target Prism profile `1.21.1` directly and should bump the mod version before building/installing.
+
+### GitHub Push Command
+```powershell
+git -C D:\WHITEOUT-frosted-ui push -u origin feature/integration-candidate-v3
+```
