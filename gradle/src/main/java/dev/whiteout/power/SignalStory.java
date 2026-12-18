@@ -1341,14 +1341,16 @@ public final class SignalStory {
   var r=RUNS.get(s);
   return s.getPlayerManager().getPlayerList().stream().filter(p->r.member(p)||Party.active(p)&&!p.isSpectator()).toList();
  }
- private static void clearCompass(net.minecraft.inventory.Inventory inv){
+ private static void clearStoryItems(net.minecraft.inventory.Inventory inv){
   for(int i=0;i<inv.size();i++){
    var stack=inv.getStack(i);
-   if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи")){
+   if(stack.isEmpty())continue;
+   if(SoloReplayPolicy.shouldClearStoryItem(stack.isOf(Items.COMPASS),stack.getName().getString(),optionalSupply(stack))){
     inv.removeStack(i);inv.markDirty();
    }
   }
  }
+ private static void clearCompass(net.minecraft.inventory.Inventory inv){clearStoryItems(inv);}
  private static void giveCompass(ServerPlayerEntity p){
   var inv=p.getInventory();
   for(int i=0;i<inv.size();i++){
@@ -1363,9 +1365,14 @@ public final class SignalStory {
  static void resetProps(MinecraftServer s,java.util.List<ServerPlayerEntity> party){
   var r=RUNS.get(s);var w=s.getOverworld();
   for(var p:party){
-   p.closeHandledScreen();var inventory=p.getInventory();clearCompass(inventory);
-   for(int i=0;i<inventory.size();i++)if(optionalSupply(inventory.getStack(i)))inventory.removeStack(i);
-   inventory.markDirty();
+   p.closeHandledScreen();clearStoryItems(p.getInventory());
+  }
+  // Remove only dropped story items in loaded overworld chunks; preserve all normal drops.
+  for(var entity:new java.util.ArrayList<>(w.getEntitiesByType(EntityType.ITEM,e->{
+   var stack=e.getStack();
+   return !stack.isEmpty()&&SoloReplayPolicy.shouldClearStoryItem(stack.isOf(Items.COMPASS),stack.getName().getString(),optionalSupply(stack));
+  }))){
+   entity.discard();
   }
   // Restart happens far from earlier cycles; load only the authored reset targets.
   for(int n=2;n<=10;n++){
@@ -1397,10 +1404,10 @@ public final class SignalStory {
  public static void reset(MinecraftServer s){
   var run=RUNS.get(s);
   if(run==null||run.failed)return;
-  if(run.state.cycle==10){
-   run.gate("left",false);
-   run.gate("right",false);run.setSwitch(run.knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
-  }
+  // Always close finale gates/door on reset, even when recovering from partial state.
+  run.gate("left",false);
+  run.gate("right",false);
+  run.setSwitch(run.knockDoor(),Blocks.IRON_DOOR,DoorBlock.OPEN,false);
   run.removeActor();
   if(run.trail()){
    run.pulls=0;run.lastPull=-20;
