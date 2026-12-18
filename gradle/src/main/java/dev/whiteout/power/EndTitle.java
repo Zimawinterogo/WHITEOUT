@@ -29,10 +29,15 @@ final class EndTitle extends SharpScreen {
   });
  }
  @Override public void render(DrawContext g,int x,int y,float delta){
-  g.fill(0,0,width,height,0xff05090c);
-  g.drawCenteredTextWithShadow(textRenderer,"W H I T E O U T",width/2,height/2-32,0xffe1e5e5);
-  g.fill(width/2-14,height/2-14,width/2+14,height/2-13,0xff526269);
-  g.drawCenteredTextWithShadow(textRenderer,"К О Н Е Ц",width/2,height/2-5,0xff95a6ab);
+  g.fill(0,0,width,height,0xff0b1217);
+  int panelW=Math.min(width-24,240),panelH=134;
+  int px=(width-panelW)/2,py=height/2-46;
+  g.fill(px,py,px+panelW,py+panelH,0xcd101b21);
+  g.fill(px,py,px+panelW,py+1,0x998ea4a6);
+  g.fill(px,py+panelH-1,px+panelW,py+panelH,0x448ea4a6);
+  g.drawCenteredTextWithShadow(textRenderer,"W H I T E O U T",width/2,height/2-32,0xffeef4f6);
+  g.fill(width/2-18,height/2-14,width/2+18,height/2-13,0xff9cb6bc);
+  g.drawCenteredTextWithShadow(textRenderer,"К О Н Е Ц",width/2,height/2-5,0xff9cb6bc);
   super.render(g,x,y,delta);
  }
  @Override public boolean shouldPause(){return false;}

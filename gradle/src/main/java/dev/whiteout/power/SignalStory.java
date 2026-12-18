@@ -228,14 +228,19 @@ public final class SignalStory {
    boolean first=op.endsWith("first");
    show(p,"Подтвердить решение",duo()?(first?"Фиксатор удержит створку напарника. Твоя зависит от его решения.":"Фиксатор направит привод на твою створку. Соседняя может остаться закрытой."):(first?"Выйти на дорогу?":"Дождаться человека за дверью?"),first?"commit/first":"commit/second","Подтвердить","close","Вернуться");
   }else if(op.startsWith("commit/")&&state.cycle==10&&near(p,point(10,"entry"),18)){
-   data.vote=op.substring(7);
+   String vote=op.substring(7);
+   if(!DuoReliabilityPolicy.validVote(vote))return;
+   data.vote=vote;
    // In SOLO the decision and ending are one save, never two independent writes.
    if(!duo())finish();
-   else{save();if(!failed&&players().stream().allMatch(other->!personal(other).vote.isEmpty()))finish();}
+   else{
+    save();
+    if(!failed&&players().size()==2&&players().stream().allMatch(other->DuoReliabilityPolicy.validVote(personal(other).vote)))finish();
+   }
   }
  }
  private void finale(ServerPlayerEntity p){
-  if(!personal(p).vote.isEmpty())return;
+  if(!state.ending.isEmpty()||state.closingTicks!=0||!personal(p).vote.isEmpty())return;
   show(p,"Последняя дверь",duo()?"Общий привод. Один фиксатор на человека. Два одновременных запроса собственного прохода блокируют общий привод.":"Один фиксатор на две двери. Чтобы впустить отставшего, придётся остаться внутри и придержать дверь.",
    "choose/first",duo()?"Удержать выход для напарника":"Выйти самому и отпустить вторую дверь",
    "choose/second",duo()?"Забрать проход себе и закрыть за собой":"Открыть боковую дверь и дождаться человека");
@@ -254,7 +259,13 @@ public final class SignalStory {
   }
  }
  private void finish(){
-  var group=players();long trust=group.stream().filter(p->personal(p).vote.equals("first")).count();
+  var group=players();
+  var aData=state.people.get(state.a);
+  var bData=duo()?state.people.get(state.b):null;
+  String voteA=aData==null?"":aData.vote;
+  String voteB=bData==null?"":bData.vote;
+  if(!DuoReliabilityPolicy.canFinish(duo(),state.ending,state.closingTicks,group.size(),voteA,voteB))return;
+  long trust=group.stream().filter(p->personal(p).vote.equals("first")).count();
   state.ending=SignalScript.ending(duo(),(int)trust);
   state.closingTicks=1;state.curtainAt=0;state.revealX=0;state.delayed.clear();offers.clear();
   if(!duo()){save();if(failed)return;}
@@ -317,7 +328,7 @@ public final class SignalStory {
  }
  private void closing(){
   if(state.closingTicks==0){
-   if(!duo()&&ready())for(var p:players())endTitle(p);
+   for(var p:players())if(DuoReliabilityPolicy.shouldSendEndTitleOnReconnect(state.ending,state.closingTicks,member(p),ready()))endTitle(p);
    return;
   }
   if(!ready())return;

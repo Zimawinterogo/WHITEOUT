@@ -125,3 +125,43 @@ Set-Location "D:\WHITEOUT-frosted-ui\gradle"
 .\gradlew.bat assembleWhiteout --offline --no-daemon
 ```
 - Remaining limitations: full `gradlew.bat` build and live Minecraft SOLO/DUO playthrough verification were not run inside this environment.
+
+## FINAL RELIABILITY AUDIT — `feature/integration-candidate-v2`
+
+Merged cleanly from `feature/integration-candidate` (`60a0358`, containing `66b5204` + `9ad03af` + `60a0358`) with:
+- `fix/progression-reliability` (`309d296`)
+- `fix/replay-session-lifecycle` (`cac0442`)
+- `feat/audio-atmosphere-polish` (`c0204b7`, `084a14f`)
+
+### TASK 1 — DUO RELIABILITY
+- Added `DuoReliabilityPolicy` (`validVote`, `canBothAdvance`, `canFinish`, `shouldSendEndTitleOnReconnect`) and `gradle/tests/DuoReliabilityPolicyTest.java`.
+- Updated `SignalStory.select()` (`commit/`), `SignalStory.finale()`, and `SignalStory.finish()` to validate votes strictly (`"first"`/`"second"`), require both DUO participants online and voted, and block double-finale triggers.
+- Updated `SignalStory.closing()` so returning DUO players after credits also receive `EndTitle` (`В главное меню`) instead of an empty winter world.
+
+### TASK 2 — LOBBY & ENDING
+- Verified `BoardScreen` / `PartyScreen` SOLO/DUO flow and `EndTitle` return/replay/exit actions.
+- Aligned `EndTitle.java` with Frosted UI V2 slate-blue frosted palette (`0xff0b1217` backdrop, `0xcd101b21` panel, `0xff9cb6bc` frost divider/label, `0xffeef4f6` title) without changing the approved `DialoguePanel`.
+
+### TASK 3 — MODPACK AUDIT (PrismLauncher `WHITEOUT-SOLO-Key`)
+- **Compass teleportation root cause CONFIRMED:** `worldedit-mod-7.3.8.jar` has `nav-wand-item=minecraft\:compass` and `nav-wand-distance=50` in `config/worldedit/worldedit.properties`. Neither `Whiteout` nor `Echo` implements right-click compass teleportation.
+- **Builder-only mods (exclude from player release after checking world block usage):** `Axiom-6.1.3-for-MC1.21.1.jar`, `worldedit-mod-7.3.8.jar`, `litematica-fabric-1.21-0.19.61.jar`, `malilib-fabric-1.21-0.21.10.jar`.
+- **Potential conflicts / review:** `AmbientSounds_FABRIC_v6.3.9_mc1.21.1.jar` (84 MB) and `sound-physics-remastered-fabric-1.21.1-1.5.1.jar` may overlap with Whiteout wind/silence ambience; `SimpleRPC-4.1.4.jar` is optional; `Whiteout-3.26.0-1.21.1.jar` and `Echo-1.4.0.jar` sizes differ between `D:\WHITEOUT-frosted-ui\mods` and the Prism instance (`27549822` vs `27806862`, `57124` vs `58049`).
+- **Sodium + Iris + BSL:** `sodium-fabric-0.8.12-beta.1+mc1.21.1.jar` and `iris-fabric-1.8.14-beta.1+mc1.21.1.jar` are both `beta.1` builds; `shaderpacks` folder in `WHITEOUT-SOLO-Key` is currently empty (no BSL zip installed).
+- **Dependencies verified (`fabric.mod.json`):**
+  - `whiteout` (`3.26.0`): `fabricloader >=0.18.4`, `minecraft 1.21.1`, `java >=21`, `fabric-api >=0.116.17`, suggests `easy_npc 7.13.0` / `easy_npc_config_ui 7.13.0`.
+  - `whiteout_echo` (`1.4.0`): `minecraft 1.21.1`, `java >=21`, `fabricloader >=0.16.0`, `fabric-api *`, `whiteout >=3.18.1`.
+- No mods were automatically deleted.
+
+### TASK 4 — STASH & TEST RESULTS
+- Inspected `stash@{0}` (`PowerClient.java`): adds `BlockRenderLayerMap.INSTANCE.putBlock(Blocks.ICE, RenderLayer.getSolid())` so vanilla `minecraft:ice` enters `OpaqueDepth` during blizzard fog while keeping glass/windows in `TRANSLUCENT`. **Not auto-applied**; keep stashed until verified visually in-game.
+- **JDK 21 tests (9/9 PASS):**
+  - `LoopPolicyTest OK`
+  - `LakeStoryPolicyTest: 566 assertions passed`
+  - `SoloReplayPolicyTest OK`
+  - `ReplayRecoveryPolicyTest OK`
+  - `PASS SoloFinalePolicyTest: recovery guard and 7.5-second pacing`
+  - `PASS AtmosphereSoundPolicyTest: storm, falloff, radio, indoor muffling, crossfade, cooldown`
+  - `PASS GeneratorSoundWatchdogTest: healthy, initial load, interruption, distance, pause, cooldown`
+  - `PASS: music continuity for all 16 saved slots and non-music keys`
+  - `PASS DuoReliabilityPolicyTest: votes, dual-arrival, double-finale guard, reconnect EndTitle`
+- **Status:** Integration candidate only — **not** a finished release until full `gradlew.bat assembleWhiteout` build and live SOLO/DUO Minecraft verification are completed.
