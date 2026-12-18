@@ -1,7 +1,7 @@
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'echo-refmap.json' } }
-version = '1.4.1'
+version = '1.4.2'
 group = 'dev.whiteout'
 base { archivesName = 'Echo' }
 repositories { mavenCentral() }
