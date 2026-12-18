@@ -1,4 +1,4 @@
-﻿package dev.whiteout.echo;
+package dev.whiteout.echo;
 
 import java.util.UUID;
 import net.minecraft.client.model.*;

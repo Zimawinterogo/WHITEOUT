@@ -1,4 +1,4 @@
-﻿package dev.whiteout.power;
+package dev.whiteout.power;
 
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;

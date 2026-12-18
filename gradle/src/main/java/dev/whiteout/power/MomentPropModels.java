@@ -1,4 +1,4 @@
-﻿package dev.whiteout.power;
+package dev.whiteout.power;
 
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
