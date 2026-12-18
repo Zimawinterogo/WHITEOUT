@@ -84,6 +84,7 @@ public final class PowerDevices implements ModInitializer {
    return net.minecraft.util.ActionResult.SUCCESS;
   });
   PowerDiagnostics.register();
+  DevToolkit.register();
   PassportNetwork.register();
   DialogueRouteNetwork.register();
   GridManager.register();
