@@ -1,0 +1,118 @@
+{
+    "mode":  "dry-run-readonly",
+    "source_world":  "F:\\Users\\jabac\\AppData\\Roaming\\PrismLauncher\\instances\\WHITEOUT-SOLO-Key\\minecraft\\saves\\world",
+    "backup_dir":  "D:\\WHITEOUT-frosted-ui\\backups\\solo-key-world-regions-20261218",
+    "main_profile_touched":  false,
+    "post_locations":  [
+                           {
+                               "cycle":  1,
+                               "post":  [
+                                            8321,
+                                            73,
+                                            8414
+                                        ],
+                               "region":  "r.16.16.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  7286784
+                           },
+                           {
+                               "cycle":  2,
+                               "post":  [
+                                            8705,
+                                            73,
+                                            8414
+                                        ],
+                               "region":  "r.17.16.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  6344704
+                           },
+                           {
+                               "cycle":  3,
+                               "post":  [
+                                            9089,
+                                            73,
+                                            8414
+                                        ],
+                               "region":  "r.17.16.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  6344704
+                           },
+                           {
+                               "cycle":  4,
+                               "post":  [
+                                            8321,
+                                            73,
+                                            8798
+                                        ],
+                               "region":  "r.16.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  5095424
+                           },
+                           {
+                               "cycle":  5,
+                               "post":  [
+                                            8705,
+                                            73,
+                                            8798
+                                        ],
+                               "region":  "r.17.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  3026944
+                           },
+                           {
+                               "cycle":  6,
+                               "post":  [
+                                            9089,
+                                            73,
+                                            8798
+                                        ],
+                               "region":  "r.17.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  3026944
+                           },
+                           {
+                               "cycle":  7,
+                               "post":  [
+                                            8321,
+                                            73,
+                                            9182
+                                        ],
+                               "region":  "r.16.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  5095424
+                           },
+                           {
+                               "cycle":  8,
+                               "post":  [
+                                            8705,
+                                            73,
+                                            9182
+                                        ],
+                               "region":  "r.17.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  3026944
+                           },
+                           {
+                               "cycle":  9,
+                               "post":  [
+                                            9089,
+                                            73,
+                                            9182
+                                        ],
+                               "region":  "r.17.17.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  3026944
+                           },
+                           {
+                               "cycle":  10,
+                               "post":  [
+                                            8321,
+                                            73,
+                                            9566
+                                        ],
+                               "region":  "r.16.18.mca",
+                               "backup_exists":  true,
+                               "backup_bytes":  2404352
+                           }
+                       ]
+}
