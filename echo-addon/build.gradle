@@ -10,7 +10,7 @@ repositories { mavenCentral() }
 // An explicit path also supports isolated Echo development and future versions.
 def whiteoutJar = providers.gradleProperty('whiteoutJar')
     .map { file(it) }
-    .orElse(file('../gradle/build/release/Whiteout-3.26.0-1.21.1.jar'))
+    .orElse(file('../gradle/build/release/Whiteout-3.27.0-1.21.1.jar'))
 tasks.register('verifyWhiteoutJar') {
  doLast {
   def candidate = whiteoutJar.get()

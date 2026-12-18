@@ -1,0 +1,7 @@
+{
+  "sources": [
+    { "type": "single", "resource": "whiteout:prop/old_telephone" },
+    { "type": "single", "resource": "whiteout:prop/chessboard" },
+    { "type": "single", "resource": "whiteout:prop/story_props_atlas" }
+  ]
+}

@@ -371,8 +371,10 @@ public final class LakeStory {
  }
  public static void crossedForestExit(ServerPlayerEntity p){
   State state=scene(p.getWorld());
-  if(state==null||recoveryPending(p.getServer())||firstCycle(state)==null||!state.tracksFound||state.forestExited)return;
-  state.forestExited=true;save(p.getServer(),state);goal(p.getServer(),"");clear(p.getServer());SignalStory.first(p);
+  if(state==null||!canExitLake(p)||firstCycle(state)==null)return;
+  // Both arrivals must reach SignalStory, including after loading a partially crossed DUO save.
+  if(!SignalStory.finishLake(p)||state.forestExited)return;
+  state.forestExited=true;save(p.getServer(),state);goal(p.getServer(),"");clear(p.getServer());
  }
  private static boolean participant(ServerPlayerEntity p){
   return p.isAlive()&&!p.isSpectator()&&DuoTestMode.active(p)==null&&SignalStory.storyActive(p);
@@ -509,7 +511,12 @@ public final class LakeStory {
   if(s==null||!participant(p)||recoveryPending(world.getServer())||!p.canInteractWithBlockAt(pos,0))return false;
   if(pos.equals(KEY_BARREL)&&world.getBlockState(pos).isOf(Blocks.BARREL)){
    visitBrick(p,s);
-   if(s.stage!=8||s.reserveKey||!LakeStoryPolicy.inBrickRoom(p.getX(),p.getY(),p.getZ()))return false;
+   if(!LakeStoryPolicy.inBrickRoom(p.getX(),p.getY(),p.getZ()))return false;
+   if(s.reserveKey&&!s.forestExited&&!p.isSneaking()){
+    return SignalStory.keyNote(p);
+   }
+   if(s.stage!=8||s.reserveKey)return false;
+   SignalStory.keyNote(p);
    s.reserveKey=true;save(world.getServer(),s);
    p.sendMessage(Text.literal("Взято · Ключ от генераторной"),true);
    world.playSound(null,pos,SoundEvents.ENTITY_ITEM_PICKUP,SoundCategory.PLAYERS,.7f,.85f);

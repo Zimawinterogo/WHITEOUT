@@ -57,6 +57,18 @@ def inspect(path, mod_id, version):
                 errors.append(f'{path.name}: expected id {mod_id}, got {data.get("id")}')
             if data.get('version') != version:
                 errors.append(f'{path.name}: expected version {version}, got {data.get("version")}')
+            if mod_id == 'whiteout':
+                for name in entries:
+                    if name.startswith(('assets/whiteout/models/', 'assets/whiteout/blockstates/')) and name.endswith('.json'):
+                        try:
+                            json.loads(z.read(name))
+                        except ValueError as exc:
+                            errors.append(f'{name}: {exc}')
+                atlas = json.loads(z.read('assets/minecraft/atlases/blocks.json'))
+                sprites = {s.get('resource') for s in atlas['sources'] if s.get('type') == 'single'}
+                for prop in ('old_telephone', 'chessboard', 'story_props_atlas'):
+                    if f'whiteout:prop/{prop}' not in sprites or f'assets/whiteout/textures/prop/{prop}.png' not in entries:
+                        errors.append(f'Unregistered or missing story texture: {prop}')
             for name in REQUIRED[mod_id]:
                 if name not in entries:
                     errors.append(f'{path.name}: missing {name}')

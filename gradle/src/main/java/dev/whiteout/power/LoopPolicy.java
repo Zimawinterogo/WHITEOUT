@@ -25,6 +25,12 @@ public final class LoopPolicy {
  public static boolean bypassRoute(boolean spectator,boolean creative,boolean soloMember){
   return spectator||creative&&!soloMember;
  }
+ public static int assignedPlot(int cycle,boolean arrived){
+  return arrived&&cycle<10?cycle+1:cycle;
+ }
+ public static boolean partyArrived(java.util.Set<String> arrivals,String a,String b){
+  return !a.isEmpty()&&arrivals.contains(a)&&(b.isEmpty()||arrivals.contains(b));
+ }
  public static boolean arrived(int from,double x,double z){
   return from>=1&&from<10&&plotAt(x,z)==from+1;
  }

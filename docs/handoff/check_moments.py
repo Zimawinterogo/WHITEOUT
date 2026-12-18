@@ -1,6 +1,6 @@
 """Offline landmark preflight on a closed SIGNAL-18 snapshot. Requires Python NBT."""
 from pathlib import Path
-import re, sys
+import json, re, sys
 import signal_blocks as b
 b.dest=Path(sys.argv[1])
 source=Path(__file__).resolve().parents[2]/"gradle/src/main/java/dev/whiteout/power/Moment.java"
@@ -16,6 +16,34 @@ def clear(x,y,z):
 def check(pt,expected):
     got=name(*pt)
     if got!=expected:raise ValueError((pt,expected,got))
+sites=json.loads((b.dest/"whiteout-signal-sites.json").read_text(encoding="utf8"))
+if "investigation" not in sites["1"]:
+    raise ValueError("Legacy map: SIGNAL investigation chain is disabled")
+
+# Check actual blocks, not merely the presence of a region file.
+expected_tasks=[
+    "chiseled_copper", "chiseled_stone_bricks lever barrel", "lever lever",
+    "lever chiseled_copper", "chiseled_stone_bricks chiseled_copper lever",
+    "chiseled_copper fuse_panel", "chiseled_copper lever", "chiseled_copper lectern lever",
+    "chiseled_copper lever", "chiseled_copper glass"]
+script=source.with_name("Investigation.java").read_text(encoding="utf8")
+chains=dict(re.findall(r"case (\d+) -> List.of\((.*?)\);",script,re.S))
+for i,expected in enumerate(expected_tasks,1):
+    dx,dz=b.off(i)
+    check((8321+dx,73,8414+dz),"spruce_fence_gate")
+    check((8320+dx,73,8448+dz),"black_concrete")
+    coords=re.findall(r"new Task\((\d+),(\d+),(\d+)",chains[str(i)])
+    for (x,y,z),block in zip(coords,expected.split(),strict=True):
+        pt=int(x)+dx,int(y),int(z)+dz
+        check(pt,block)
+        if block in ("barrel","lectern","fuse_panel"):
+            entities=b.chunk(pt[0]//16,pt[2]//16)["block_entities"]
+            if not any(tuple(e[k].value for k in "xyz")==pt for e in entities):
+                raise ValueError(("missing block entity",pt))
+    for key,block in {"breaker":"lever","replica":"lever","model":"lever","notice":"lectern",
+                      "left":"lever","right":"lever","panel":"lever","knock":"iron_door"}.items():
+        if key in sites[str(i)]:check(tuple(sites[str(i)][key]),block)
+print("Checked ten gate and boundary samples plus all investigation targets")
 found=set()
 for key,c,a,h,d in re.findall(r'([A-Z]+)\((\d+),(\d+),(\d+),(\d+)\)',source.read_text(encoding="utf8")):
     found.add(key)

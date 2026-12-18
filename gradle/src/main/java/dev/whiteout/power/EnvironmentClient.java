@@ -13,6 +13,14 @@ import net.minecraft.util.math.Vec3d;
 
 /** Client-side effects; no new weather renderer or shader dependency is introduced. */
 public final class EnvironmentClient {
+ private static class Settings { static final AccessibilityConfig ACCESS=loadAccessibility(); }
+ private static AccessibilityConfig loadAccessibility(){
+  var path=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("whiteout-accessibility.properties");
+  try{
+   if(java.nio.file.Files.isRegularFile(path))return AccessibilityConfig.deserialize(java.nio.file.Files.readString(path));
+  }catch(java.io.IOException ex){System.err.println("[Whiteout] Cannot read accessibility settings: "+ex);}
+  return new AccessibilityConfig();
+ }
  private static final Set<String> OLD=new HashSet<>();
  private static final Map<String,Integer> OLD_RATES=new HashMap<>();
  private static final Set<String> MUTED_OLD_SOUNDS=new HashSet<>();
@@ -88,7 +96,7 @@ public final class EnvironmentClient {
  }
  private static void play(MinecraftClient mc,String name,float volume,float pitch){
   // Existing Whiteout positional atmosphere samples stay unmodified in the merged JAR.
-  mc.getSoundManager().play(PositionedSoundInstance.ambient(SoundEvent.of(PowerDevices.id(name)),pitch,volume));
+  mc.getSoundManager().play(PositionedSoundInstance.ambient(SoundEvent.of(PowerDevices.id(name)),pitch,volume*Settings.ACCESS.atmosphereVolumeFactor()));
  }
  private static double soundAngle;
  /** At most 12 short rays, only when a rare sound is due; never loads chunks. */
@@ -114,7 +122,7 @@ public final class EnvironmentClient {
     if(!wind&&!wooden)break;
     String sound=wind?"old_window_rattle":"old_house_creak";
     mc.getSoundManager().play(new PositionedSoundInstance(SoundEvent.of(PowerDevices.id(sound)),
-     net.minecraft.sound.SoundCategory.AMBIENT,AtmosphereSoundPolicy.creakVolume(strength,distance),.85f+RANDOM.nextFloat()*.2f,
+     net.minecraft.sound.SoundCategory.AMBIENT,AtmosphereSoundPolicy.creakVolume(strength,distance)*Settings.ACCESS.atmosphereVolumeFactor(),.85f+RANDOM.nextFloat()*.2f,
      net.minecraft.util.math.random.Random.create(),at));
     return;
    }

@@ -135,6 +135,14 @@ public final class SignalStory {
   if(failed||!member(p))return;
   if(NarrativeHistory.append(historyEntries(p),state.cycle,kind,who,text))historyDirty=true;
  }
+ static boolean keyNote(ServerPlayerEntity p){
+  var run=RUNS.get(p.getServer());
+  if(run==null||run.state.cycle!=1||!run.member(p))return false;
+  String text="Ключ от генераторной. Резервный генератор — на площадке лесопилки.";
+  packet(p,10,text);
+  if(run.personal(p).seen.add("lake.key.note"))run.remember(p,"note","Записка под крышкой",text);
+  return true;
+ }
  static void rememberLake(ServerPlayerEntity p,String id){
   var run=RUNS.get(p.getServer());
   if(run!=null&&run.state.cycle==1)run.remember(p,"dialogue","Я",LakeDialogueLines.defaultText(id));
@@ -678,16 +686,16 @@ public final class SignalStory {
  private boolean recoverSoloLocation(){
   if(!state.intro||!ready())return true;
   for(var p:players()){
-   if(state.arrivals.contains(p.getUuidAsString()))continue;
-   if(!recoverMember(p))return false;
+   int plot=LoopPolicy.assignedPlot(state.cycle,state.arrivals.contains(p.getUuidAsString()));
+   if(!recoverMember(p,plot))return false;
   }
   return true;
  }
- private boolean recoverMember(ServerPlayerEntity p){
-  double over=LoopPolicy.overflow(state.cycle,p.getX(),p.getZ());
-  if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==state.cycle)return true;
+ private boolean recoverMember(ServerPlayerEntity p,int plot){
+  double over=LoopPolicy.overflow(plot,p.getX(),p.getZ());
+  if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==plot)return true;
   if(expanded()&&over<=3){
-   var center=local(8320,72,8320);
+   var center=new BlockPos(8320+(plot-1)%3*384,72,8320+(plot-1)/3*384);
    var v=new net.minecraft.util.math.Vec3d(center.getX()-p.getX(),0,center.getZ()-p.getZ()).normalize();
    var step=v.multiply((over+1.5)*1.5);
    if(p.getWorld().isSpaceEmpty(p,p.getBoundingBox().offset(step))){
@@ -697,10 +705,10 @@ public final class SignalStory {
    }
   }
   // Only a committed forest route changes the plot. Recover stale saves and off-road crossings.
-  var world=server.getOverworld();var at=point(state.cycle,state.cycle==1?"start":"arrival");
+  var world=server.getOverworld();var at=point(plot,plot==1?"start":"arrival");
   world.getChunk(at.getX()>>4,at.getZ()>>4);
   // Forest arrival markers are one block above the packed trail.
-  if(state.cycle>1&&world.isAir(at)&&world.isAir(at.down()))at=at.down();
+  if(plot>1&&world.isAir(at)&&world.isAir(at.down()))at=at.down();
   var floor=world.getBlockState(at).getCollisionShape(world,at);
   double x=at.getX()+.5,y=at.getY()+(floor.isEmpty()?0:floor.getMax(net.minecraft.util.math.Direction.Axis.Y)),z=at.getZ()+.5;
   if(y>=at.getY()+1||world.getBlockState(at.down()).getCollisionShape(world,at.down()).isEmpty()
@@ -709,7 +717,7 @@ public final class SignalStory {
    return false;
   }
   p.teleport(world,x,y,z,p.getYaw(),p.getPitch());p.fallDistance=0;
-  if(LoopPolicy.plotAt(p.getX(),p.getZ())!=state.cycle)return false;
+  if(LoopPolicy.plotAt(p.getX(),p.getZ())!=plot)return false;
   checkpoint=true;
   return true;
  }
@@ -731,12 +739,39 @@ public final class SignalStory {
  private boolean unfinished(){
   return expanded()&&Investigation.pending(state.cycle,state.events)<Investigation.chain(state.cycle).size();
  }
+ private int hintCycle=-1,hintStep=-1,hintSince;
+ private void guide(ServerPlayerEntity p,BlockPos pos,boolean use){
+  int c=state.cycle,k=state.step;
+  if(c!=hintCycle||k!=hintStep){
+   hintCycle=c;hintStep=k;hintSince=state.clock;
+  }
+  if(use&&near(p,pos,6)&&p.raycast(5,1,false) instanceof net.minecraft.util.hit.BlockHitResult hit
+     &&hit.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK&&hit.getBlockPos().equals(pos)){
+   double reach=p.getBlockInteractionRange();
+   if(InteractionPromptPolicy.shouldShowPrompt(true,p.getEyePos().squaredDistanceTo(hit.getPos()),reach*reach,false,true)){
+    var block=server.getOverworld().getBlockState(pos);
+    var kind=block.isOf(Blocks.LEVER)?InteractionPromptPolicy.Kind.SWITCH:
+     block.isOf(Blocks.LECTERN)?InteractionPromptPolicy.Kind.NOTE:
+     block.isOf(Blocks.BARREL)?InteractionPromptPolicy.Kind.CONTAINER:InteractionPromptPolicy.Kind.STORY_PROP;
+    p.sendMessage(Text.literal("ПКМ · "+InteractionPromptPolicy.labelFor(kind)),true);
+    return;
+   }
+  }
+  if(k>=SignalScript.beats(c).size()||needsPower()||needsModel()||!state.delayed.isEmpty()||duo()&&c==6&&k==1&&!roleB(p))return;
+  var seen=personal(p).seen;
+  var hint=NavigationHintPolicy.nextHint(c,k,(state.clock-hintSince)/4,seen);
+  if(hint!=null&&seen.add(hint.key())){line(p,hint.speaker(),hint.text());save();}
+ }
  private void navigate(ServerPlayerEntity p,BlockPos pos,String goal,boolean search){
+  if(state.arrivals.contains(p.getUuidAsString())){
+   packet(p,6,"0\n0\n?Дождаться напарника");return;
+  }
   var task=pending();
   if(task!=null){
    pos=local(task.x(),task.y(),task.z());
    goal=task.goal();search=true;
   }
+  if(state.cycle>1)guide(p,pos,search||task!=null||trail()&&state.cycle==2&&state.step==1);
   // Within a search area the client gets neither the target coordinates nor the distance.
   if(search&&near(p,pos,24))packet(p,6,"0\n0\n?"+goal);
   else if(search)packet(p,6,((pos.getX()>>4)*16+8)+"\n"+((pos.getZ()>>4)*16+8)+"\n"+goal);
@@ -1033,9 +1068,9 @@ public final class SignalStory {
     entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
       &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
    }
-   if(state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Куда ведут следы у калитки?"),true);}
+   if(trail()&&state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Куда ведут следы у калитки?"),true);}
    if(state.cycle==2&&state.step==0&&players().stream().anyMatch(p->near(p,point(2,"gate"),10)))entered=true;
-   if(state.cycle==2&&state.step==1)entered=false;
+   if(trail()&&state.cycle==2&&state.step==1)entered=false;
    
    if(state.cycle==6&&duo()&&beat.point().equals("cabin"))entered=players().stream().anyMatch(p->roleB(p)&&near(p,target,5));
    if(needsPower()&&players().stream().anyMatch(p->near(p,point(3,"breaker"),6))&&!server.getOverworld().getBlockState(point(3,"breaker")).isOf(Blocks.LEVER)){
@@ -1265,7 +1300,12 @@ public final class SignalStory {
   }
  }
  public static void thermos(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.state.recordings.put("thermos",p.getName().getString()+"\n"+LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());for(var other:run.players())run.personal(other).seen.add("thermos");run.save();}}
- public static void first(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.cross(p,1);}}
+ static boolean finishLake(ServerPlayerEntity p){
+  var run=RUNS.get(p.getServer());
+  if(run==null||run.state.cycle!=1)return false;
+  run.cross(p,1);
+  return !run.failed&&run.state.cycle==2;
+ }
  private static boolean bypassRoute(ServerPlayerEntity p){
   var run=RUNS.get(p.getServer());
   return LoopPolicy.bypassRoute(p.isSpectator(),p.isCreative(),run!=null&&run.member(p)&&run.state.intro);
@@ -1292,7 +1332,7 @@ public final class SignalStory {
   if(!member(p)||!canAdvance(p,from))return;
   state.arrivals.add(p.getUuidAsString());
   checkpoint=true;
-  if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
+  if(LoopPolicy.partyArrived(state.arrivals,state.a,state.b)){
    state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
    syncCycle();
    if(state.cycle==2){
@@ -1440,7 +1480,7 @@ public final class SignalStory {
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.clearSideBlocks(run.state.cycle);run.sideViews.clear();
-  run.visibility.clear();run.observedCycle=0;
+  run.visibility.clear();run.observedCycle=0;run.hintCycle=-1;
   run.state=new State();
   run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
   run.save();
@@ -1471,7 +1511,7 @@ public final class SignalStory {
      cycle==7&&pos.equals(run.point(7,"notice")));
     if(run.investigate(sp,pos)||run.trailUse(sp,pos))return ActionResult.SUCCESS;
     if(run.member(sp)&&run.ready()&&!sp.isSneaking()&&!sp.isSpectator()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()){
-     var cache=run.supply();String note="reserve."+cycle;
+     var cache=run.supply();
      if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)){
       run.search(sp,pos);return ActionResult.SUCCESS;
      }

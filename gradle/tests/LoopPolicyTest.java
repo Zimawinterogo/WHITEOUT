@@ -13,6 +13,15 @@ public class LoopPolicyTest {
   check(m.find(),"нет поля "+key);return Integer.parseInt(m.group(1));
  }
  public static void main(String[] args)throws Exception{
+  var first=java.util.Set.of("a");
+  check(LoopPolicy.partyArrived(first,"a",""),"solo exits immediately");
+  check(!LoopPolicy.partyArrived(first,"a","b"),"first DUO arrival cannot close lake");
+  check(!LoopPolicy.partyArrived(first,"b","a"),"either player may lead");
+  check(LoopPolicy.partyArrived(java.util.Set.of("a","b"),"a","b"),"second arrival releases party");
+  for(int c=1;c<=10;c++){
+   check(LoopPolicy.assignedPlot(c,true)==Math.min(10,c+1),"waiting player bounds");
+   check(LoopPolicy.assignedPlot(c,false)==c,"trailing player bounds");
+  }
   for(int c=1;c<=10;c++){
    int x=8320+(c-1)%3*384,z=8320+(c-1)/3*384;
    check(LoopPolicy.overflow(c,x,z+105)<0,"exit corridor");
