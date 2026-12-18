@@ -20,6 +20,7 @@ public final class LastLight {
  private static UUID self,other;
  private static long previousTime;
  private static boolean sunrise;
+ private static BlockPos tempLightPos;
  private static final Map<UUID,PlayerEntityModel<AbstractClientPlayerEntity>> bodies=new HashMap<>();
  private static ModelPart boot;
  private static final Identifier SNOW=Identifier.of("minecraft","textures/block/snow.png");
@@ -28,14 +29,11 @@ public final class LastLight {
  private static double reveal;
  private static float clamp(float f){return Math.max(0,Math.min(1,f));}
  private static float smooth(float f){f=clamp(f);return f*f*(3-2*f);}
+ private static void clearTempLight(MinecraftClient mc){if(tempLightPos!=null&&mc!=null&&mc.world!=null&&mc.world.getBlockState(tempLightPos).isOf(net.minecraft.block.Blocks.LIGHT))mc.world.setBlockState(tempLightPos,net.minecraft.block.Blocks.AIR.getDefaultState(),2);tempLightPos=null;}
  static void receive(String message){
   var mc=MinecraftClient.getInstance();
   if(message.isEmpty()){
-   if(scene.equals("D2")&&!outside&&mc.world!=null){
-    var at=new BlockPos(right?8322:8318,75,9565);
-    if(mc.world.getBlockState(at).isOf(net.minecraft.block.Blocks.LIGHT))
-     mc.world.setBlockState(at,net.minecraft.block.Blocks.AIR.getDefaultState(),2);
-   }
+   clearTempLight(mc);
    if(!scene.isEmpty())SignalDirector.stop();
    if(sunrise&&mc.world!=null)mc.world.setTimeOfDay(previousTime);
    scene="";bodies.clear();reveal=0;sunrise=false;return;
@@ -58,21 +56,20 @@ public final class LastLight {
   mesh.getRoot().addChild("sole",ModelPartBuilder.create().uv(0,0)
     .cuboid(-1.6f,0,-3,3.2f,.12f,3.6f).cuboid(-1.35f,0,1,2.7f,.12f,2),ModelTransform.NONE);
   boot=TexturedModelData.of(mesh,16,16).createModel();
+  FlashlightDiagnostics.register();
+  LakeStoryClient.onReset(()->clearTempLight(MinecraftClient.getInstance()));
   WorldRenderEvents.AFTER_ENTITIES.register(LastLight::render);
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.world!=null&&mc.player!=null)SignalDirector.install();
    if(scene.isEmpty()||mc.player==null||mc.world==null)return;
-   if(scene.equals("D2")&&!outside&&frame>=33){
-   var at=new BlockPos(right?8322:8318,75,9565);
-   if(mc.world.getBlockState(at).isAir())
-    mc.world.setBlockState(at,net.minecraft.block.Blocks.LIGHT.getDefaultState(),2);
-   }
+   if(scene.equals("D2")&&!outside&&frame>=33){var at=new BlockPos(right?8322:8318,75,9565);if(mc.world.getBlockState(at).isAir()){mc.world.setBlockState(at,net.minecraft.block.Blocks.LIGHT.getDefaultState(),2);tempLightPos=at;}}
    if(outside&&frame>=20&&mc.player.getZ()>9600){
     if(!sunrise){previousTime=mc.world.getTimeOfDay();sunrise=true;}
     mc.world.setTimeOfDay(23200+(long)(1760*smooth((age(0)-20)/75)));
    }
   });
  }
+ public static boolean hasTempLight(){return tempLightPos!=null;}
  public static boolean active(){return !scene.isEmpty();}
  public static void renderHud(net.minecraft.client.gui.DrawContext g,RenderTickCounter c){
    StoryDialogueHud.renderScene(g,c);
