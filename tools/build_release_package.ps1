@@ -39,7 +39,7 @@ if ((Test-Path $manifestPath) -and $woJar -and $echoJar) {
     $m = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $m.components.whiteout.sha256 = (Get-FileHash $woJar.FullName -Algorithm SHA256).Hash
     $m.components.echo.sha256 = (Get-FileHash $echoJar.FullName -Algorithm SHA256).Hash
-    $m | ConvertTo-Json -Depth 5 | Set-Content $manifestPath -Encoding UTF8
+    [System.IO.File]::WriteAllText($manifestPath, ($m | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
 }
 
 Write-Host "Release package prepared at: $OutputDir" -ForegroundColor Green
