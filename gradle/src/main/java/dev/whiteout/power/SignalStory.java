@@ -65,7 +65,17 @@ public final class SignalStory {
   sites=JSON.fromJson(Files.readString(folder.resolve("whiteout-signal-sites.json")),new TypeToken<Map<String,Map<String,int[]>>>(){}.getType());
   Path progress=folder.resolve("whiteout-signal-progress.json");
   state=Files.exists(progress)?JSON.fromJson(Files.readString(progress),State.class):new State();
-  if(state==null||state.cycle<1||state.cycle>10)throw new IllegalArgumentException("Invalid signal save");
+  if(state==null)throw new IllegalArgumentException("Invalid signal save: empty JSON");
+  state.a=SaveIntegrityPolicy.sanitizeString(state.a);
+  state.b=SaveIntegrityPolicy.sanitizeString(state.b);
+  state.ending=SaveIntegrityPolicy.sanitizeString(state.ending);
+  if(state.recordings==null)state.recordings=new LinkedHashMap<>();
+  if(state.arrivals==null)state.arrivals=new HashSet<>();
+  if(state.events==null)state.events=new HashSet<>();
+  if(state.people==null)state.people=new HashMap<>();
+  if(state.delayed==null)state.delayed=new HashMap<>();
+  var check=SaveIntegrityPolicy.validate(state.cycle,state.step,state.clock,state.closingTicks,state.a,state.b,state.ending);
+  if(!check.valid())throw new IllegalArgumentException("Invalid signal save (file preserved): "+check.diagnostic());
   point(1,"start");point(1,"exit");
   for(int c=2;c<=10;c++){
    for(var beat:SignalScript.beats(c))point(c,beat.point());
