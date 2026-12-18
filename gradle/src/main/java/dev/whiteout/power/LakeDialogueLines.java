@@ -2,7 +2,7 @@ package dev.whiteout.power;
 
 import java.util.List;
 
-/** Stable lake-chapter IDs and verbatim author-provided fallback lines. */
+/** Stable lake-chapter IDs and grounded fallback lines. */
 public final class LakeDialogueLines {
  private LakeDialogueLines(){}
  public static final String ARRIVAL="lake_01_arrival";
@@ -18,18 +18,18 @@ public final class LakeDialogueLines {
  public static final String THERMOS="lake_11_thermos", TRACKS="lake_12_tracks";
  public record Entry(String id,String text){}
  private static final List<Entry> ENTRIES=List.of(
-  new Entry(THERMOS,"Блин, термос. Обещал же сегодня занести."),
-  new Entry(TRACKS,"Следы… Левую ногу тащил. Уходят за лесопилку. Если потороплюсь, догоню."),
-  new Entry(ARRIVAL,"Холодина, блин. Надеюсь, он дома."),
-  new Entry(LOCKED_DOOR,"Опять заело?.. Даже не щёлкает. Пойду гляну, что там с генератором."),
-  new Entry(FOUND_GENERATOR,"Вот же… Может, просто бензин кончился?"),
-  new Entry(FAILED_START,"Да чтоб тебя. Даже не схватывает."),
-  new Entry(TO_SAWMILL,"На лесопилке вроде был запасной. Блин, опять через этот снег."),
-  new Entry(SAWMILL_ARRIVAL,"Света нет и здесь…"),
-  new Entry(BRICK_ROOM,"Надо найти резервный генератор. А вот и ключ на бочке… «Генераторная»."),
+  new Entry(THERMOS,"Чёрт, термос забыл. Обещал же сегодня занести."),
+  new Entry(TRACKS,"Следы свежие, левую ногу волочит. Уходят за лесопилку — может, ещё догоню."),
+  new Entry(ARRIVAL,"Ну и дубак. Хоть бы дома был."),
+  new Entry(LOCKED_DOOR,"Опять заело, даже не щёлкает. Ладно, пойду генератор гляну."),
+  new Entry(FOUND_GENERATOR,"Глухо. Может, просто бензин кончился?"),
+  new Entry(FAILED_START,"Да чтоб тебя, даже не схватывает."),
+  new Entry(TO_SAWMILL,"На лесопилке вроде запасной стоял. Опять по этому снегу тащиться."),
+  new Entry(SAWMILL_ARRIVAL,"И тут света нет."),
+  new Entry(BRICK_ROOM,"Нужен резервный генератор. О, ключ на бочке — «Генераторная»."),
   new Entry(RESERVE_STARTED,"Завёлся. Теперь к рыбаку."),
-  new Entry(DECAYED_HOUSE,"Какого хрена… Я вчера тут был. Пол был целый."),
-  new Entry(GLASS_FINALE,"Стекло… Наверху! Эй, ты там?")
+  new Entry(DECAYED_HOUSE,"Какого хрена. Я ж вчера тут был, пол целый был."),
+  new Entry(GLASS_FINALE,"Стекло! Наверху — эй, ты там?")
  );
  public static List<Entry> entries(){return ENTRIES;}
  public static String defaultText(String id){
