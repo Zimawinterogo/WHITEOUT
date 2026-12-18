@@ -31,6 +31,14 @@ public final class LoopPolicy {
  public static boolean needsLocationRecovery(int savedCycle,double x,double z){
   int actual=plotAt(x,z);return savedCycle>=1&&savedCycle<=10&&actual!=0&&actual!=savedCycle;
  }
+ /** Single authoritative gate check shared by both route blocking and route commit. */
+ public static boolean canAdvance(int from,int currentCycle,boolean healthy,boolean endingCommitted,
+   boolean investigationUnfinished,boolean lakeCanExit,int step,int requiredBeats,
+   boolean needsPower,boolean needsModel,boolean hasPendingSceneDelay){
+  if(!healthy||endingCommitted||from<1||from>=10||from!=currentCycle||investigationUnfinished)return false;
+  if(from==1)return lakeCanExit;
+  return step>=requiredBeats&&!needsPower&&!needsModel&&!hasPendingSceneDelay;
+ }
 
  /** arrived: игрок уже перешёл дальше и ждёт напарника (DUO), поэтому остаётся на новом участке. */
  /** Посторонний (не участник забега) остаётся на своём участке и не попадает к участникам. */

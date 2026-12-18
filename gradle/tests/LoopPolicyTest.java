@@ -65,6 +65,45 @@ public class LoopPolicyTest {
     check(!LoopPolicy.arrived(c,x-number(route,"dx"),z-number(route,"dz")),"untranslated route "+c);
    }
   }
+  // Full 1..10 progression transition checks including invalid sequences.
+  int[] requiredBeats = {0, 0, 2, 2, 3, 2, 3, 2, 2, 3, 1};
+  for (int c = 1; c <= 10; c++) {
+   // Wrong cycle jump (skipping ahead or going backward) must always be blocked.
+   for (int from = 1; from <= 10; from++) {
+    if (from != c) {
+     check(!LoopPolicy.canAdvance(from, c, true, false, false, true, requiredBeats[from], requiredBeats[from], false, false, false),
+      "out-of-order jump blocked: from=" + from + " current=" + c);
+    }
+   }
+   // Healthy/ending/investigation gates.
+   check(!LoopPolicy.canAdvance(c, c, false, false, false, true, requiredBeats[c], requiredBeats[c], false, false, false),
+    "unhealthy state blocked at cycle " + c);
+   check(!LoopPolicy.canAdvance(c, c, true, true, false, true, requiredBeats[c], requiredBeats[c], false, false, false),
+    "ended run blocked at cycle " + c);
+   check(!LoopPolicy.canAdvance(c, c, true, false, true, true, requiredBeats[c], requiredBeats[c], false, false, false),
+    "unfinished investigation blocked at cycle " + c);
+
+   if (c == 1) {
+    check(!LoopPolicy.canAdvance(1, 1, true, false, false, false, 0, 0, false, false, false),
+     "cycle 1 blocked before lake exit ready");
+    check(LoopPolicy.canAdvance(1, 1, true, false, false, true, 0, 0, false, false, false),
+     "cycle 1 advances when lake exit ready");
+   } else if (c == 10) {
+    check(!LoopPolicy.canAdvance(10, 10, true, false, false, true, requiredBeats[10], requiredBeats[10], false, false, false),
+     "cycle 10 never advances to 11");
+   } else {
+    check(!LoopPolicy.canAdvance(c, c, true, false, false, true, Math.max(0, requiredBeats[c] - 1), requiredBeats[c], false, false, false),
+     "incomplete beats blocked at cycle " + c);
+    check(!LoopPolicy.canAdvance(c, c, true, false, false, true, requiredBeats[c], requiredBeats[c], true, false, false),
+     "needsPower blocked at cycle " + c);
+    check(!LoopPolicy.canAdvance(c, c, true, false, false, true, requiredBeats[c], requiredBeats[c], false, true, false),
+     "needsModel blocked at cycle " + c);
+    check(!LoopPolicy.canAdvance(c, c, true, false, false, true, requiredBeats[c], requiredBeats[c], false, false, true),
+     "pending scene delay blocked at cycle " + c);
+    check(LoopPolicy.canAdvance(c, c, true, false, false, true, requiredBeats[c], requiredBeats[c], false, false, false),
+     "cycle " + c + " advances when all required tasks are complete");
+   }
+  }
   System.out.println("LoopPolicyTest OK");
  }
 }
