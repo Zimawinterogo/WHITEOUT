@@ -1444,7 +1444,7 @@ public final class SignalStory {
    if(!Files.isRegularFile(s.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
    try{RUNS.put(s,new SignalStory(s));}catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });
-  ServerLifecycleEvents.SERVER_STOPPING.register(s->{var run=RUNS.remove(s);if(run!=null&&!run.failed)run.save();});
+  ServerLifecycleEvents.SERVER_STOPPING.register(s->{BROKEN_NOTIFIED.clear();var run=RUNS.remove(s);if(run!=null){if(!run.failed)run.save();run.offers.clear();run.endTitles.clear();run.locationWarned.clear();run.visibility.clear();run.sideViews.clear();run.notified.clear();run.openedSupplies.clear();}});
   ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0&&!run.failed)try{run.tick();run.syncCheckpoint();}catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Signal story paused: "+ex);}});
   UseBlockCallback.EVENT.register((p,w,hand,hit)->{if(hand==Hand.MAIN_HAND&&p instanceof ServerPlayerEntity sp&&w==sp.getServer().getOverworld()){
    var run=RUNS.get(sp.getServer());
