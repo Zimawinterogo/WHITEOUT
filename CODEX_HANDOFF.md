@@ -75,3 +75,53 @@ Set-Location D:\WHITEOUT-frosted-ui
    - Repeat once with shaders disabled to isolate `OpaqueDepthSelector`/`WinterEffect` vs. `Blocks.LIGHT`.
 6. **40–45 min — Reset Safety:**
    - Run `/whiteout debug reset` (verify confirmation TTL flow) and confirm clean state return.
+
+## GAMEPLAY RELIABILITY — Branches from `feature/integration-candidate` (`66b5204`)
+
+No changes were made to `main`, the main world, or the main Prism profile.
+No Minecraft runtime test was executed; all automated checks below ran via JDK 21 (`F:\Program Files\Java\jdk-21.0.12.1`).
+
+### TASK 1 — PROGRESSION RELIABILITY (P0)
+- Branch: `fix/progression-reliability` (`309d296`)
+- Changes:
+  - Added single authoritative `LoopPolicy.canAdvance(...)` gate shared by `SignalStory.stopRoute`, `SignalStory.crossRoute`, and `SignalStory.cross` (fixes bypassing required beats, `needsPower()`, `needsModel()`, and pending `splice`/`handle` delays on route commit).
+  - Removed double `cross(p, 1)` call in `SignalStory.crossRoute` when `n == 1`.
+  - Added entry dialogue when transitioning into cycle 2 after `syncCycle()` clears client HUD overlays.
+  - Cleared `"Выйти из леса"` / `"Продолжить путь"` objective immediately in `LakeStory.crossedForestExit` via `goal(server, "")` and `clear(server)`.
+  - Fixed `SignalStory.search` and `UseBlockCallback` so players can always re-read the story note (`FoldedNote`) from the barrel even after opening it once or after the cache barrel was inspected (history entry is still recorded only once).
+  - Compass teleportation audit: `TrailCompass.java` is HUD-only and `SignalStory.giveCompass` only gives vanilla `Items.COMPASS` named `"Компас Ильи"`; no right-click compass teleport exists in `gradle/src/` or `echo-addon/src/`.
+- Tests (JDK 21):
+  - `LoopPolicyTest OK` (expanded to all cycles `1..10`, out-of-order jumps, incomplete beats, `needsPower`, `needsModel`, delayed gates, unfinished investigation, unhealthy/ended states).
+  - `LakeStoryPolicyTest: 566 assertions passed`.
+
+### TASK 2 — REPLAY & SESSION LIFECYCLE (P0)
+- Branch: `fix/replay-session-lifecycle` (`cac0442`)
+- Changes:
+  - Added `SoloReplayPolicy.shouldClearStoryItem(isCompass, customName, optionalSupplyTag)` so replay reset clears only `"Компас Ильи"` and `whiteout_optional_supply`-tagged items, preserving all normal player items.
+  - Updated `SignalStory.resetProps` to clean dropped story `ItemEntity` instances in loaded overworld chunks and story items in authored barrels via `clearStoryItems`.
+  - Updated `SignalStory.reset` to always close finale gates (`left`, `right`) and `knockDoor()` regardless of current cycle during partial-state recovery.
+- Tests (JDK 21):
+  - `SoloReplayPolicyTest OK`
+  - `ReplayRecoveryPolicyTest OK`
+  - `PASS SoloFinalePolicyTest: recovery guard and 7.5-second pacing`
+
+### TASK 3 — AUDIO & ATMOSPHERE POLISH (P1)
+- Branch: `feat/audio-atmosphere-polish` (`c0204b7`)
+- Changes:
+  - Extended `AtmosphereSoundPolicy` with `indoorWindFactor`, `transitionFactor`, and `canTriggerEventSound` (clamped, NaN-safe, prevents overlapping sound triggers within cooldown).
+  - Added subtle vanilla sound cues in `SignalStory` for chessboard move (`BLOCK_WOOD_PLACE`, pitch `0.78`) and first reflection reveal (`BLOCK_GLASS_PLACE`, pitch `0.62`); intentionally kept `STILL`/`CAMP` silent.
+  - Added `gradle/tests/AtmosphereSoundPolicyTest.java`.
+- Tests (JDK 21):
+  - `PASS AtmosphereSoundPolicyTest: storm, falloff, radio, indoor muffling, crossfade, cooldown`
+  - `PASS GeneratorSoundWatchdogTest: healthy, initial load, interruption, distance, pause, cooldown`
+  - `PASS: music continuity for all 16 saved slots and non-music keys`
+
+### Local Gradle Build Instructions
+```powershell
+$env:JAVA_HOME = "F:\Program Files\Java\jdk-21.0.12.1"
+$env:GRADLE_USER_HOME = "F:\Users\jabac\.gradle"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+Set-Location "D:\WHITEOUT-frosted-ui\gradle"
+.\gradlew.bat assembleWhiteout --offline --no-daemon
+```
+- Remaining limitations: full `gradlew.bat` build and live Minecraft SOLO/DUO playthrough verification were not run inside this environment.
