@@ -45,7 +45,6 @@ public final class LakeStoryClient {
    new net.minecraft.client.option.KeyBinding("key.whiteout.story_history",net.minecraft.client.util.InputUtil.Type.KEYSYM,
     org.lwjgl.glfw.GLFW.GLFW_KEY_J,"category.whiteout"));
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
-   StoryVoice.readPage(mc);
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
   });

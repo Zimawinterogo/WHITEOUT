@@ -9,7 +9,6 @@ import java.util.List;
 /** Read-only pages; navigation requests only the owner's actual server-side history. */
 final class NarrativeHistoryScreen extends SharpScreen {
  private final LakeStoryPackets.HistoryPage page;
- String pageText(){return page.text();}
  private int scroll;
  private List<OrderedText> lines=List.of();
  NarrativeHistoryScreen(LakeStoryPackets.HistoryPage page){super(Text.literal("История диалогов"));this.page=page;}
@@ -28,7 +27,6 @@ final class NarrativeHistoryScreen extends SharpScreen {
   scroll=Math.max(0,Math.min(scroll,lines.size()-visible()));
   button("‹",x,y,32,()->ask(page.index()-1)).active=page.index()>0;
   button("›",x+36,y,32,()->ask(page.index()+1)).active=page.index()+1<page.total();
-  if(w>=265)button(StoryVoice.label(),x+w-161,y,89,()->{StoryVoice.toggle();clearChildren();init();});
   button("Закрыть",x+w-68,y,68,this::close);
   if(lines.size()>visible()){
    button("↑",x+w-20,48,20,()->scroll=Math.max(0,scroll-1));

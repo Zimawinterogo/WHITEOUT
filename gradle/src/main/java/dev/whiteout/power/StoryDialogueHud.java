@@ -18,7 +18,6 @@ import java.util.List;
 public final class StoryDialogueHud {
  private static final ArrayDeque<Entry> QUEUE=new ArrayDeque<>();
  private static Entry current;
- static boolean busy(){return current!=null||!QUEUE.isEmpty();}
  private static DialogueScreen display;
  private static MinecraftClient owner;
  private static int remaining;
@@ -88,7 +87,6 @@ public final class StoryDialogueHud {
   lastWidth=mc.getWindow().getScaledWidth();lastHeight=mc.getWindow().getScaledHeight();
   // 2 letters/tick; afterwards leave the entire sentence visible long enough.
   remaining=Math.max(50,(current.line.text().length()+1)/(2*dev.whiteout.power.lobby.PersonalScreen.prefs().letters())+55);
-  remaining=Math.max(remaining,StoryVoice.play(mc,current.line.text()));
  }
  public static void tick(MinecraftClient mc){
   if(mc.world==null||mc.player==null){clear();return;}
@@ -115,10 +113,9 @@ public final class StoryDialogueHud {
  public static void clearScript(String id){
   QUEUE.removeIf(entry->entry.id.equals(id));
   if(current!=null&&current.id.equals(id)){
-   StoryVoice.stop();
    current=null;display=null;remaining=0;
    if(owner!=null&&owner.world!=null&&owner.player!=null&&owner.currentScreen==null)next(owner);
   }
  }
- public static void clear(){StoryVoice.stop();QUEUE.clear();current=null;display=null;owner=null;remaining=0;lastWidth=-1;lastHeight=-1;}
+ public static void clear(){QUEUE.clear();current=null;display=null;owner=null;remaining=0;lastWidth=-1;lastHeight=-1;}
 }
