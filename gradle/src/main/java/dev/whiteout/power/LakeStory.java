@@ -361,6 +361,10 @@ public final class LakeStory {
  public static boolean recoveryPending(MinecraftServer server){
   var state=STATES.get(server);return state!=null&&(state.resetPending||state.replayIntent!=null||state.loadError!=null);
  }
+ static boolean trailVisible(ServerPlayerEntity p){
+  State s=scene(p.getWorld());
+  return s!=null&&s.stage==11&&s.finalPhase==3&&s.tracksFound&&!s.forestExited;
+ }
  static boolean canExitLake(ServerPlayerEntity p){
   State state=scene(p.getWorld());
   return state!=null&&!recoveryPending(p.getServer())&&state.thermosTaken&&state.stage==11&&state.tracksFound;

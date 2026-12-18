@@ -631,12 +631,39 @@ public final class SignalStory {
    b.setStack(i,stack);b.markDirty();state.events.add("compass.placed."+n);save();break;
   }
  }
+ private final Map<ServerPlayerEntity,Integer> visibility=new WeakHashMap<>();
+ private int observedCycle;
+ private void syncCycle(){
+  if(observedCycle!=state.cycle){
+   if(observedCycle!=0){state.delayed.clear();offers.clear();state.arrivals.clear();}
+   observedCycle=state.cycle;visibility.clear();
+  }
+  for(var p:players()){
+   int trail=!state.ending.isEmpty()?0:state.cycle==1&&LakeStory.trailVisible(p)?1:state.cycle==2&&state.step>=1?2:0;
+   if(!visibility.containsKey(p))packet(p,12,"");
+   if(!Objects.equals(visibility.put(p,trail),trail))packet(p,13,Integer.toString(trail));
+  }
+ }
  private boolean recoverSoloLocation(){
-  if(duo()||!state.intro||!ready())return true;
-  var p=players().getFirst();
-  if(p.isCreative())return true;
-  if(LoopPolicy.plotAt(p.getX(),p.getZ())==state.cycle){
-   return true;
+  if(!state.intro||!ready())return true;
+  for(var p:players()){
+   if(state.arrivals.contains(p.getUuidAsString()))continue;
+   if(!recoverMember(p))return false;
+  }
+  return true;
+ }
+ private boolean recoverMember(ServerPlayerEntity p){
+  double over=LoopPolicy.overflow(state.cycle,p.getX(),p.getZ());
+  if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==state.cycle)return true;
+  if(expanded()&&over<=3){
+   var center=local(8320,72,8320);
+   var v=new net.minecraft.util.math.Vec3d(center.getX()-p.getX(),0,center.getZ()-p.getZ()).normalize();
+   var step=v.multiply((over+1.5)*1.5);
+   if(p.getWorld().isSpaceEmpty(p,p.getBoundingBox().offset(step))){
+    p.teleport(server.getOverworld(),p.getX()+step.x,p.getY(),p.getZ()+step.z,p.getYaw(),p.getPitch());
+    p.setVelocity(v.multiply(.34));p.velocityModified=true;p.fallDistance=0;
+    return true;
+   }
   }
   // Only a committed forest route changes the plot. Recover stale saves and off-road crossings.
   var world=server.getOverworld();var at=point(state.cycle,state.cycle==1?"start":"arrival");
@@ -730,6 +757,7 @@ public final class SignalStory {
 
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
+  syncCycle();
   if(!state.ending.isEmpty()){closing();return;}
   if(!recoverSoloLocation())return;
   if(ready()&&expanded()){
@@ -749,7 +777,7 @@ public final class SignalStory {
   }
   if(state.cycle==1){
    if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
-    assign(p);if(!member(p))continue;state.intro=true;giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
+    assign(p);if(!member(p))continue;state.intro=true;syncCycle();giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
    if(ready()&&server.getTicks()%4==0)for(var p:players()){
     giveCompass(p);
     BlockPos pos=LakeStory.destination(p,point(1,"exit"));
@@ -844,7 +872,10 @@ public final class SignalStory {
   int n=state.cycle;
   if(expanded()&&n!=2&&n!=3)return null;
   if(n<2||n>10||!trail())return null;
-  if(supplies[n]==null)supplies[n]=SupplyCache.at(n);
+  if(supplies[n]==null){
+   var base=SupplyCache.at(n);
+   supplies[n]=expanded()&&n==3?new SupplyCache(local(8317,71,8236),base.barrel(),base.boiler(),base.item(),base.hint()):base;
+  }
   return supplies[n];
  }
  private void search(ServerPlayerEntity player,BlockPos pos){
@@ -1024,7 +1055,7 @@ public final class SignalStory {
  public static void first(ServerPlayerEntity p){var run=RUNS.get(p.getServer());if(run!=null){run.assign(p);run.cross(p,1);}}
  private static boolean bypassRoute(ServerPlayerEntity p){
   var run=RUNS.get(p.getServer());
-  return LoopPolicy.bypassRoute(p.isSpectator(),p.isCreative(),run!=null&&!run.duo()&&run.member(p)&&run.state.intro);
+  return LoopPolicy.bypassRoute(p.isSpectator(),p.isCreative(),run!=null&&run.member(p)&&run.state.intro);
  }
  public static void crossRoute(ServerPlayerEntity p,String id){
   var run=RUNS.get(p.getServer());if(run==null||LakeStory.recoveryPending(p.getServer())||!id.matches("plot_[0-9]{2}_next"))return;
@@ -1045,7 +1076,7 @@ public final class SignalStory {
   checkpoint=true;
   if(state.arrivals.contains(state.a)&&(!duo()||state.arrivals.contains(state.b))){
    state.delayed.clear();state.cycle++;state.step=0;state.clock=0;state.arrivals.clear();
-   for(var member:players()){packet(member,6,"");packet(member,12,"");}
+   syncCycle();
    if(state.cycle==3){
     sound(point(3,"arrival"),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.52f);
     say("Из динамика","Илья… ты на проходной? Приём.");
@@ -1178,6 +1209,7 @@ public final class SignalStory {
    run.setSwitch(run.point(3,"breaker"),Blocks.LEVER,LeverBlock.POWERED,false);
   }
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
+  run.visibility.clear();run.observedCycle=0;
   run.state=new State();
   run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
   run.save();

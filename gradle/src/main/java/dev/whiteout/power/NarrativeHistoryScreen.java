@@ -9,6 +9,7 @@ import java.util.List;
 /** Read-only pages; navigation requests only the owner's actual server-side history. */
 final class NarrativeHistoryScreen extends SharpScreen {
  private final LakeStoryPackets.HistoryPage page;
+ String pageText(){return page.text();}
  private int scroll;
  private List<OrderedText> lines=List.of();
  NarrativeHistoryScreen(LakeStoryPackets.HistoryPage page){super(Text.literal("История диалогов"));this.page=page;}

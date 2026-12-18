@@ -99,6 +99,8 @@ public final class LastLight {
    m.pop();
  }
  private static int sleeveUntil;
+ static int trailCycle;
+ static void resetSignals(){trailCycle=0;sleeveUntil=0;}
  static void showSleeve(){
   var player=MinecraftClient.getInstance().player;
   if(player!=null)sleeveUntil=player.age+67;
@@ -107,6 +109,7 @@ public final class LastLight {
  private static void trailPrints(WorldRenderContext c){
   var eye=c.camera().getPos();
   boolean yard=Math.abs(eye.x-8709)<30&&Math.abs(eye.z-8312)<30;
+  if(trailCycle!=(yard?2:1))return;
   if(!yard&&(Math.abs(eye.x-8365)>82||Math.abs(eye.z-8400)>62))return;
   var world=MinecraftClient.getInstance().world;
   var buf=c.consumers().getBuffer(RenderLayer.getEntityTranslucent(SNOW));

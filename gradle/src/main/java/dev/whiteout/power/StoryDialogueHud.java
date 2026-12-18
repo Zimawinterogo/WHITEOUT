@@ -18,6 +18,7 @@ import java.util.List;
 public final class StoryDialogueHud {
  private static final ArrayDeque<Entry> QUEUE=new ArrayDeque<>();
  private static Entry current;
+ static boolean busy(){return current!=null||!QUEUE.isEmpty();}
  private static DialogueScreen display;
  private static MinecraftClient owner;
  private static int remaining;

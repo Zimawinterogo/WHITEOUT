@@ -13,6 +13,13 @@ public class LoopPolicyTest {
   check(m.find(),"нет поля "+key);return Integer.parseInt(m.group(1));
  }
  public static void main(String[] args)throws Exception{
+  for(int c=1;c<=10;c++){
+   int x=8320+(c-1)%3*384,z=8320+(c-1)/3*384;
+   check(LoopPolicy.overflow(c,x,z+105)<0,"exit corridor");
+   check(LoopPolicy.overflow(c,x+37,z+112)<0,"brick workshop");
+   check(LoopPolicy.overflow(c,x+126,z)>0,"east edge");
+   check((LoopPolicy.overflow(c,x,z+120)<0)==(c==10),"final extension");
+  }
   check(!LoopPolicy.bypassRoute(false,true,true),"creative participant must commit crossings");
   check(!LoopPolicy.bypassRoute(false,false,true),"survival participant must pass gates");
   check(LoopPolicy.bypassRoute(true,false,true),"spectator inspection");

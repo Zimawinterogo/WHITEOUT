@@ -45,10 +45,11 @@ public final class LakeStoryClient {
    new net.minecraft.client.option.KeyBinding("key.whiteout.story_history",net.minecraft.client.util.InputUtil.Type.KEYSYM,
     org.lwjgl.glfw.GLFW.GLFW_KEY_J,"category.whiteout"));
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
+   StoryVoice.readPage(mc);
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
   });
-  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
+  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.player==null||mc.world==null){clear();return;}
    if(mc.isPaused()||current.isEmpty())return;
@@ -65,7 +66,8 @@ public final class LakeStoryClient {
    if(mc.currentScreen==null)drawGoal(ctx,mc,(ticks+lastDelta)/20.0);
   });
  }
- private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==12){StoryDialogueHud.clearScript("whiteout_signal");return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
+ private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}
+  if(packet.kind()==12){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
   MinecraftClient mc=MinecraftClient.getInstance();
   if(packet.kind()==4 && mc.player!=null){
    String[] parts=packet.text().split("\n",2);
@@ -81,7 +83,7 @@ public final class LakeStoryClient {
   if(packet.kind()==LakeStoryPackets.RESET){
    // Deduplication belongs to one run, not to the client's entire connection.
    seenDialogues.clear();notifyReset();
-   clear();SignalDirector.stop();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();
+   clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();
    if(mc.currentScreen instanceof EndTitle||mc.currentScreen instanceof SignalCard||mc.currentScreen instanceof FoldedNote||mc.currentScreen instanceof NarrativeHistoryScreen)mc.setScreen(null);
    return;
   }

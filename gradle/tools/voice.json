@@ -1,0 +1,1472 @@
+[
+  {
+    "id": "lake_11_thermos",
+    "text": "Блин, термос. Обещал же сегодня занести.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_11_thermos.ogg",
+    "status": "missing",
+    "text_hash": "5cf21758890cea2bfc8e20913f0eb5f13b14289f21569f44cf53d3366bf64585"
+  },
+  {
+    "id": "lake_12_tracks",
+    "text": "Следы… Левую ногу тащил. Уходят за лесопилку. Если потороплюсь, догоню.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_12_tracks.ogg",
+    "status": "missing",
+    "text_hash": "ed33f042afb69e961e290bfee5de1e537e5131ac0faa09cffc0dfd94f26f3956"
+  },
+  {
+    "id": "lake_01_arrival",
+    "text": "Холодина, блин. Надеюсь, он дома.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_01_arrival.ogg",
+    "status": "missing",
+    "text_hash": "c9dfe85297ae92a1b24ee7391f5d3b32439c70d12b788c1e43588ea66b9109e5"
+  },
+  {
+    "id": "lake_02_locked_door",
+    "text": "Опять заело?.. Даже не щёлкает. Пойду гляну, что там с генератором.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_02_locked_door.ogg",
+    "status": "missing",
+    "text_hash": "07e88d93f25af0f7ffd455f41dce301945fa5f77c53b21275aa03655ef7a3084"
+  },
+  {
+    "id": "lake_03_found_generator",
+    "text": "Вот же… Может, просто бензин кончился?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_03_found_generator.ogg",
+    "status": "missing",
+    "text_hash": "5c47b594e531c7509b48239eabe0c83fa9ec8a86b373eaae6581f4ca3299d4fa"
+  },
+  {
+    "id": "lake_04_failed_start",
+    "text": "Да чтоб тебя. Даже не схватывает.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_04_failed_start.ogg",
+    "status": "missing",
+    "text_hash": "746bee98f586782122bb7fd8116a94b8ce822f1514a550f6dff68840ed06646c"
+  },
+  {
+    "id": "lake_05_to_sawmill",
+    "text": "На лесопилке вроде был запасной. Блин, опять через этот снег.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_05_to_sawmill.ogg",
+    "status": "missing",
+    "text_hash": "a2bd3db63276447238f935c52872c66bf5294a5712e0b1afa00a8dba6c85ef24"
+  },
+  {
+    "id": "lake_06_sawmill_arrival",
+    "text": "Света нет и здесь…",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_06_sawmill_arrival.ogg",
+    "status": "missing",
+    "text_hash": "517299c4e4e4ad8331561ba1d6e747a8bf5f7900f43cec914bb17913afea74e0"
+  },
+  {
+    "id": "lake_07_brick_room",
+    "text": "Надо найти резервный генератор. А вот и ключ на бочке… «Генераторная».",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_07_brick_room.ogg",
+    "status": "missing",
+    "text_hash": "05e0be9da4e1c20d2d1204dc368b62a5d66c5c8d304ad46b80583b4186ae5f86"
+  },
+  {
+    "id": "lake_08_reserve_started",
+    "text": "Завёлся. Теперь к рыбаку.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_08_reserve_started.ogg",
+    "status": "missing",
+    "text_hash": "b359dc6395db0e0e4d3b009ae677eb3ccea769930d76d078e85de46496c5ced9"
+  },
+  {
+    "id": "lake_09_decayed_house",
+    "text": "Какого хрена… Я вчера тут был. Пол был целый.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_09_decayed_house.ogg",
+    "status": "missing",
+    "text_hash": "47ae01c3676dfa45cc8e609c64c11a1250a1b657e8e1a812c3ddd4d53f9a773b"
+  },
+  {
+    "id": "lake_10_glass_finale",
+    "text": "Стекло… Наверху! Эй, ты там?",
+    "character": "Я",
+    "emotion": "тревога",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/lake_10_glass_finale.ogg",
+    "status": "missing",
+    "text_hash": "3f6477b67801f746c76859ca219708a405a6488077cf4aa6ccd7b531ad6d3b59"
+  },
+  {
+    "id": "signal_35325cd8c4336eb0",
+    "text": "У калитки опять эта борозда. Кто-то тащил ногу.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "2",
+    "audio_path": "sounds/story/signal_35325cd8c4336eb0.ogg",
+    "status": "missing",
+    "text_hash": "35325cd8c4336eb01c30840689d4f2031241f1e85029a3fb55f72bb49051157d"
+  },
+  {
+    "id": "signal_f8928507f96f23ff",
+    "text": "Слышишь?.. В доме.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "2",
+    "audio_path": "sounds/story/signal_f8928507f96f23ff.ogg",
+    "status": "missing",
+    "text_hash": "f8928507f96f23ff48bd39ddab65ee088a47631310da9078d7c492e3dd0e43e1"
+  },
+  {
+    "id": "signal_b4ad5d2a8fc6ec0e",
+    "text": "За стеной ровно гудят станки. На проходной есть вызов смены.",
+    "character": "Цех",
+    "emotion": "сдержанно",
+    "cycle_or_event": "3",
+    "audio_path": "sounds/story/signal_b4ad5d2a8fc6ec0e.ogg",
+    "status": "missing",
+    "text_hash": "b4ad5d2a8fc6ec0e9ca78dacd26c0c64e1e70092b9937ef8399f56f3a63a13ee"
+  },
+  {
+    "id": "signal_806bebd47cffb577",
+    "text": "Последний вызов • вчера, 21:54",
+    "character": "Проходная",
+    "emotion": "сдержанно",
+    "cycle_or_event": "3",
+    "audio_path": "sounds/story/signal_806bebd47cffb577.ogg",
+    "status": "missing",
+    "text_hash": "806bebd47cffb577fd84737a7eaabc43a716231bea362b3589de0941d4da87ab"
+  },
+  {
+    "id": "signal_5df42ad534fbd1a4",
+    "text": "На столе развёрнута карта. У двери висит запасная куртка Ильи.",
+    "character": "Лесничество",
+    "emotion": "сдержанно",
+    "cycle_or_event": "4",
+    "audio_path": "sounds/story/signal_5df42ad534fbd1a4.ogg",
+    "status": "missing",
+    "text_hash": "5df42ad534fbd1a442eacc4b767b2b46cd1cb77897512775fa55c2896e563945"
+  },
+  {
+    "id": "signal_ffe1b7cf80305705",
+    "text": "18:40. Мост замело. Если к ночи не расчистят, пойдём по старой линии. 22:10. Запустил ретранслятор. Слышу себя с задержкой в три секунды.",
+    "character": "Журнал Ильи",
+    "emotion": "сдержанно",
+    "cycle_or_event": "4",
+    "audio_path": "sounds/story/signal_ffe1b7cf80305705.ogg",
+    "status": "missing",
+    "text_hash": "ffe1b7cf80305705ef1f078dafb16ce3045bce05e73bfdaad0c68233ae032ab4"
+  },
+  {
+    "id": "signal_91a6c1154deffab7",
+    "text": "Илья? Приём. Я у тебя.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "4",
+    "audio_path": "sounds/story/signal_91a6c1154deffab7.ogg",
+    "status": "missing",
+    "text_hash": "91a6c1154deffab726e9be0c424f167734c022f77ce87a6df0c44b6501498cb4"
+  },
+  {
+    "id": "signal_4bd028b4575a3370",
+    "text": "Вон там, под третьей лампой… Кто это?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "5",
+    "audio_path": "sounds/story/signal_4bd028b4575a3370.ogg",
+    "status": "missing",
+    "text_hash": "4bd028b4575a3370bbb0f24905b378c67291333a30e9f1a334c8023129783a55"
+  },
+  {
+    "id": "signal_1fcdd3dbd7175e26",
+    "text": "Добрался. Под вышкой хоть ветер потише.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "5",
+    "audio_path": "sounds/story/signal_1fcdd3dbd7175e26.ogg",
+    "status": "missing",
+    "text_hash": "1fcdd3dbd7175e26057a7b215726d6b23df01757f7f37bd19831fa56cbd29f88"
+  },
+  {
+    "id": "signal_cddb78d537c64546",
+    "text": "Окно целое.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "6",
+    "audio_path": "sounds/story/signal_cddb78d537c64546.ogg",
+    "status": "missing",
+    "text_hash": "cddb78d537c64546901bce487d989356f89795ee324751e522cc996b88cf5355"
+  },
+  {
+    "id": "signal_9f75a37091997273",
+    "text": "Вчера ещё здесь сидели. Он всё ворчал, что чай остывает.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "6",
+    "audio_path": "sounds/story/signal_9f75a37091997273.ogg",
+    "status": "missing",
+    "text_hash": "9f75a370919972739c7843de7c393f30c632f41b2d31ee60fe2df25e3b46329b"
+  },
+  {
+    "id": "signal_5170ac680f9d187c",
+    "text": "Стекло звенит. Окно осталось целым.",
+    "character": "Дом",
+    "emotion": "сдержанно",
+    "cycle_or_event": "6",
+    "audio_path": "sounds/story/signal_5170ac680f9d187c.ogg",
+    "status": "missing",
+    "text_hash": "5170ac680f9d187c8ea43c0b29e8945cd639acb356dfd42defa63530b9c32203"
+  },
+  {
+    "id": "signal_03e0b399dd77cfaf",
+    "text": "Илья и сюда всё притащил. Знал, что кто-нибудь замёрзнет.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "7",
+    "audio_path": "sounds/story/signal_03e0b399dd77cfaf.ogg",
+    "status": "missing",
+    "text_hash": "03e0b399dd77cfaf93effcf46b119703b8a1f6ae8246458958e6d6eed28ad9d3"
+  },
+  {
+    "id": "signal_f38e8a328cc88f30",
+    "text": "Перед выходом отключить передачу на станции. По одному — через ближнюю калитку. Идёте вдвоём — каждый держит выход другому.",
+    "character": "Памятка",
+    "emotion": "сдержанно",
+    "cycle_or_event": "7",
+    "audio_path": "sounds/story/signal_f38e8a328cc88f30.ogg",
+    "status": "missing",
+    "text_hash": "f38e8a328cc88f306fecf8603ce9a411373a75a232c6aa99ca6fde751be48bd9"
+  },
+  {
+    "id": "signal_8d07103d21796f56",
+    "text": "За спиной хрустит снег.",
+    "character": "В лесу",
+    "emotion": "сдержанно",
+    "cycle_or_event": "8",
+    "audio_path": "sounds/story/signal_8d07103d21796f56.ogg",
+    "status": "missing",
+    "text_hash": "8d07103d21796f562737bd4a031b3e490e611bd5a0678e5a3f89b59963c4a748"
+  },
+  {
+    "id": "signal_9e27729ca968cef8",
+    "text": "Дверь захлопнулась. Снова слышно ветер.",
+    "character": "Станция",
+    "emotion": "сдержанно",
+    "cycle_or_event": "8",
+    "audio_path": "sounds/story/signal_9e27729ca968cef8.ogg",
+    "status": "missing",
+    "text_hash": "9e27729ca968cef8d3cfc562a6b7ffa6c95641a58efe503c7cc6e4a8cb473759"
+  },
+  {
+    "id": "signal_9ef560c500b1f6eb",
+    "text": "Это записи. Каждая лампа — отдельный вызов. Оно всю дорогу нас слушало.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "9",
+    "audio_path": "sounds/story/signal_9ef560c500b1f6eb.ogg",
+    "status": "missing",
+    "text_hash": "9ef560c500b1f6eb09e46a5a18944cf36abe5e4c41b79cad1e28a7c4f775e6ad"
+  },
+  {
+    "id": "signal_f5ba27b8e9e0ebf1",
+    "text": "ПЕРЕДАЧА ВЫКЛ. Питание калиток в норме.",
+    "character": "Станция",
+    "emotion": "сдержанно",
+    "cycle_or_event": "9",
+    "audio_path": "sounds/story/signal_f5ba27b8e9e0ebf1.ogg",
+    "status": "missing",
+    "text_hash": "f5ba27b8e9e0ebf1f9be562d82b0657c562193c7eb081e9279c775b01ccc95a3"
+  },
+  {
+    "id": "signal_8ff8781427b8c0b2",
+    "text": "Да он же совсем рядом был.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "9",
+    "audio_path": "sounds/story/signal_8ff8781427b8c0b2.ogg",
+    "status": "missing",
+    "text_hash": "8ff8781427b8c0b205a2dc92c959ecba650aa5beb089c7d55d91b87444227003"
+  },
+  {
+    "id": "signal_812e13345cbd4546",
+    "text": "Обе створки закрыты. Под стеклом видны тяги общего привода.",
+    "character": "Выезд",
+    "emotion": "сдержанно",
+    "cycle_or_event": "10",
+    "audio_path": "sounds/story/signal_812e13345cbd4546.ogg",
+    "status": "missing",
+    "text_hash": "812e13345cbd45467c1462903bda1bb4ef494dfadb4c20d581906924b21f4556"
+  },
+  {
+    "id": "04_a",
+    "text": "На дисплее — вчерашняя отметка прибытия напарника в 22:10.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/04_a.ogg",
+    "status": "missing",
+    "text_hash": "811c49021d8047e7b8bc07d9596ca79010c80abf6450d75eeab1bd5af62a267f"
+  },
+  {
+    "id": "04_b",
+    "text": "У двух пропусков номер 17. Совпадают и надрыв, и сломанный зубец прищепки.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/04_b.ogg",
+    "status": "missing",
+    "text_hash": "4eb50321720621355271444a398d7929923862fa2af53d638c896171ea5fcf69"
+  },
+  {
+    "id": "06_a",
+    "text": "На посту видна фигура в одежде напарника. Дом и пост разделяет тропа.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/06_a.ogg",
+    "status": "missing",
+    "text_hash": "2bb978d691e424059692c3cc684d4d317fa6c29066bf4d48ace068c695649316"
+  },
+  {
+    "id": "06_b",
+    "text": "Крупинка в осколке совпадает с крупинкой внутри целого стекла.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/06_b.ogg",
+    "status": "missing",
+    "text_hash": "f98074838416a4c1f799d44996cbfe867272fba76fe49911754686f80cbf3d11"
+  },
+  {
+    "id": "07_b",
+    "text": "Рычаг старой модели повторил движение через три секунды.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/07_b.ogg",
+    "status": "missing",
+    "text_hash": "f37f6312d2c552ab43e3a376d2aa957b49159c6c18d14d54b67020324864fd09"
+  },
+  {
+    "id": "09_a",
+    "text": "Дисплей одновременно отмечает присутствие напарника у станции и за дверью.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/09_a.ogg",
+    "status": "missing",
+    "text_hash": "48b1dd5eb7c28cbb7a5c133081a910d87654b8878bc6bf997dbcfe945636143a"
+  },
+  {
+    "id": "09_b",
+    "text": "Индикатор: «Передача отключена». Через три секунды вторая строка: «Передача отключена». Лампы не загорелись.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/09_b.ogg",
+    "status": "missing",
+    "text_hash": "64b892722821c4406ea5f13de6080f5bdea633fbcf2e6a979d87f09c3ad15f35"
+  },
+  {
+    "id": "10_a",
+    "text": "Из пустой двери спросили: «А кого ты тогда видишь?»",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/10_a.ogg",
+    "status": "missing",
+    "text_hash": "a566bb124796ad1ddc6a63cceb74423cdb84e5bd2313ecbb6200ab71ac3b0242"
+  },
+  {
+    "id": "10_b",
+    "text": "Рядом с полосой на стекле через три секунды появилась такая же.",
+    "character": "Журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "clue",
+    "audio_path": "sounds/story/10_b.ogg",
+    "status": "missing",
+    "text_hash": "21ee1f2290ff7869f5d507b5d00c1d1b810d077b460f854b777187eb671eb4e9"
+  },
+  {
+    "id": "signal_fd44aaaafea2ca19",
+    "text": "В насечках застряла красная нитка. От крыльца по снегу тянется борозда.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "1",
+    "audio_path": "sounds/story/signal_fd44aaaafea2ca19.ogg",
+    "status": "missing",
+    "text_hash": "fd44aaaafea2ca19a2491582f2d52a9af7b58e7e6a245314430efd2c2ca0a999"
+  },
+  {
+    "id": "signal_a01d4a6a098e13a4",
+    "text": "Под камнем натянут провод. Отсюда он уходит к проходной лесопилки.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "2",
+    "audio_path": "sounds/story/signal_a01d4a6a098e13a4.ogg",
+    "status": "missing",
+    "text_hash": "a01d4a6a098e13a49b40af43402606abcbaae3188f786603b85d54f271f012bd"
+  },
+  {
+    "id": "signal_97d3da9fe4ee7abf",
+    "text": "На вызов никто не ответил. А вот в кирпичном корпусе что-то щёлкнуло.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "2",
+    "audio_path": "sounds/story/signal_97d3da9fe4ee7abf.ogg",
+    "status": "missing",
+    "text_hash": "97d3da9fe4ee7abfb299cf87f0e046d922ab43a787aced4b16370271e255165d"
+  },
+  {
+    "id": "signal_13948e7892b72ae9",
+    "text": "Под обручем бочки — обрывок красной нити. За штабелем снова видны следы.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "2",
+    "audio_path": "sounds/story/signal_13948e7892b72ae9.ogg",
+    "status": "missing",
+    "text_hash": "13948e7892b72ae9268c82b9cc02448b7c175db5fbf2a9fdea1140c1f4404cbf"
+  },
+  {
+    "id": "signal_b7cc0a659f0323e7",
+    "text": "Слова повторились с той же паузой. Это запись. Откуда идёт сигнал?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "3",
+    "audio_path": "sounds/story/signal_b7cc0a659f0323e7.ogg",
+    "status": "missing",
+    "text_hash": "b7cc0a659f0323e7b890848e7e947dc060940fa39205cf0e11a42fc9116e200a"
+  },
+  {
+    "id": "signal_12fb067c220503bc",
+    "text": "На клемме выбито «Лесничество». На линии ещё кто-то есть.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "3",
+    "audio_path": "sounds/story/signal_12fb067c220503bc.ogg",
+    "status": "missing",
+    "text_hash": "12fb067c220503bce62f6c9c8d020afe87346d0052cdf189bc063dad7ec4641f"
+  },
+  {
+    "id": "signal_08ba7060e728487b",
+    "text": "На втором канале слышно только ветер и позвякивание металла. С поста.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "4",
+    "audio_path": "sounds/story/signal_08ba7060e728487b.ogg",
+    "status": "missing",
+    "text_hash": "08ba7060e728487bce627d012bf2d63911fcc54daeb1ae7568a05a1ef31828b4"
+  },
+  {
+    "id": "signal_6984963476d33587",
+    "text": "Медная табличка затёрта у белой полосы. Такие же метки были на столбах.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "4",
+    "audio_path": "sounds/story/signal_6984963476d33587.ogg",
+    "status": "missing",
+    "text_hash": "6984963476d33587230d7813a1b7e29880b389c29388bbdaf1a4712835833fb1"
+  },
+  {
+    "id": "signal_de800a06e8c0fa5b",
+    "text": "Корпус гудит. Кто-то оставил включённым прожектор наверху.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "5",
+    "audio_path": "sounds/story/signal_de800a06e8c0fa5b.ogg",
+    "status": "missing",
+    "text_hash": "de800a06e8c0fa5bed50cc01d8e249c1dd47523b42d88ab86e79d5dbfa4028c6"
+  },
+  {
+    "id": "signal_080719f7eb9551fe",
+    "text": "Оба поста смотрят на один дом. Стрелка на схеме указывает за мост.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "5",
+    "audio_path": "sounds/story/signal_080719f7eb9551fe.ogg",
+    "status": "missing",
+    "text_hash": "080719f7eb9551feece7e60480825a709a7bab82705347009a9a3f77e15ff40b"
+  },
+  {
+    "id": "signal_191b3a95708ce4a5",
+    "text": "Луч до моста не добивает. Придётся пройти к дальнему посту.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "5",
+    "audio_path": "sounds/story/signal_191b3a95708ce4a5.ogg",
+    "status": "missing",
+    "text_hash": "191b3a95708ce4a50745b3b98cef7f7b5542cc439a9f6af575ea53e2d9c0ce08"
+  },
+  {
+    "id": "signal_a6c2fe1986c22135",
+    "text": "Снова красная шерсть. На этот раз она зажата в креплении.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "6",
+    "audio_path": "sounds/story/signal_a6c2fe1986c22135.ogg",
+    "status": "missing",
+    "text_hash": "a6c2fe1986c2213536f2492f4fbc99842a5dcb04d97dc3084c9f2246d93ebded"
+  },
+  {
+    "id": "signal_3cd365919b800471",
+    "text": "Под крышкой щитка схема двух створок. Такой привод я видел в лесничестве.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "6",
+    "audio_path": "sounds/story/signal_3cd365919b800471.ogg",
+    "status": "missing",
+    "text_hash": "3cd365919b800471964180d9b24fbcabbcdbacd46f22367cc2aaa1266d4ad5b3"
+  },
+  {
+    "id": "signal_e71105e18d545c46",
+    "text": "У двух створок один фиксатор. Пока на линии голос, механизм слушает его, а не нас.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "7",
+    "audio_path": "sounds/story/signal_e71105e18d545c46.ogg",
+    "status": "missing",
+    "text_hash": "e71105e18d545c46430e0801d12bda11cfc401cf52bc6d3a66a73ad29094cd39"
+  },
+  {
+    "id": "signal_d67f533a1e8dfca3",
+    "text": "Три коротких гудка. Станция всё ещё передаёт. Надо добраться до неё.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "7",
+    "audio_path": "sounds/story/signal_d67f533a1e8dfca3.ogg",
+    "status": "missing",
+    "text_hash": "d67f533a1e8dfca3e8741dcdcfc7056c61f3ad9a4f9eecd173b0d6d7e3a0d8de"
+  },
+  {
+    "id": "signal_92f572e6c0708487",
+    "text": "На пластине три канала. Возле каждого — время моего прохода через лес.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "8",
+    "audio_path": "sounds/story/signal_92f572e6c0708487.ogg",
+    "status": "missing",
+    "text_hash": "92f572e6c070848705ab5ebb217454e5022c911a979086348e073c0830ecdad8"
+  },
+  {
+    "id": "signal_79faaaa3e870502c",
+    "text": "Каждый раз, когда я вхожу, запись начинается заново. И каждый раз слышно ещё один шаг.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "8",
+    "audio_path": "sounds/story/signal_79faaaa3e870502c.ogg",
+    "status": "missing",
+    "text_hash": "79faaaa3e870502ca6d1775ae0298dda76fecb8e7dbc0b1971e9c047e9a41b76"
+  },
+  {
+    "id": "signal_07190b38700ef0c5",
+    "text": "Счётчик обнулился. Если вернусь сюда, услышу, кто вошёл следом.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "8",
+    "audio_path": "sounds/story/signal_07190b38700ef0c5.ogg",
+    "status": "missing",
+    "text_hash": "07190b38700ef0c5fcee9b392d54d34b893065e3c4f851128e2d206f338d6d5b"
+  },
+  {
+    "id": "signal_8d10c2886332f0ea",
+    "text": "Под медной пластиной паз. Фиксатор подходит. Теперь можно освободить одну тягу.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "9",
+    "audio_path": "sounds/story/signal_8d10c2886332f0ea.ogg",
+    "status": "missing",
+    "text_hash": "8d10c2886332f0ea826a7d02805c8119150c3d71ed576337f0f8a8bfee1d6312"
+  },
+  {
+    "id": "signal_62aaebbda64db9b5",
+    "text": "Передача оборвалась. Стук остался. Он доносится со стороны выхода.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "9",
+    "audio_path": "sounds/story/signal_62aaebbda64db9b5.ogg",
+    "status": "missing",
+    "text_hash": "62aaebbda64db9b51562ac11e6ae5189bf253246704df15bb7e78a445cfabbe1"
+  },
+  {
+    "id": "signal_bffe34f946d0aba7",
+    "text": "Фиксатор встал на место. Если отпущу тягу, вторая дверь захлопнется.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "10",
+    "audio_path": "sounds/story/signal_bffe34f946d0aba7.ogg",
+    "status": "missing",
+    "text_hash": "bffe34f946d0aba7a5fdf8f4ce5547d21328031d740292e82c4596cd7d27926d"
+  },
+  {
+    "id": "signal_9a132fbaf8b54e01",
+    "text": "По ту сторону на стекле проступает ладонь. Точно как на станции. Слышишь меня?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "10",
+    "audio_path": "sounds/story/signal_9a132fbaf8b54e01.ogg",
+    "status": "missing",
+    "text_hash": "9a132fbaf8b54e01259e080e3138b166fa46dfd7a5a80f4110c975ecd8b386ba"
+  },
+  {
+    "id": "signal_3544c4240c77cdb4",
+    "text": "Я отпустил вторую тягу. За дверью всё ещё стучат. Теперь уже с той стороны.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_3544c4240c77cdb4.ogg",
+    "status": "missing",
+    "text_hash": "3544c4240c77cdb4ce4b02d7fcbd4483d512b446fd0cf75b7e88d8ef6048c522"
+  },
+  {
+    "id": "signal_f7ba57382a9de5d1",
+    "text": "Рассвет. Впервые дорога не вернула меня домой. Только следы идут впереди.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_f7ba57382a9de5d1.ogg",
+    "status": "missing",
+    "text_hash": "f7ba57382a9de5d18ac6d54d2d799881e00b52b552d4f57c851138e73d72f8f4"
+  },
+  {
+    "id": "signal_1eef1d4c6296a838",
+    "text": "Я держал дверь, пока шаги не стихли. А потом снова услышал свой голос из дома.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_1eef1d4c6296a838.ogg",
+    "status": "missing",
+    "text_hash": "1eef1d4c6296a838741e0e017c6d1dbc8ba6a4045d944be9fd15c631ea655ad1"
+  },
+  {
+    "id": "signal_88c44e6811fde510",
+    "text": "Я же его с собой забрал.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_88c44e6811fde510.ogg",
+    "status": "missing",
+    "text_hash": "88c44e6811fde5107c88ea5072b057e2049405605985ca8e9b8ce261c6f1df53"
+  },
+  {
+    "id": "signal_205233e0d63fb10f",
+    "text": "Илья, я у проходной. Открой.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_205233e0d63fb10f.ogg",
+    "status": "missing",
+    "text_hash": "205233e0d63fb10fe1947c639163a494ecb79a76a9c419d82c030e3abe7540b4"
+  },
+  {
+    "id": "signal_095c15793f9a205e",
+    "text": "Я у тебя.",
+    "character": "Из коридора",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_095c15793f9a205e.ogg",
+    "status": "missing",
+    "text_hash": "095c15793f9a205e8b322a6e5814738150e7678d88c8b5aba0d5f49b6da5b252"
+  },
+  {
+    "id": "signal_c0ded82b6f75fcbf",
+    "text": "Я здесь.",
+    "character": "Из коридора",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_c0ded82b6f75fcbf.ogg",
+    "status": "missing",
+    "text_hash": "c0ded82b6f75fcbfcc082519670227776ed6451dcef2f0262c271a9090f9e19a"
+  },
+  {
+    "id": "signal_18407bf4f4323736",
+    "text": "Оно вышло со мной?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_18407bf4f4323736.ogg",
+    "status": "missing",
+    "text_hash": "18407bf4f432373677ac965add5c3de4326308dc06cc39bd7a19f3f4820f158c"
+  },
+  {
+    "id": "signal_efcafbb2cb7cda0a",
+    "text": "23:05. Увёл смену по старой линии. Отметил столбы белым. Один отстал. Вернусь за ним. Компас оставил в бочке у входа.",
+    "character": "Журнал Ильи",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_efcafbb2cb7cda0a.ogg",
+    "status": "missing",
+    "text_hash": "efcafbb2cb7cda0aef374a43129c00e2263a312a38c7fa7b10536c3268080015"
+  },
+  {
+    "id": "signal_d87e56287fe99496",
+    "text": "Два рычага, два гнезда. Пока держишь рычаг, открыта соседняя створка. Рядом можно проверить вызов.",
+    "character": "На стене",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_d87e56287fe99496.ogg",
+    "status": "missing",
+    "text_hash": "d87e56287fe994961ad7b8128e841f8716d47f7ac40eb93fab5a38901cd86f46"
+  },
+  {
+    "id": "signal_76cb3026e978c8ce",
+    "text": "Термос-то я ему сегодня так и не отдал.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_76cb3026e978c8ce.ogg",
+    "status": "missing",
+    "text_hash": "76cb3026e978c8ce4234ea120dd2e205563211dc929eb34960140614e3100a18"
+  },
+  {
+    "id": "signal_c00b57b5a2fc1b45",
+    "text": "Обещал же…",
+    "character": "Телевизор",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_c00b57b5a2fc1b45.ogg",
+    "status": "missing",
+    "text_hash": "c00b57b5a2fc1b45bead54a70f7fe46a5651fb40b00033c2f608280b0bd59d09"
+  },
+  {
+    "id": "signal_db5f68c4407befbc",
+    "text": "Открой.",
+    "character": "Телевизор",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_db5f68c4407befbc.ogg",
+    "status": "missing",
+    "text_hash": "db5f68c4407befbc662ce586bc5d9854d30f8cf683f7c6baf966c370e8966d59"
+  },
+  {
+    "id": "signal_068cb9f854d92959",
+    "text": "Передача отключена.",
+    "character": "Индикатор",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_068cb9f854d92959.ogg",
+    "status": "missing",
+    "text_hash": "068cb9f854d92959e2280e326998657c14b7b55d653ea8d3ae811389e7c5dfe0"
+  },
+  {
+    "id": "signal_d788c12e379c0fe7",
+    "text": "На стекле оттаял след ладони. Под ним борозда от левой ноги. На полу лежит фиксатор.",
+    "character": "Под дверью",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_d788c12e379c0fe7.ogg",
+    "status": "missing",
+    "text_hash": "d788c12e379c0fe7830ae34f3205e5a394d2c33856324449d60a1afef7ee59b8"
+  },
+  {
+    "id": "signal_ff523f3ec9fd6a7f",
+    "text": "Если это ты… я всё-таки пришёл.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_ff523f3ec9fd6a7f.ogg",
+    "status": "missing",
+    "text_hash": "ff523f3ec9fd6a7f5de6e98449e40c23dd41274b1614b51cf8238d4c042149d1"
+  },
+  {
+    "id": "signal_eac657d38000940a",
+    "text": "Рычажок по ту сторону стекла качнулся.",
+    "character": "Боковая дверь",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_eac657d38000940a.ogg",
+    "status": "missing",
+    "text_hash": "eac657d38000940ac6d4d6ca1b498dabd4a060871879861c62c35cbe733509b1"
+  },
+  {
+    "id": "signal_bf66303349e976e0",
+    "text": "Ты меня слышишь?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_bf66303349e976e0.ogg",
+    "status": "missing",
+    "text_hash": "bf66303349e976e0c2fe02e79bbef07b5108de35266e72aefc9bb90713c64da8"
+  },
+  {
+    "id": "signal_fe5e6378ffd95466",
+    "text": "Стой… Калитка скрипнула ещё раз. Внутри дома.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_fe5e6378ffd95466.ogg",
+    "status": "missing",
+    "text_hash": "fe5e6378ffd95466cd016e40f7d133351d0caad70d32f775f2bd21ebc008df33"
+  },
+  {
+    "id": "signal_744f24bc5a0d4eaa",
+    "text": "Я остановился. А в доме кто-то ещё идёт.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_744f24bc5a0d4eaa.ogg",
+    "status": "missing",
+    "text_hash": "744f24bc5a0d4eaacbb7122c7a0fc2aa91d0d531e1229bc60c6bbbd81ad128a7"
+  },
+  {
+    "id": "signal_f15fb138200bfb1e",
+    "text": "Лесопилка заработала. Может, там знают, где рыбак. Пойду по дороге за штабелем.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_f15fb138200bfb1e.ogg",
+    "status": "missing",
+    "text_hash": "f15fb138200bfb1e195a13c29e7a5729b8b358c2a18d9bbeb5e5245113fb30c4"
+  },
+  {
+    "id": "signal_ce306b0f4c68507b",
+    "text": "Куртка была точь-в-точь моя…",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_ce306b0f4c68507b.ogg",
+    "status": "missing",
+    "text_hash": "ce306b0f4c68507bef7813de4be8b1ed81cecca9bab93e22e9f641c7f4bf099a"
+  },
+  {
+    "id": "signal_4fa3e9b730230286",
+    "text": "Полоса света снова скользит по забору.",
+    "character": "За окном",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_4fa3e9b730230286.ogg",
+    "status": "missing",
+    "text_hash": "4fa3e9b73023028601ea1e17b8e57445f3bce31dde81bb037b18b322482c9213"
+  },
+  {
+    "id": "signal_1d643b2f75b37ccb",
+    "text": "Да беги ты, беги!",
+    "character": "Я",
+    "emotion": "тревога",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_1d643b2f75b37ccb.ogg",
+    "status": "missing",
+    "text_hash": "1d643b2f75b37ccba0547a10ebaaca1010f35bbec1187f2529597c302d06bcae"
+  },
+  {
+    "id": "signal_15ad353b42e3abbd",
+    "text": "Давай, ноги, давайте…",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_15ad353b42e3abbd.ogg",
+    "status": "missing",
+    "text_hash": "15ad353b42e3abbdeb6c40aa59f43f20a56490469cc0fb4cac974a2e10317244"
+  },
+  {
+    "id": "signal_cac84f4c00993b4a",
+    "text": "Не успел. Попробую ещё раз с центрального.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_cac84f4c00993b4a.ogg",
+    "status": "missing",
+    "text_hash": "cac84f4c00993b4acc97d3d77cd5543bf5e2271de1a5ad4961d64fbfd2f4128e"
+  },
+  {
+    "id": "signal_67dd72a5798f028f",
+    "text": "Потише. Я тебя и так слышу.",
+    "character": "Из-за двери",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_67dd72a5798f028f.ogg",
+    "status": "missing",
+    "text_hash": "67dd72a5798f028f4d61df0d9889944ada2baebb84a13d9d399a4ecaa0f0e286"
+  },
+  {
+    "id": "signal_8b9bce6891f8fbcd",
+    "text": "Загорелась. Теперь можно вызвать смену.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_8b9bce6891f8fbcd.ogg",
+    "status": "missing",
+    "text_hash": "8b9bce6891f8fbcdf3b7ef7be206f3cab84bdf99b6d07be754d6653dc58f7861"
+  },
+  {
+    "id": "signal_0cc479d384c5a526",
+    "text": "Ага. С моей стороны открывается чужая калитка.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_0cc479d384c5a526.ogg",
+    "status": "missing",
+    "text_hash": "0cc479d384c5a526b12aee8481ba9452f786c7291c5ab2c1baebc2781d1818b8"
+  },
+  {
+    "id": "signal_fc00fea2c8c1db7e",
+    "text": "За углём пустая обёртка. У входа в дом под камнем может остаться ещё еда.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "detour",
+    "audio_path": "sounds/story/signal_fc00fea2c8c1db7e.ogg",
+    "status": "missing",
+    "text_hash": "fc00fea2c8c1db7e8649c1caa6d26fd3280c22e04c7e68be8940a8ddca08d234"
+  },
+  {
+    "id": "signal_c39c9e78f77f5b49",
+    "text": "На крышке отпечаток шестерни. У основания вышки был такой же знак.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "detour",
+    "audio_path": "sounds/story/signal_c39c9e78f77f5b49.ogg",
+    "status": "missing",
+    "text_hash": "c39c9e78f77f5b49d09c2fa4fd57bc59ec01c00b8b8d53110f08bb9df8d0590e"
+  },
+  {
+    "id": "signal_924f2f03b4c48036",
+    "text": "Смена оставляла паёк в кирпичном корпусе. Если успею, загляну в бочку.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "detour",
+    "audio_path": "sounds/story/signal_924f2f03b4c48036.ogg",
+    "status": "missing",
+    "text_hash": "924f2f03b4c48036030bfbb76ae1122c2c949080805379504aeb19bd1b56a5a0"
+  },
+  {
+    "id": "signal_0e4749de352fd466",
+    "text": "Нашёл запас смены. Хоть до следующего поста хватит.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "detour",
+    "audio_path": "sounds/story/signal_0e4749de352fd466.ogg",
+    "status": "missing",
+    "text_hash": "0e4749de352fd46633f8301dacf8310850cd2854085e13c56ac09524a7014064"
+  },
+  {
+    "id": "signal_fec1fcf14b059632",
+    "text": "Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_fec1fcf14b059632.ogg",
+    "status": "missing",
+    "text_hash": "fec1fcf14b059632d7b3c0908171da996c78a58190c7b0d9dbed8830715673c9"
+  },
+  {
+    "id": "signal_e521365c1b9590b7",
+    "text": "Стрелка крутится… Стой. Кажется, она ведёт дальше.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_e521365c1b9590b7.ogg",
+    "status": "missing",
+    "text_hash": "e521365c1b9590b7424a6806856943f4c65bc8d4f48a71ff1cff17f7eec53a59"
+  },
+  {
+    "id": "signal_6df8a97db710293d",
+    "text": "В луче видна рама. За стеклом на секунду мелькнул рукав.",
+    "character": "Прожектор",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_6df8a97db710293d.ogg",
+    "status": "missing",
+    "text_hash": "6df8a97db710293d0a07bb3138983ec1cfb04c71b42f3fd04174ed7e67a04610"
+  },
+  {
+    "id": "signal_38515279b9d1b006",
+    "text": "Погоди… Я же шёл прямо. Как я опять оказался у своего дома?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_38515279b9d1b006.ogg",
+    "status": "missing",
+    "text_hash": "38515279b9d1b00650d386c3fc88e4a219cdcf8a5d37d38e5dfb12a9df8eb62f"
+  },
+  {
+    "id": "signal_7e69ac4cfcf0018c",
+    "text": "Блядь. Только не оборачивайся.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_7e69ac4cfcf0018c.ogg",
+    "status": "missing",
+    "text_hash": "7e69ac4cfcf0018ca01d8916700480bad5dd7c3758b0af5591a6941114a8bbef"
+  },
+  {
+    "id": "signal_b19e422253ff8e69",
+    "text": "На столе одна чашка. Рядом с сахарницей лежит вторая ложка.",
+    "character": "Стол",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_b19e422253ff8e69.ogg",
+    "status": "missing",
+    "text_hash": "b19e422253ff8e69805f31fa7b5bac828a4945aa6d476b620f7b0000c05db796"
+  },
+  {
+    "id": "signal_ffb954a540ac81c3",
+    "text": "Я у проходной.",
+    "character": "За деревьями",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_ffb954a540ac81c3.ogg",
+    "status": "missing",
+    "text_hash": "ffb954a540ac81c3e82fc73cf8b54f41ed62afd45b47752e0e47c8471a59902a"
+  },
+  {
+    "id": "signal_7a950274d09600ed",
+    "text": "А кого ты тогда видишь?",
+    "character": "Из-за двери",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_7a950274d09600ed.ogg",
+    "status": "missing",
+    "text_hash": "7a950274d09600ed7efc49caad9a39c49df0d238f3932b7049ea2de535121fff"
+  },
+  {
+    "id": "signal_a32bce76f868d463",
+    "text": "Я его минут десять назад своими руками завёл. А тут одни шпильки.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_a32bce76f868d463.ogg",
+    "status": "missing",
+    "text_hash": "a32bce76f868d463422298332e8c637a69234b43c2eea8557473764d80a4cf0d"
+  },
+  {
+    "id": "signal_e27d7a9f2e848a0e",
+    "text": "Илья всегда запасное держал. Даже если сам без ничего оставался.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_e27d7a9f2e848a0e.ogg",
+    "status": "missing",
+    "text_hash": "e27d7a9f2e848a0eeedae1c1fb4bf9ba7e2ca9736b6c204e92405c4dfe343a53"
+  },
+  {
+    "id": "signal_29c1581ef1f0fa46",
+    "text": "Это он мне зимой зашивал. Я их у него и оставил.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_29c1581ef1f0fa46.ogg",
+    "status": "missing",
+    "text_hash": "29c1581ef1f0fa46c77bda79961666619c9fe191e48839ad9d095ffcc841fba5"
+  },
+  {
+    "id": "signal_0d1e862cf9a7146b",
+    "text": "Левый сапог. На подошве две полосы от скобы. Такие же на снегу.",
+    "character": "Личный журнал",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_0d1e862cf9a7146b.ogg",
+    "status": "missing",
+    "text_hash": "0d1e862cf9a7146b055f763ac34ef74ac4d5dcefdfdc2911eea593421b32d34c"
+  },
+  {
+    "id": "signal_a403d9e25bf7605b",
+    "text": "Включён свет у входа.",
+    "character": "Станция",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_a403d9e25bf7605b.ogg",
+    "status": "missing",
+    "text_hash": "a403d9e25bf7605bf652c928759a30ed9af2238a8749dd9ea01d2545ad8f731f"
+  },
+  {
+    "id": "signal_69db48c96187b8c9",
+    "text": "Илья… ты на проходной? Приём.",
+    "character": "Из динамика",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_69db48c96187b8c9.ogg",
+    "status": "missing",
+    "text_hash": "69db48c96187b8c9aaa2274d0ccfc2ae7244143dfef9b0851cfe93cc44881fe5"
+  },
+  {
+    "id": "signal_021f1612c6908b2c",
+    "text": "Чей это голос? Доносится со стороны лесопилки.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "signal",
+    "audio_path": "sounds/story/signal_021f1612c6908b2c.ogg",
+    "status": "missing",
+    "text_hash": "021f1612c6908b2cef20fd385922647c63d44d720e1651043bf11013ea9c984f"
+  },
+  {
+    "id": "signal_d5294ac61424d00c",
+    "text": "Ужин остался у котла. Ищи бочку с углём слева от дороги.",
+    "character": "Записка",
+    "emotion": "сдержанно",
+    "cycle_or_event": "cache",
+    "audio_path": "sounds/story/signal_d5294ac61424d00c.ogg",
+    "status": "missing",
+    "text_hash": "d5294ac61424d00c7d8d12b214ab6ead3e7da8d3087104c8b2089211773ce701"
+  },
+  {
+    "id": "signal_aaca180a1c0558c0",
+    "text": "Запасной предохранитель спрятал у цеха. Бочка у восточной стены.",
+    "character": "Записка",
+    "emotion": "сдержанно",
+    "cycle_or_event": "cache",
+    "audio_path": "sounds/story/signal_aaca180a1c0558c0.ogg",
+    "status": "missing",
+    "text_hash": "aaca180a1c0558c0dd3a16e809f69d11d9e9ed3fca630b81f2a1a65e3b44ab8c"
+  },
+  {
+    "id": "book_7_1",
+    "text": "Общий привод. Центральный рычаг даёт восемь секунд. За это время нажми соседний. Откроется створка напротив.",
+    "character": "Книга",
+    "emotion": "сдержанно",
+    "cycle_or_event": "book",
+    "audio_path": "sounds/story/book_7_1.ogg",
+    "status": "missing",
+    "text_hash": "8d52868aee6e93b01f5a9087fd07904c0cb1d9174fd8541aa508430791c61073"
+  },
+  {
+    "id": "book_7_2",
+    "text": "Сначала заглуши передачу на станции. Пока горят три лампы, привод принимает чужие команды. Один фиксатор удержит только одну дверь.",
+    "character": "Книга",
+    "emotion": "сдержанно",
+    "cycle_or_event": "book",
+    "audio_path": "sounds/story/book_7_2.ogg",
+    "status": "missing",
+    "text_hash": "ebf87fe406923266bee74ceadd3120fe4f189e8b6b36f3089ac55e14ed85ee4a"
+  },
+  {
+    "id": "signal_c116fbdb016406f6",
+    "text": "Я ещё не разобрался, куда пропал рыбак.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_c116fbdb016406f6.ogg",
+    "status": "missing",
+    "text_hash": "c116fbdb016406f65b76f29e7f4be3764e79c0c5f917da8426f55f84c6c3ac8e"
+  },
+  {
+    "id": "signal_2b814d6f1d6aea5b",
+    "text": "Надо закончить осмотр. На дороге ещё слышны шаги.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_2b814d6f1d6aea5b.ogg",
+    "status": "missing",
+    "text_hash": "2b814d6f1d6aea5bd71997cf53ff953bb64d542c346a3a806952a02a2660318f"
+  },
+  {
+    "id": "signal_c91b6d2230630c4a",
+    "text": "Я так и не выяснил, откуда этот голос.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_c91b6d2230630c4a.ogg",
+    "status": "missing",
+    "text_hash": "c91b6d2230630c4afafadd2f03319357da35641fa28abbf19f39e1e67e723c73"
+  },
+  {
+    "id": "signal_126be29c5bb31f19",
+    "text": "Надо дождаться ответа по рации.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_126be29c5bb31f19.ogg",
+    "status": "missing",
+    "text_hash": "126be29c5bb31f19f1e09f9d87a49e463a131ed121357188210fc57c80e20f8c"
+  },
+  {
+    "id": "signal_fc0f012b759c8456",
+    "text": "До поста я так и не добрался.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_fc0f012b759c8456.ogg",
+    "status": "missing",
+    "text_hash": "fc0f012b759c845611fd829d3acc8bbb60a1a8be8b43d704566418836f0a8c5d"
+  },
+  {
+    "id": "signal_74655697db3ed2f2",
+    "text": "Что там было в окне? Надо проверить.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_74655697db3ed2f2.ogg",
+    "status": "missing",
+    "text_hash": "74655697db3ed2f2a988bed1e3cde21c1a50728c62636672fb84bc0b089ce5cf"
+  },
+  {
+    "id": "signal_f38a1f53fcf56b34",
+    "text": "Сначала разберусь с приводом калиток.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_f38a1f53fcf56b34.ogg",
+    "status": "missing",
+    "text_hash": "f38a1f53fcf56b34651243a735c17ce131bd29afcb134771db54233e416ffcaa"
+  },
+  {
+    "id": "signal_34e626eab262388f",
+    "text": "Здесь меня догонят. Надо укрыться на станции.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_34e626eab262388f.ogg",
+    "status": "missing",
+    "text_hash": "34e626eab262388feab92e477f491023050f973728e0e29889ec13e8ed871511"
+  },
+  {
+    "id": "signal_46988a675d8042bd",
+    "text": "На станции ещё остались следы.",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_46988a675d8042bd.ogg",
+    "status": "missing",
+    "text_hash": "46988a675d8042bd2239de1fc579d0dbaabfbb2b92ebb6181d088eb8b461dfad"
+  },
+  {
+    "id": "signal_2a8cf28fc4e0f825",
+    "text": "Осмотреть медную метку под окном",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_2a8cf28fc4e0f825.ogg",
+    "status": "missing",
+    "text_hash": "2a8cf28fc4e0f8254c75d729ef8a8be4525e677610f495345cff4c4b298b5dc5"
+  },
+  {
+    "id": "signal_65cdbefda92c3bfc",
+    "text": "Найти источник стука у забора",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_65cdbefda92c3bfc.ogg",
+    "status": "missing",
+    "text_hash": "65cdbefda92c3bfc55c208ba50c15042f56b648e0843eef5cf8ebcc2836bd3c8"
+  },
+  {
+    "id": "signal_784c62c2e1479810",
+    "text": "Выяснить, кто включил станки",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_784c62c2e1479810.ogg",
+    "status": "missing",
+    "text_hash": "784c62c2e147981079190c4247069ff6d3493a536afd18b7f2695244b3faecaf"
+  },
+  {
+    "id": "signal_ecff9b561a760a91",
+    "text": "Обыскать кирпичный корпус",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_ecff9b561a760a91.ogg",
+    "status": "missing",
+    "text_hash": "ecff9b561a760a91924637a7e6f4f86d0b255c1b36fb4c90fccd78e1b4b207f8"
+  },
+  {
+    "id": "signal_82f945ac2ed7b7df",
+    "text": "Проверить, повторится ли голос",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_82f945ac2ed7b7df.ogg",
+    "status": "missing",
+    "text_hash": "82f945ac2ed7b7df44a8a01abd6d05bec325c511567fa8142a375e605f660fcd"
+  },
+  {
+    "id": "signal_9c0ff6417f008a43",
+    "text": "Проследить кабель за проходной",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_9c0ff6417f008a43.ogg",
+    "status": "missing",
+    "text_hash": "9c0ff6417f008a43fe5b20dcb92e00cec4c8ee0a33428ec73040a7e3d0e0a976"
+  },
+  {
+    "id": "signal_31e501984c9c9feb",
+    "text": "Сравнить каналы на соседнем рычаге",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_31e501984c9c9feb.ogg",
+    "status": "missing",
+    "text_hash": "31e501984c9c9feb940a510b0e33ec68235f6fc73e1124a1dcfa9c16ca5cfe14"
+  },
+  {
+    "id": "signal_fdc4c920869fa420",
+    "text": "Найти на стенде маршрут смены",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_fdc4c920869fa420.ogg",
+    "status": "missing",
+    "text_hash": "fdc4c920869fa42074fbd3e2a203a6603dfa9535290d8d4d2c6ee394eff4583d"
+  },
+  {
+    "id": "signal_fa993b2677855aca",
+    "text": "Осмотреть основание вышки",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_fa993b2677855aca.ogg",
+    "status": "missing",
+    "text_hash": "fa993b2677855aca221fb57745b5ec4962df4b64bbb28a17bfe35403526734bc"
+  },
+  {
+    "id": "signal_98b71d6c83fa3f0e",
+    "text": "Найти медную схему под вышкой",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_98b71d6c83fa3f0e.ogg",
+    "status": "missing",
+    "text_hash": "98b71d6c83fa3f0e0fc4e71a20fb1b89a0fe47e63fae2ab43e7b19a9cd773c3f"
+  },
+  {
+    "id": "signal_e2554d0ade5a69a4",
+    "text": "Проверить прожектор на посту",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_e2554d0ade5a69a4.ogg",
+    "status": "missing",
+    "text_hash": "e2554d0ade5a69a4bd43e893bc584b9724c23322fa7deefeae3e387e01a17f0c"
+  },
+  {
+    "id": "signal_992a97bd34889059",
+    "text": "Найти у крыльца след рукава",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_992a97bd34889059.ogg",
+    "status": "missing",
+    "text_hash": "992a97bd348890597a5aa21f394417940a6138b3c29037080580a00c0a028665"
+  },
+  {
+    "id": "signal_daacd75c79ca7317",
+    "text": "Куда ведёт провод за домом?",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_daacd75c79ca7317.ogg",
+    "status": "missing",
+    "text_hash": "daacd75c79ca73171d249ba18473300bbcca58aec93942a1dcdb08ccfe7fbc16"
+  },
+  {
+    "id": "signal_e9c503e4803c24e6",
+    "text": "Сверить схему с табличкой в мастерской",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_e9c503e4803c24e6.ogg",
+    "status": "missing",
+    "text_hash": "e9c503e4803c24e6410931b59406a9e14bd9a145a25cc7a66bc96f40715e9e29"
+  },
+  {
+    "id": "signal_6e17496151765e82",
+    "text": "Проверить линию вызова",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_6e17496151765e82.ogg",
+    "status": "missing",
+    "text_hash": "6e17496151765e82550fee744f080a50019ea55709eeb9787e846068697b5e68"
+  },
+  {
+    "id": "signal_0b07169dff35d116",
+    "text": "Выяснить назначение станции",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_0b07169dff35d116.ogg",
+    "status": "missing",
+    "text_hash": "0b07169dff35d11647de59e5c83aa4e8d0b21bbe60dfea8022e8ef515ffb9680"
+  },
+  {
+    "id": "signal_c2096984c7e8cb63",
+    "text": "Найти журнал передач в зале",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_c2096984c7e8cb63.ogg",
+    "status": "missing",
+    "text_hash": "c2096984c7e8cb638257c4e28a64d22dec931f2a08f21017ac312439edaf75d0"
+  },
+  {
+    "id": "signal_6068c300b4c6e599",
+    "text": "Найти пульт записи",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_6068c300b4c6e599.ogg",
+    "status": "missing",
+    "text_hash": "6068c300b4c6e599f898b42407d60fdfbbe62e67921c77b50397b13ff3feda63"
+  },
+  {
+    "id": "signal_4a6074fb67aba7c5",
+    "text": "Сопоставить отпечаток с меткой в зале",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_4a6074fb67aba7c5.ogg",
+    "status": "missing",
+    "text_hash": "4a6074fb67aba7c5e060cf8e7ba519b574bb118cfece188b5d88f01beb8cbcad"
+  },
+  {
+    "id": "signal_537ab6efcfab9a11",
+    "text": "Проверить тишину в эфире",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_537ab6efcfab9a11.ogg",
+    "status": "missing",
+    "text_hash": "537ab6efcfab9a1181b43a8b9cce346b67325be25b057305f3e2ef3a8bb3030b"
+  },
+  {
+    "id": "signal_c006ead2f8e8af43",
+    "text": "Найти гнездо фиксатора у выхода",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_c006ead2f8e8af43.ogg",
+    "status": "missing",
+    "text_hash": "c006ead2f8e8af43519e39bc7d96a75fa91017c71412a6ae4d7a0814155c90c8"
+  },
+  {
+    "id": "signal_49563df5c8f53c4c",
+    "text": "Осмотреть стекло между створками",
+    "character": "Я",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reminder",
+    "audio_path": "sounds/story/signal_49563df5c8f53c4c.ogg",
+    "status": "missing",
+    "text_hash": "49563df5c8f53c4cde98486939bb731baa2a9e1f796d5465b194235575dc9439"
+  },
+  {
+    "id": "signal_8a7404dbb9fb166a",
+    "text": "Я здесь. Дверь придержу.",
+    "character": "Напарник",
+    "emotion": "сдержанно",
+    "cycle_or_event": "reply",
+    "audio_path": "sounds/story/signal_8a7404dbb9fb166a.ogg",
+    "status": "missing",
+    "text_hash": "8a7404dbb9fb166a038b5c738face4f1a113c65a29c3dfedb82ab12af9a2ffb0"
+  }
+]
