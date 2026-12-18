@@ -12,7 +12,7 @@ import net.minecraft.util.math.*;
 public final class MomentView {
  static int cycle,mask,turn,until;
  static boolean second,power,thaw,hung;
- static void clear(){cycle=mask=until=0;}
+ static void clear(){cycle=mask=until=0;props.clear();}
  static boolean seen(Moment m){return (mask&(1<<m.ordinal()))!=0;}
  static void receive(String data){
   String[] a=data.split(" ");
@@ -24,7 +24,8 @@ public final class MomentView {
   if(cycle!=10||thaw)return 1;
   var p=MinecraftClient.getInstance().player;
   if(p==null)return 1;
-  return MathHelper.clamp((float)(p.getPos().distanceTo(new Vec3d(8331.5,71,9422.5))-2)/8,0,1);
+  double dx=p.getX()-8331.5,dy=p.getY()-71.0,dz=p.getZ()-9422.5;
+  return MathHelper.clamp((float)(Math.sqrt(dx*dx+dy*dy+dz*dz)-2.0)/8.0f,0f,1f);
  }
  private static int lightAt(WorldRenderContext c,double wx,double wy,double wz){
   var world=c.world();
@@ -100,7 +101,8 @@ public final class MomentView {
     custom(c,8292.93,73.36,8343.5,1.0f,-35f,MomentPropModels::bootPair);
     custom(c,8328.5,74.26,8395.5,1.15f,30f,MomentPropModels::hookKey);
     if(!seen(Moment.OTHER))prop(c,Items.PAPER,8415.5,73.25,8382.87,.5f);
-    for(int i=0;i<3;i++)if(seen(Moment.SIGNAL)||((MinecraftClient.getInstance().world.getTime()%100)-15*i+100)%100<35)
+    long wt=c.world()==null?0L:c.world().getTime();
+    for(int i=0;i<3;i++)if(seen(Moment.SIGNAL)||((wt%100)-15*i+100)%100<35)
      custom(c,8327.15,74.36,8392.5+i,1.1f,0f,MomentPropModels::lantern);
    }
    case 7 -> {
