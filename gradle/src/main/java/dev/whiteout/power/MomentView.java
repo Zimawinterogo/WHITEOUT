@@ -26,20 +26,36 @@ public final class MomentView {
   if(p==null)return 1;
   return MathHelper.clamp((float)(p.getPos().distanceTo(new Vec3d(8331.5,71,9422.5))-2)/8,0,1);
  }
- private static void phone(WorldRenderContext c){
-  var mc=MinecraftClient.getInstance();
-  var offset=new Vec3d(8719.5,74,8774.5).subtract(c.camera().getPos());
-  if(offset.lengthSquared()>900)return;
+ private static int lightAt(WorldRenderContext c,double wx,double wy,double wz){
+  var world=c.world();
+  if(world==null)return LightmapTextureManager.MAX_LIGHT_COORDINATE;
+  return WorldRenderer.getLightmapCoordinates(world,BlockPos.ofFloored(wx,wy,wz));
+ }
+ private static void custom(WorldRenderContext c,double x,double y,double z,float size,float yawDeg,
+  CustomDraw draw){
+  double wx=x+(cycle-1)%3*384,wz=z+(cycle-1)/3*384;
+  var offset=new Vec3d(wx,y,wz).subtract(c.camera().getPos());
+  if(offset.lengthSquared()>48*48||c.consumers()==null)return;
   var m=c.matrixStack();
-  double shift=hung?.33:0;
-  double[][] pieces={{0,0,0,.64,.19,.49},{0,.19,.08,.48,.1,.26},
-   {shift,.29,-.05,.13,.1,.65},{shift,.21,-.32,.22,.14,.18},{shift,.21,.22,.22,.14,.18}};
-  for(var v:pieces){
-   m.push();m.translate(offset.x+v[0]-v[3]/2,offset.y+v[1],offset.z+v[2]-v[5]/2);
-   m.scale((float)v[3],(float)v[4],(float)v[5]);
-   mc.getBlockRenderManager().renderBlockAsEntity(net.minecraft.block.Blocks.POLISHED_BLACKSTONE.getDefaultState(),m,c.consumers(),0xd000d0,OverlayTexture.DEFAULT_UV);
-   m.pop();
-  }
+  m.push();
+  m.translate(offset.x,offset.y,offset.z);
+  if(yawDeg!=0f)m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yawDeg));
+  if(size!=1f)m.scale(size,size,size);
+  draw.render(m,c.consumers(),lightAt(c,wx,y,wz));
+  m.pop();
+ }
+ @FunctionalInterface
+ private interface CustomDraw{
+  void render(net.minecraft.client.util.math.MatrixStack m,VertexConsumerProvider consumers,int light);
+ }
+ private static void phone(WorldRenderContext c){
+  var offset=new Vec3d(8719.5,74,8774.5).subtract(c.camera().getPos());
+  if(offset.lengthSquared()>900||c.consumers()==null)return;
+  var m=c.matrixStack();
+  m.push();
+  m.translate(offset.x,offset.y,offset.z);
+  MomentPropModels.phone(m,c.consumers(),lightAt(c,8719.5,74,8774.5),hung);
+  m.pop();
  }
  private static final java.util.Map<Item,ItemStack> props=new java.util.HashMap<>();
  private static void prop(WorldRenderContext c,Item item,double x,double y,double z,float size){
@@ -55,18 +71,18 @@ public final class MomentView {
  }
  static void render(WorldRenderContext c){
   if(cycle<1||cycle>10)return;
-  if(cycle>=2)prop(c,Items.CHEST,8304.5,73.52,8310.83,.53f);
-  if(cycle>=4)prop(c,Items.DAYLIGHT_DETECTOR,8408.5,73.07,8382.7,.64f);
+  if(cycle>=2)custom(c,8304.5,73.38,8310.83,1.05f,0f,MomentPropModels::exchangeBox);
+  if(cycle>=4)custom(c,8408.5,73.02,8382.7,1.0f,0f,(m,v,l)->MomentPropModels.chessboard(m,v,l,turn));
   switch(cycle){
-   case 1 -> {if(!seen(Moment.ROD))prop(c,Items.FISHING_ROD,8409.5,72.35,8382.5,.86f);}
+   case 1 -> {if(!seen(Moment.ROD))custom(c,8409.5,72.05,8382.5,1.0f,22f,MomentPropModels::fishingRod);}
    case 2 -> {
-    prop(c,Items.FLOWER_POT,8316.17,73.17,8306.12,.38f);
-    prop(c,Items.FLOWER_POT,8316.15,73.17,8306.87,.38f);
-    if(!second)prop(c,Items.LANTERN,8316.6,73.85,8306.7,.53f);
+    custom(c,8316.17,73.08,8306.12,1.0f,15f,MomentPropModels::mug);
+    custom(c,8316.15,73.08,8306.87,1.0f,-28f,MomentPropModels::mug);
+    if(!second)custom(c,8316.6,73.68,8306.7,1.05f,0f,MomentPropModels::lantern);
    }
    case 3 -> {
-    prop(c,Items.WRITABLE_BOOK,8387.4,73.35,8420.96,.55f);
-    prop(c,Items.LEATHER_CHESTPLATE,8356.5,73.48,8432.5,.87f);
+    custom(c,8387.4,73.28,8420.96,1.1f,-12f,MomentPropModels::fieldJournal);
+    custom(c,8356.5,73.38,8432.5,1.1f,8f,MomentPropModels::workerJacket);
     if(!seen(Moment.HALF))prop(c,Items.PAPER,8355.6,72.47,8435.5,.48f);
    }
    case 4 -> {
@@ -77,24 +93,26 @@ public final class MomentView {
    case 5 -> {
     prop(c,Items.LEVER,8356.5,73.3,8432.5,.73f);
     phone(c);
-    if(power&&!hung)prop(c,Items.LEATHER_HELMET,8333.5,74.38,8395.6,.7f);
+    if(power&&!hung)custom(c,8333.5,74.26,8395.6,1.05f,-15f,MomentPropModels::hardHat);
    }
    case 6 -> {
-    prop(c,Items.LEATHER_BOOTS,8287.5,74.3,8345.97,.56f);
-    prop(c,Items.LEATHER_BOOTS,8292.93,73.5,8343.5,.56f);
-    prop(c,Items.TRIPWIRE_HOOK,8328.5,74.3,8395.5,.57f);
+    custom(c,8287.5,74.16,8345.97,1.0f,20f,MomentPropModels::bootPair);
+    custom(c,8292.93,73.36,8343.5,1.0f,-35f,MomentPropModels::bootPair);
+    custom(c,8328.5,74.26,8395.5,1.15f,30f,MomentPropModels::hookKey);
     if(!seen(Moment.OTHER))prop(c,Items.PAPER,8415.5,73.25,8382.87,.5f);
     for(int i=0;i<3;i++)if(seen(Moment.SIGNAL)||((MinecraftClient.getInstance().world.getTime()%100)-15*i+100)%100<35)
-     prop(c,Items.LANTERN,8327.15,74.52,8392.5+i,.58f);
+     custom(c,8327.15,74.36,8392.5+i,1.1f,0f,MomentPropModels::lantern);
    }
    case 7 -> {
     prop(c,Items.MAP,8316.4,73.5,8306.96,.56f);
-    prop(c,seen(Moment.CUP)?Items.FLOWER_POT:Items.BOOK,8305.5,73,8304.5,.45f);
-    prop(c,seen(Moment.BOOK)?Items.BOOK:Items.FLOWER_POT,8306.5,73,8302.5,.45f);
+    if(seen(Moment.CUP))custom(c,8305.5,72.92,8304.5,1.0f,10f,MomentPropModels::mug);
+    else custom(c,8305.5,72.92,8304.5,1.0f,18f,MomentPropModels::fieldJournal);
+    if(seen(Moment.BOOK))custom(c,8306.5,72.92,8302.5,1.0f,-14f,MomentPropModels::fieldJournal);
+    else custom(c,8306.5,72.92,8302.5,1.0f,-20f,MomentPropModels::mug);
    }
    case 8 -> prop(c,Items.AMETHYST_SHARD,8329.16,74.18,8388.9,.24f);
    case 9 -> {
-    prop(c,Items.LANTERN,8290.5,75.7,8339.7,.92f);
+    custom(c,8290.5,75.45,8339.7,1.4f,0f,MomentPropModels::lantern);
     prop(c,Items.BOWL,8293.5,74.25,8345.5,.55f);
    }
    case 10 -> prop(c,thaw?Items.CHEST:Items.WHITE_CANDLE,8331.5,71.45,8270.5,.9f);
