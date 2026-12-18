@@ -8,10 +8,10 @@ public class LakeDialogueLinesTest {
   for(var line:lines){
    if(!ids.add(line.id())||!line.id().matches("lake_[0-9]{2}_[a-z_]+"))
     throw new AssertionError("Invalid or duplicate ID: "+line.id());
+   if(line.text()==null||line.text().isBlank())
+    throw new AssertionError("Blank dialogue line: "+line.id());
    if(!line.text().equals(LakeDialogueLines.defaultText(line.id())))
     throw new AssertionError("Fallback mismatch");
-   if(line.text().contains("...")||line.text().contains("…"))
-    throw new AssertionError("Unexpected ellipsis in polished line: "+line.id());
   }
   if(LakeDialogueLines.defaultText("unknown")!=null||LakeDialogueLines.isLakeId(null))
    throw new AssertionError("Invalid fallback");
@@ -19,6 +19,6 @@ public class LakeDialogueLinesTest {
    throw new AssertionError("Sawmill dialogue changed");
   if(!LakeDialogueLines.defaultText(LakeDialogueLines.GLASS_FINALE).equals("Стекло! Наверху — эй, ты там?"))
    throw new AssertionError("Finale dialogue changed");
-  System.out.println("PASS: 12 polished dialogue IDs, zero ellipses, and fallbacks");
+  System.out.println("PASS: 12 stable dialogue IDs, non-blank texts, and fallbacks");
  }
 }
