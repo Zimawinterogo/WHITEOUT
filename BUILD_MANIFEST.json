@@ -1,0 +1,32 @@
+{
+  "project": "WHITEOUT",
+  "releaseStatus": "CANDIDATE_NOT_VERIFIED_IN_GAME",
+  "minecraft": "1.21.1",
+  "java": ">=21",
+  "fabricLoader": ">=0.18.4",
+  "fabricApi": ">=0.116.17+1.21.1",
+  "components": {
+    "whiteout": {
+      "id": "whiteout",
+      "version": "3.26.0",
+      "sha256": "RUN_BUILD_SCRIPT_TO_POPULATE"
+    },
+    "echo": {
+      "id": "whiteout_echo",
+      "version": "1.4.0",
+      "requires": "whiteout >=3.18.1",
+      "sha256": "RUN_BUILD_SCRIPT_TO_POPULATE"
+    }
+  },
+  "excludedBuilderMods": [
+    "Axiom",
+    "WorldEdit",
+    "Litematica",
+    "MaLiLib"
+  ],
+  "reviewOptionalMods": [
+    "AmbientSounds",
+    "sound-physics-remastered",
+    "SimpleRPC"
+  ]
+}
