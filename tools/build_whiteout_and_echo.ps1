@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 
 function Resolve-Jdk21([string]$Requested) {
     if ($Requested -and (Test-Path (Join-Path $Requested "bin\javac.exe"))) { return $Requested }
-    if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\javac.exe"))) { return $env:JAVA_HOME }
+    if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\javac.exe")) -and (Test-Path (Join-Path $env:JAVA_HOME "release")) -and ([System.IO.File]::ReadAllText((Join-Path $env:JAVA_HOME "release")) -match 'JAVA_VERSION="21\.')) { return $env:JAVA_HOME }
     $candidates = @()
     foreach ($root in @("F:\Program Files\Java", "C:\Program Files\Java", "C:\Program Files\Eclipse Adoptium", "F:\Users\jabac\.jdks")) {
         if (Test-Path $root) {
@@ -81,7 +81,7 @@ try {
                 "tests\ZoneMusicContinuityTest.java",
                 "tests\DuoReliabilityPolicyTest.java"
             ) | Where-Object { Test-Path $_ }
-            if (Test-Path "src\main\java\dev\whiteout\power\SaveIntegrityPolicy.java") {
+            if ((Test-Path "src\main\java\dev\whiteout\power\SaveIntegrityPolicy.java") -and (Test-Path "tests\SaveIntegrityPolicyTest.java")) {
                 $sources += "src\main\java\dev\whiteout\power\SaveIntegrityPolicy.java"
                 $tests += "tests\SaveIntegrityPolicyTest.java"
             }

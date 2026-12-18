@@ -13,6 +13,11 @@ if ($InstanceName -eq "1.21.1" -or $InstanceName -match "(?i)^main$") {
 
 $instanceDir = Join-Path $PrismInstancesRoot $InstanceName
 $modsDir = Join-Path $instanceDir "minecraft\mods"
+$running = Get-CimInstance Win32_Process -Filter "Name='javaw.exe' OR Name='java.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match "minecraft|PrismLauncher|net\.fabricmc" }
+if ($running) {
+    throw "Minecraft appears to be running. Close it before rolling back."
+}
 $backupRoot = Join-Path $instanceDir "minecraft\mods_backups"
 if (-not (Test-Path $backupRoot)) { throw "No backups folder found at: $backupRoot" }
 
@@ -47,7 +52,7 @@ if (-not $Force) {
 # Save current JARs before rollback
 $preDir = Join-Path $backupRoot ("pre-rollback-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 New-Item -ItemType Directory -Force -Path $preDir | Out-Null
-foreach ($cur in (Get-ChildItem $modsDir -Include "Whiteout-*.jar","Echo-*.jar" -File -ErrorAction SilentlyContinue)) {
+foreach ($cur in (Get-ChildItem (Join-Path $modsDir "*") -Include "Whiteout-*.jar","Echo-*.jar" -File -ErrorAction SilentlyContinue)) {
     Copy-Item $cur.FullName (Join-Path $preDir $cur.Name) -Force
     Remove-Item $cur.FullName -Force
 }
