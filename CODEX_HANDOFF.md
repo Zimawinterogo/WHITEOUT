@@ -1,8 +1,10 @@
 # WHITEOUT — CODEX_HANDOFF (Integration Candidate)
 
 **Status:** TEST CANDIDATE ONLY (not a verified release).
-**Integration branch:** `feature/integration-candidate` (branched from `feature/solo-investigation` @ `4f3cf40`).
-**Updated:** 2026-12-18
+**Integration branch:** `fix/session01-stability` @ `c53a1a5` from V3 `7ae6689`.
+**Updated:** 2026-12-19
+
+Session 01 installed Whiteout 3.27.0 + Echo 1.4.0 in WHITEOUT-SOLO-Key. Use **ИГРАТЬ | Whiteout — Сигнал · 01** for the expanded route. The existing world uses legacy sites. Keep both separate. 55 regression tasks passed. Assisted SOLO reached the final choice and restarted. Verify live DUO crossing, generator minigame, credits, lobby and ice visibility next. Wait for the finished first plot before syncing post geometry. See docs/CURRENT_STATE.md for scope and limitations.
 
 ## Hard Invariants (Preserved)
 - `main` (`54a2e85`), `feature/solo-investigation` (`4f3cf40`), `feature/frosted-ui-test` (`4f3cf40`) were NOT modified.
