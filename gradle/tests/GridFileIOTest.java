@@ -16,6 +16,20 @@ public final class GridFileIOTest {
    check(original.contains("старый мир"),"unicode legacy save");
    GridFileIO.writeAtomic(save,"{\"generation\":2}");
    check(Files.readString(save).equals("{\"generation\":2}"),"update replaces full JSON");
+   if(System.getProperty("os.name").startsWith("Windows")){
+    // Reproduce a Windows reader that permits reads/writes but briefly prevents rename.
+    var reader=java.nio.channels.FileChannel.open(save,StandardOpenOption.READ,
+        com.sun.nio.file.ExtendedOpenOption.NOSHARE_DELETE);
+    var closer=Executors.newSingleThreadScheduledExecutor();
+    try(reader){
+     boolean denied=false;
+     try{GridFileIO.writeAtomic(save,"blocked");}catch(FileSystemException expected){denied=true;}
+     check(denied&&Files.readString(save).contains("generation"),"locked destination intact");
+     var done=closer.schedule(()->{reader.close();return true;},25,TimeUnit.MILLISECONDS);
+     GridFileIO.writeAtomic(save,"recovered");
+     check(done.get()&&Files.readString(save).equals("recovered"),"short reader lock recovered");
+    }finally{closer.shutdownNow();}
+   }
    Files.writeString(save,"{\"legacy\":true}");
    String preserved=Files.readString(save);
    // A directory cannot be replaced by a regular file; this must not erase the sibling save.

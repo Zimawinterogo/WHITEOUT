@@ -122,14 +122,7 @@ public final class LakeStory {
  private static void save(MinecraftServer server,State state){
   if(state==null||state.loadError!=null)return;
   try{
-   String json=JSON.toJson(state);
-   for(int attempt=0;;attempt++){
-    try{GridFileIO.writeAtomic(file(server),json);break;}
-    catch(java.nio.file.FileSystemException busy){
-     if(attempt>=4)throw busy;
-     java.util.concurrent.locks.LockSupport.parkNanos(10000000L*(attempt+1));
-    }
-   }
+   GridFileIO.writeAtomic(file(server),JSON.toJson(state));
   }
   catch(Exception ex){state.loadError=ex.toString();throw new IllegalStateException("Lake scene stopped: original save preserved",ex);}
  }

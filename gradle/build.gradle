@@ -3,7 +3,7 @@ import org.objectweb.asm.tree.*
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'whiteout-visual-refmap.json' } }
-version = '3.27.1'
+version = '3.27.2'
 group = 'dev.whiteout'
 base { archivesName = 'whiteout-power' }
 repositories { mavenCentral() }
@@ -680,7 +680,7 @@ def regressions = ['ShelterRestTest','CrisisCatalogTest','CrisisPhasesTest','Cri
  'GridStatePolicyTest','ForestCandidatePolicyTest','AuditRegressionTest','BuildingAtmosphereTest',
  'BackupLampPolicyTest','MultiNetworkRulesTest','SnapshotChunksTest','ZoneFolderOrderTest',
  'ZoneIdBatcherTest','ZoneBulkPolicyTest','ZoneMusicContinuityTest','GeneratorLifecycleTest','DiagnosticDataTest','LegacyPersistenceTest','GeneratorMeshTest','AuditHardeningTest','StoreSafetyTest','BackpackPolicyTest','BackpackSyncTest','BackpackModelTest','WeatherDepthTimingTest','LoopPolicyTest','InvestigationTest','MomentTest','SoloFinalePolicyTest','SoloReplayPolicyTest','NarrativeHistoryTest','ReplayRecoveryPolicyTest',
- 'SignalRouteTest','AccessibilityConfigTest','AtmosphereSoundPolicyTest','AutoDoorAndWindPolicyTest','DuoReliabilityPolicyTest','InteractionPromptPolicyTest','NavigationHintPolicyTest','SaveIntegrityPolicyTest','SurvivalBalancePolicyTest']
+ 'GridFileIOTest','SignalRouteTest','AccessibilityConfigTest','AtmosphereSoundPolicyTest','AutoDoorAndWindPolicyTest','DuoReliabilityPolicyTest','InteractionPromptPolicyTest','NavigationHintPolicyTest','SaveIntegrityPolicyTest','SurvivalBalancePolicyTest']
 tasks.register('compileRegressionTests', JavaCompile) {
  dependsOn 'classes'
  source regressions.collect { 'tests/'+it+'.java' }
