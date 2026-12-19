@@ -31,6 +31,7 @@ public final class Session02Lifecycle {
  private static final String WEATHER_FILE = "whiteout-weather-station.properties";
  private static final String WEATHER_OVERRIDES_FILE = "whiteout-weather-anomalies.txt";
  private static final String ANCHORS_FILE = "whiteout-session02-anchors.properties";
+ private static final String DIRECTOR_FILE = "whiteout-horror-director.properties";
 
  private static final Map<MinecraftServer, WeatherStationPolicy.State> WEATHER_STATES = new WeakHashMap<>();
  private static final Map<MinecraftServer, List<WeatherStationPolicy.AnomalySpec>> WEATHER_SPECS = new WeakHashMap<>();
@@ -55,7 +56,28 @@ public final class Session02Lifecycle {
 
  public static AudioHorrorDirectorPolicy.State directorState(MinecraftServer server) {
   if (server == null) return new AudioHorrorDirectorPolicy.State();
-  return DIRECTOR_STATES.computeIfAbsent(server, s -> new AudioHorrorDirectorPolicy.State());
+  return DIRECTOR_STATES.computeIfAbsent(server, Session02Lifecycle::loadDirector);
+ }
+
+ private static AudioHorrorDirectorPolicy.State loadDirector(MinecraftServer server) {
+  try {
+   Path p = worldFile(server, DIRECTOR_FILE);
+   if (Files.isRegularFile(p)) return AudioHorrorDirectorPolicy.State.deserialize(Files.readString(p));
+  } catch (Exception ex) {
+   System.err.println("[Whiteout HorrorDirector] Failed to load state: " + ex);
+  }
+  return new AudioHorrorDirectorPolicy.State();
+ }
+
+ public static void saveDirector(MinecraftServer server) {
+  if (server == null) return;
+  AudioHorrorDirectorPolicy.State s = DIRECTOR_STATES.get(server);
+  if (s == null) return;
+  try {
+   GridFileIO.writeAtomic(worldFile(server, DIRECTOR_FILE), s.serialize());
+  } catch (Exception ex) {
+   System.err.println("[Whiteout HorrorDirector] Failed to save state: " + ex);
+  }
  }
 
  private static WeatherStationPolicy.State loadWeather(MinecraftServer server) {
@@ -103,6 +125,7 @@ public final class Session02Lifecycle {
   weatherState(server);
   weatherSpecs(server);
   directorState(server);
+  CorrespondenceRuntime.onServerStarted(server);
  }
 
  private static final Map<MinecraftServer,Integer> bound=new WeakHashMap<>();
@@ -202,19 +225,30 @@ public final class Session02Lifecycle {
  }
 
  static boolean ambient(MinecraftServer server,ServerPlayerEntity player,int cycle){
+  return ambient(server,player,cycle,false);
+ }
+
+ static boolean ambient(MinecraftServer server,ServerPlayerEntity player,int cycle,boolean inDialogue){
   var world=server.getOverworld();
+  boolean noteRecent=CorrespondenceRuntime.noteRecentlyAnswered(server,world.getTime());
   var ctx=new AudioHorrorDirectorPolicy.Context(cycle,false,SignalStory.inLobby(server),ForestEffort.covered(player),
-    SignalStory.inFinale(server),world.getTime(),0);
+    SignalStory.inFinale(server),world.getTime(),0,inDialogue,noteRecent);
   var event=directorState(server).selectEvent(ctx,RANDOM.nextDouble());
   if(event.isEmpty())return false;
+  saveDirector(server);
   float level=AudioHorrorDirectorPolicy.effectiveIntensity(cycle,world.getTime());
   var at=player.getBlockPos().offset(player.getHorizontalFacing().getOpposite(),5);
   world.playSound(null,at,SoundEvent.of(PowerDevices.id(event.get().soundId())),SoundCategory.AMBIENT,
     Math.clamp(level*.42f,.12f,.36f),.9f+RANDOM.nextFloat()*.2f);
+  if(event.get().visualCue()){
+   int visualType=event.get().category()==AudioHorrorDirectorPolicy.Category.SILHOUETTE_DISTANT
+     ||event.get().category()==AudioHorrorDirectorPolicy.Category.BRIEF_ENTITY_GLIMPSE?5:4;
+   net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,new LakeStoryPackets.Story(18,Integer.toString(visualType)));
+  }
   return true;
  }
 
- /** Resets all Session 02 narrative/prop/audio states during replay or full restart. */
+ /** Resets all Session 02 & 03 narrative/prop/audio states during replay or full restart. */
  public static void reset(MinecraftServer server) {
   if (server == null) return;
   DeadFrequencyRuntime.reset(server);
@@ -223,6 +257,8 @@ public final class Session02Lifecycle {
   weatherState(server).reset();
   saveWeather(server);
   directorState(server).reset();
+  saveDirector(server);
+  CorrespondenceRuntime.reset(server);
  }
 
  /** Saves and releases per-server state maps on server shutdown. */
@@ -233,6 +269,8 @@ public final class Session02Lifecycle {
   TransformerNetworkRuntime.unload(server);
   DispatchOfficeRuntime.unload(server);
   saveWeather(server);
+  saveDirector(server);
+  CorrespondenceRuntime.unload(server);
   WEATHER_STATES.remove(server);
   WEATHER_SPECS.remove(server);
   DIRECTOR_STATES.remove(server);

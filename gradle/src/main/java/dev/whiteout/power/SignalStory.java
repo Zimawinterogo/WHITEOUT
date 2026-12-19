@@ -1101,6 +1101,7 @@ public final class SignalStory {
     memory(p,roleB(p)?"На полях мой почерк: «Спроси его про лодку».":"Моим почерком: «Я лодку не отвязывал».");
    int mask=0;
    for(var m:Moment.values())if(f.contains(m.name()))mask|=1<<m.ordinal();
+   if(!duo()&&sessionTwo())CorrespondenceRuntime.syncSideQuests(p,c,f);
    String view=c+" "+mask+" "+Moment.position(f,c)+" "+(duo()&&roleB(p))+" "+state.events.contains("side.power")+" "+f.contains("thaw")+" "+state.events.contains("side.hung");
    if(!view.equals(sideViews.put(p,view)))packet(p,14,view);
   }
@@ -1117,6 +1118,7 @@ public final class SignalStory {
   if(c==9&&state.events.contains("side.power"))setSwitch(new BlockPos(9058,74,9115),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
  }
  private int quietUntil,nextScare,lastScare=-1;
+ private final HintEscalationPolicy.State hintState=new HintEscalationPolicy.State();
  private static final int[] TENSION={0,0,1,2,2,3,4,0,3,4,0};
  private static final String[] READINGS={"","−12 °C. Ветер северный, 3 м/с.","−12 °C. Ветер северный, 3 м/с. Лента не сдвинулась.",
   "+18 °C. На стекле прибора иней.","Порывы до 23 м/с. Флюгер неподвижен.",
@@ -1200,7 +1202,7 @@ public final class SignalStory {
   int type=w.random.nextInt(level<2?2:level<3?4:7);
   if(type==lastScare)return;
   lastScare=type;
-  if(type!=4&&type!=5&&Session02Lifecycle.ambient(server,p,c))return;
+  if(type!=4&&type!=5&&Session02Lifecycle.ambient(server,p,c,server.getTicks()<quietUntil))return;
   var at=p.getBlockPos().offset(p.getHorizontalFacing().getOpposite(),5);
   if(type==4||type==5){packet(p,18,Integer.toString(type));return;}
   var effect=switch(type){
@@ -1270,7 +1272,15 @@ public final class SignalStory {
     }
    }
   }
-  state.clock++;delayed();moveActor();revealThreat();ambient();scare();var beats=SignalScript.beats(state.cycle);
+  state.clock++;delayed();moveActor();revealThreat();ambient();scare();
+  if(!duo()&&sessionTwo()){
+   int tier=hintState.tick(state.cycle,state.step,StoryPause.active(server),inLobby(server),inFinale(server),server.getTicks()<quietUntil);
+   if(tier>0){
+    String hint=HintEscalationPolicy.hintFor(state.cycle,state.step,tier);
+    if(!hint.isEmpty())for(var p:players())p.sendMessage(Text.literal("Подсказка: "+hint),true);
+   }
+  }
+  var beats=SignalScript.beats(state.cycle);
   if(state.step<beats.size()){
    var beat=beats.get(state.step);var target=point(state.cycle,beat.point());
    boolean together=(state.cycle==5||state.cycle==8)&&beat.point().equals("entry")||state.cycle==10;
@@ -1306,7 +1316,7 @@ public final class SignalStory {
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
-   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Иди по дороге к посту";
+   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Иди по дороге к следующему посту (конец участка)";
    if(trail()&&state.cycle==2&&state.step==1)goal="Открой калитку во дворе";
    if(needsPower()){pos=point(3,"breaker");goal="Включи автомат снаружи у входа в цех";}
    if(needsModel()){
@@ -1704,6 +1714,7 @@ public final class SignalStory {
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.clearSideBlocks(run.state.cycle);run.sideViews.clear();
   run.visibility.clear();run.observedCycle=0;run.hintCycle=-1;
+  run.hintState.reset();
   if(run.sessionTwo()){
    run.nextScare=run.lastScare=run.quietUntil=0;
    var door=new BlockPos(8236+768,72,8247+384);
@@ -1745,6 +1756,7 @@ public final class SignalStory {
   if(r!=null){r.visibility.clear();r.sideViews.clear();r.endTitles.clear();}
  }
  static void register(){
+  CorrespondenceRuntime.register();
   net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e,w)->{
    var r=RUNS.get(w.getServer());
    if(r!=null&&w==w.getServer().getOverworld())r.loaded(e);

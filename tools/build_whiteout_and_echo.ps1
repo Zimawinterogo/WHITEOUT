@@ -88,8 +88,8 @@ try {
                 $sources += "src\main\java\dev\whiteout\power\SaveIntegrityPolicy.java"
                 $tests += "tests\SaveIntegrityPolicyTest.java"
             }
-            $sources += @("src\main\java\dev\whiteout\power\AudioHorrorDirectorPolicy.java", "src\main\java\dev\whiteout\power\DeadFrequencyPolicy.java", "src\main\java\dev\whiteout\power\DispatchOfficePolicy.java", "src\main\java\dev\whiteout\power\TransformerNetworkPolicy.java", "src\main\java\dev\whiteout\power\WeatherStationPolicy.java")
-            $tests += @("tests\AudioHorrorDirectorPolicyTest.java", "tests\DeadFrequencyPolicyTest.java", "tests\DispatchOfficePolicyTest.java", "tests\TransformerNetworkPolicyTest.java", "tests\WeatherStationPolicyTest.java", "tests\Session02LifecycleTest.java")
+            $sources += @("src\main\java\dev\whiteout\power\AudioHorrorDirectorPolicy.java", "src\main\java\dev\whiteout\power\DeadFrequencyPolicy.java", "src\main\java\dev\whiteout\power\DispatchOfficePolicy.java", "src\main\java\dev\whiteout\power\TransformerNetworkPolicy.java", "src\main\java\dev\whiteout\power\WeatherStationPolicy.java", "src\main\java\dev\whiteout\power\CorrespondencePolicy.java", "src\main\java\dev\whiteout\power\SideQuestPolicy.java", "src\main\java\dev\whiteout\power\HintEscalationPolicy.java", "src\main\java\dev\whiteout\power\PropInteractionCatalog.java")
+            $tests += @("tests\AudioHorrorDirectorPolicyTest.java", "tests\DeadFrequencyPolicyTest.java", "tests\DispatchOfficePolicyTest.java", "tests\TransformerNetworkPolicyTest.java", "tests\WeatherStationPolicyTest.java", "tests\CorrespondencePolicyTest.java", "tests\SideQuestPolicyTest.java", "tests\HintEscalationPolicyTest.java", "tests\PropInteractionCatalogTest.java", "tests\Session02LifecycleTest.java")
             & "$JavaHome\bin\javac.exe" --release 21 -encoding UTF-8 -d $tmp @sources @tests
             if ($LASTEXITCODE -ne 0) { throw "Policy test compilation failed." }
             foreach ($t in $tests) {

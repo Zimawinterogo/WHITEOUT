@@ -48,7 +48,7 @@ public final class LakeStoryClient {
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
   });
-  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{paused=false;clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
+  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{paused=false;clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");TrailCompass.updateSide("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.player==null||mc.world==null){clear();return;}
    if(mc.isPaused()||current.isEmpty())return;
@@ -82,11 +82,14 @@ public final class LakeStoryClient {
    MusicProbe.cue(packet.text());return;
   }
   if(paused)return;
+  if(packet.kind()==CorrespondenceRuntime.PKT_OPEN_NOTE){CorrespondenceScreen.openNote(MinecraftClient.getInstance(),packet.text());return;}
+  if(packet.kind()==CorrespondenceRuntime.PKT_NOTE_HISTORY){CorrespondenceScreen.openHistory(MinecraftClient.getInstance(),packet.text());return;}
+  if(packet.kind()==CorrespondenceRuntime.PKT_SIDE_TRACKED){TrailCompass.updateSide(packet.text());return;}
   if(packet.kind()==18){LastLight.fright(packet.text());return;}
   if(packet.kind()==14){MomentView.receive(packet.text());return;}
   if(packet.kind()==15){var p=MinecraftClient.getInstance().player;if(p!=null)MomentView.until=p.age+100;return;}
   if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}
-  if(packet.kind()==12){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
+  if(packet.kind()==12){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");TrailCompass.updateSide("");StoryDialogueHud.clear();clearLakeDialogues();return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");TrailCompass.updateSide("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}
   MinecraftClient mc=MinecraftClient.getInstance();
   if(packet.kind()==4 && mc.player!=null){
    String[] parts=packet.text().split("\n",2);
@@ -103,8 +106,8 @@ public final class LakeStoryClient {
    // Deduplication belongs to one run, not to the client's entire connection.
    seenDialogues.clear();notifyReset();
    dev.whiteout.client.SurvivalState.meter.cold=0;
-   clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();
-   if(mc.currentScreen instanceof EndTitle||mc.currentScreen instanceof SignalCard||mc.currentScreen instanceof FoldedNote||mc.currentScreen instanceof NarrativeHistoryScreen)mc.setScreen(null);
+   clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");TrailCompass.updateSide("");StoryDialogueHud.clear();
+   if(mc.currentScreen instanceof EndTitle||mc.currentScreen instanceof SignalCard||mc.currentScreen instanceof FoldedNote||mc.currentScreen instanceof NarrativeHistoryScreen||mc.currentScreen instanceof CorrespondenceScreen)mc.setScreen(null);
    return;
   }
   if(packet.kind()==LakeStoryPackets.CLEAR){clear();return;}
