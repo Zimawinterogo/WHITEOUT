@@ -446,7 +446,7 @@ public final class SignalStory {
   if(c==2&&k==1){later("yard",5);later("millStart",15);}
   if(c==3&&k==1){sound(point(3,"call"),SoundEvents.BLOCK_LEVER_CLICK,.8f);repeat("thermos","Из цеха",LakeDialogueLines.entries().stream().filter(l->l.id().equals(LakeDialogueLines.THERMOS)).findFirst().orElseThrow().text());original("worker","Громкоговоритель","Илья, я у проходной. Открой.");}
   if(c==4&&k==1)for(var p:players())if(near(p,point(4,"clue"),5))packet(p,9,"04_log");
-  if(c==4&&k==1)say("Журнал Ильи","23:05. Увёл смену по старой линии. Отметил столбы белым. Один отстал. Вернусь за ним. Компас оставил в бочке у входа.");
+  if(c==4&&k==1)say("Журнал Ильи","23:05. Увёл смену по старой линии. Отметил столбы белым. Один отстал. Вернусь за ним. Запас снаряжения в бочке у входа.");
   if(c==4&&k==2&&duo())for(var p:players())if(!roleB(p))clue(p,"04_A");
   if((c==5||c==8)&&k==0){seenTicks=spawnRetries=0;spawnActor(beat.point());}
   if(c==5&&k==1||c==8&&k==1)removeActor();
@@ -1345,8 +1345,8 @@ public final class SignalStory {
     boolean second=state.events.contains("model.first")&&state.delayed.getOrDefault("releaseModel",0)>0;
     pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Разобраться с приводом";
    }
-   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Нажми кнопку рации и дождись ответного тона":
-    state.delayed.containsKey("probe")?"Слушай, когда вернётся тон":"Сигнал вернулся. Нажми передачу";
+   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Переключи рычаг рации и дождись ответного тона":
+    state.delayed.containsKey("probe")?"Слушай, когда вернётся тон":"Сигнал вернулся. Переключи рычаг ещё раз";
    if(state.cycle==6&&state.step==1&&near(p,point(6,"light"),5)&&!personal(p).seen.contains("beam.window")){
     pos=point(6,"window");goal="Подойди к окну дома рыбака";
    }

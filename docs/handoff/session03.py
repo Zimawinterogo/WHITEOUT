@@ -9,6 +9,12 @@ def build(src,out):
  def read(k):return json.loads((src/f'whiteout-{k}.json').read_bytes())
  assert not read('signal-progress')['a'] and not read('lake-scene')['stage'] and not read('zones')['storyLobby']['started']
  shutil.copytree(src,out)
+ # Keep forest weather and ambience. Let the story choose the score instead of looping the old plot tracks.
+ zones=read('zones')
+ for zone in zones['zones']:
+  if zone.get('priority')==0 and (zone['name'] in ('Дом','Дом1') or (zone['name'].startswith('Лес · участок ') and 1<=int(zone['name'][-2:])<=10)):
+   zone['music']=0
+ (out/'whiteout-zones.json').write_text(json.dumps(zones,ensure_ascii=False,indent=2),encoding='utf8')
  changes={};expected={}
  def put(x,y,z,key,**props):
   c=changed(out,'region',x//16,z//16,changes)

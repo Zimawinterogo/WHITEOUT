@@ -1,6 +1,7 @@
 param(
     [string]$PrismModsDir = "F:\Users\jabac\AppData\Roaming\PrismLauncher\instances\1.21.1\minecraft\mods",
     [string]$JavaHome = "",
+    [string]$TestWorld = "",
     [string]$GradleUserHome = "F:\Users\jabac\.gradle",
     [switch]$Online,
     [switch]$SkipLoopTest,
@@ -41,8 +42,7 @@ try {
     $java = Join-Path $jdk "bin\java.exe"
     if (-not (Test-Path $javac)) { throw "JDK 21 javac not found at $javac" }
 
-    $tmp = Join-Path $env:TEMP "whiteout-release-tests"
-    if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+    $tmp = Join-Path $repoRoot ("gradle/build/release-tests-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
     $sources = @(
@@ -85,7 +85,7 @@ try {
 
     & $javac --release 21 -encoding UTF-8 -d $tmp @sources @tests
     if ($LASTEXITCODE -ne 0) { throw "Test compilation failed." }
-    $testWorldDir = Join-Path $repoRoot "saves\world"
+    $testWorldDir = if ($TestWorld) { (Resolve-Path -LiteralPath $TestWorld).Path } else { Join-Path $repoRoot "saves\world" }
     foreach ($t in $tests) {
         $cls = [System.IO.Path]::GetFileNameWithoutExtension($t)
         & $java "-Dwhiteout.testWorld=$testWorldDir" -cp $tmp $cls
@@ -93,9 +93,7 @@ try {
     }
 
     Write-Host "`n=== 3. Building Whiteout & Echo ===" -ForegroundColor Cyan
-    $buildArgs = @("-ExecutionPolicy", "Bypass", "-File", "tools\build_whiteout_and_echo.ps1", "-SkipTests", "-JavaHome", $jdk, "-GradleUserHome", $GradleUserHome)
-    if ($Online) { $buildArgs += "-Online" }
-    & powershell @buildArgs
+    & ./tools/build_whiteout_and_echo.ps1 -TestWorld $testWorldDir -JavaHome $jdk -GradleUserHome $GradleUserHome -Online:$Online -SkipTests:$SkipLoopTest
     if ($LASTEXITCODE -ne 0) { throw "Build script failed." }
 
     $woJar = Get-ChildItem "gradle\build\release\Whiteout-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1

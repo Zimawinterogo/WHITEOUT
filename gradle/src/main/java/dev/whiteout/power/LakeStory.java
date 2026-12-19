@@ -333,6 +333,11 @@ public final class LakeStory {
   State s=scene(p.getWorld());
   if(s==null||firstCycle(s)==null)return null;
   if(s.stage==0&&s.equipPending)return BlockPos.fromLong(firstCycle(s).thermos());
+  if(s.stage==3&&!s.homeFueled){
+   var pos=new BlockPos(8402,71,8388);
+   var shelf=device(p.getServerWorld(),pos);
+   if(shelf!=null&&shelf.kind()==2&&shelf.stacks.stream().anyMatch(stack->stack.isOf(PowerDevices.FUEL)))return pos;
+  }
   return switch(LakeStoryPolicy.target(s.stage,s.introStarted,s.thermosTaken,s.reserveKey,s.reserveUnlocked,s.tracksFound)){
    case START -> BlockPos.fromLong(firstCycle(s).start());
    case THERMOS -> BlockPos.fromLong(firstCycle(s).thermos());
@@ -352,9 +357,9 @@ public final class LakeStory {
  private static String cycleGoal(State state){
   if(firstCycle(state)==null)return "";
   if(state.stage==0&&state.equipPending)return "H · Надень очки и налобный фонарь";
-  if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку (через мост)":state.introStarted?"Забрать термос со стола":"Осмотреть свой дом";
-  if(state.stage==1)return "Подойди к дому рыбака через мост";
-  if(state.stage==3)return state.homeFueled?"Запусти генератор у дома рыбака":"Найди топливо рядом с генератором";
+  if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку (через мост)":state.introStarted?"Забрать термос с комода между окнами":"Осмотреть свой дом";
+  if(state.stage==1)return "Проверь входную дверь дома рыбака";
+  if(state.stage==3)return state.homeFueled?"Запусти генератор у дома рыбака":"Возьми канистру с нижней полки у входа и заправь генератор";
   if(state.stage==4)return "Проверь щиток в доме рыбака";
   if(state.stage==5||state.stage==6)return "Пройди к кирпичному цеху на лесопилке";
   if(state.stage==8)return state.reserveUnlocked?"Запусти резервный генератор в цехе":state.reserveKey?"Открой генераторную на лесопилке":"Найди ключ на бочке у цеха";
@@ -479,7 +484,7 @@ public final class LakeStory {
    }
    if(state.stage==2&&close(player,HOME_GEN,4)){
     next(server,state,3);speak(server,LakeDialogueLines.FOUND_GENERATOR);
-    goal(server,state.homeFueled?cycleGoal(state):"Взять канистру с верхней полки у входа и заправить генератор");
+    goal(server,state.homeFueled?cycleGoal(state):"Взять канистру с нижней полки у входа и заправить генератор");
     return;
    }
    if(LakeStoryPolicy.afterPanel(state.stage,state.homeAttempted)==5&&at(player,HOME_PANEL)&&lookingAt(player,HOME_PANEL,false)){
