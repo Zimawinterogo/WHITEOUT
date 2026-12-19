@@ -2,31 +2,55 @@ package dev.whiteout.power;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.WeakHashMap;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.math.BlockPos;
 
 /**
- * Coordinates lifecycle (load/save/reset/unload) of all Session 02 software subsystems
- * from a single hook point inside {@link LakeStory}.
+ * Coordinates automatic lifecycle (startup load, anchor loading, per-second tick,
+ * save, reset, unload) of all Session 02 software subsystems inside {@link LakeStory}.
  *
- * <p>Does not invent world coordinates or replace existing Story/Lobby/Power engines.
+ * <p>Never invents world coordinates: physical prop anchors are loaded strictly from
+ * {@code <world>/whiteout-session02-anchors.properties} when present, or bound by Codex
+ * via {@code bindAnchor} / {@code bindAnchors}.
+ *
+ * <p>Never requires manual commands at the start of a new playthrough: all states load
+ * automatically on server start, advance with {@link SignalStory#activeCycle}, save on
+ * change/shutdown, and reset automatically on replay or full restart.
  */
 public final class Session02Lifecycle {
  private static final String WEATHER_FILE = "whiteout-weather-station.properties";
+ private static final String WEATHER_OVERRIDES_FILE = "whiteout-weather-anomalies.txt";
+ private static final String ANCHORS_FILE = "whiteout-session02-anchors.properties";
+
  private static final Map<MinecraftServer, WeatherStationPolicy.State> WEATHER_STATES = new WeakHashMap<>();
+ private static final Map<MinecraftServer, List<WeatherStationPolicy.AnomalySpec>> WEATHER_SPECS = new WeakHashMap<>();
  private static final Map<MinecraftServer, AudioHorrorDirectorPolicy.State> DIRECTOR_STATES = new WeakHashMap<>();
+ private static final Random RANDOM = new Random();
 
  private Session02Lifecycle() {}
 
- private static Path weatherFile(MinecraftServer server) {
-  return server.getSavePath(WorldSavePath.ROOT).resolve(WEATHER_FILE);
+ private static Path worldFile(MinecraftServer server, String name) {
+  return server.getSavePath(WorldSavePath.ROOT).resolve(name);
  }
 
  public static WeatherStationPolicy.State weatherState(MinecraftServer server) {
   if (server == null) return new WeatherStationPolicy.State();
   return WEATHER_STATES.computeIfAbsent(server, Session02Lifecycle::loadWeather);
+ }
+
+ public static List<WeatherStationPolicy.AnomalySpec> weatherSpecs(MinecraftServer server) {
+  if (server == null) return WeatherStationPolicy.defaultSpecs();
+  return WEATHER_SPECS.computeIfAbsent(server, Session02Lifecycle::loadWeatherSpecs);
  }
 
  public static AudioHorrorDirectorPolicy.State directorState(MinecraftServer server) {
@@ -36,7 +60,7 @@ public final class Session02Lifecycle {
 
  private static WeatherStationPolicy.State loadWeather(MinecraftServer server) {
   try {
-   Path p = weatherFile(server);
+   Path p = worldFile(server, WEATHER_FILE);
    if (Files.isRegularFile(p)) {
     return WeatherStationPolicy.State.deserialize(Files.readString(p));
    }
@@ -46,15 +70,153 @@ public final class Session02Lifecycle {
   return new WeatherStationPolicy.State();
  }
 
+ private static List<WeatherStationPolicy.AnomalySpec> loadWeatherSpecs(MinecraftServer server) {
+  try {
+   Path p = worldFile(server, WEATHER_OVERRIDES_FILE);
+   if (Files.isRegularFile(p)) {
+    return WeatherStationPolicy.parseOverrides(Files.readString(p));
+   }
+  } catch (Exception ex) {
+   System.err.println("[Whiteout WeatherStation] Failed to load overrides: " + ex);
+  }
+  return WeatherStationPolicy.defaultSpecs();
+ }
+
  public static void saveWeather(MinecraftServer server) {
   if (server == null) return;
   WeatherStationPolicy.State s = WEATHER_STATES.get(server);
   if (s == null) return;
   try {
-   GridFileIO.writeAtomic(weatherFile(server), s.serialize());
+   GridFileIO.writeAtomic(worldFile(server, WEATHER_FILE), s.serialize());
   } catch (Exception ex) {
    System.err.println("[Whiteout WeatherStation] Failed to save state: " + ex);
   }
+ }
+
+ /** Automatically loads persisted states and optional real anchor positions on server start. */
+ public static void onServerStarted(MinecraftServer server) {
+  if (server == null) return;
+  loadAnchors(server);
+  DeadFrequencyRuntime.state(server);
+  TransformerNetworkRuntime.state(server);
+  DispatchOfficeRuntime.state(server);
+  weatherState(server);
+  weatherSpecs(server);
+  directorState(server);
+ }
+
+ private static void loadAnchors(MinecraftServer server) {
+  Path p = worldFile(server, ANCHORS_FILE);
+  if (!Files.isRegularFile(p)) return;
+  try {
+   BlockPos radio = null, transformer = null, phone = null, mug = null, map = null, board = null;
+   for (String raw : Files.readString(p).split("\\r?\\n")) {
+    String line = raw.trim();
+    if (line.isEmpty() || line.startsWith("#")) continue;
+    int eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    String k = line.substring(0, eq).trim().toLowerCase();
+    BlockPos pos = parsePos(line.substring(eq + 1).trim());
+    if (pos == null) continue;
+    switch (k) {
+     case "radio" -> radio = pos;
+     case "transformer" -> transformer = pos;
+     case "phone" -> phone = pos;
+     case "mug" -> mug = pos;
+     case "map" -> map = pos;
+     case "board" -> board = pos;
+     default -> {}
+    }
+   }
+   if (radio != null) DeadFrequencyRuntime.bindAnchor(server, radio);
+   if (transformer != null) TransformerNetworkRuntime.bindAnchor(server, transformer);
+   if (phone != null || mug != null || map != null || board != null) {
+    DispatchOfficeRuntime.bindAnchors(server, new DispatchOfficeRuntime.Anchors(phone, mug, map, board));
+   }
+  } catch (Exception ex) {
+   System.err.println("[Whiteout Session02] Failed to read anchors file: " + ex);
+  }
+ }
+
+ private static BlockPos parsePos(String text) {
+  String[] parts = text.split(",");
+  if (parts.length != 3) return null;
+  try {
+   return new BlockPos(
+    Integer.parseInt(parts[0].trim()),
+    Integer.parseInt(parts[1].trim()),
+    Integer.parseInt(parts[2].trim())
+   );
+  } catch (NumberFormatException ex) {
+   return null;
+  }
+ }
+
+ /**
+  * Called automatically once per second (every 20 ticks) from {@link LakeStory}.
+  * Strictly no-op during {@link StoryPause}, lobby, recovery, or finale.
+  */
+ public static void tick(MinecraftServer server) {
+  if (server == null || StoryPause.active(server) || LakeStory.recoveryPending(server)) return;
+  ServerWorld world = server.getOverworld();
+  if (world == null) return;
+  var players = server.getPlayerManager().getPlayerList();
+  if (players.isEmpty()) return;
+
+  int cycle = SignalStory.activeCycle(server);
+  boolean inLobby = SignalStory.inLobby(server);
+  boolean inFinale = SignalStory.inFinale(server);
+  if (cycle < 1 || cycle > 10 || inLobby || inFinale) return;
+
+  boolean powered = isPrimaryPowerActive(server, world);
+
+  // 1. Radio Tower — Dead Frequency
+  DeadFrequencyRuntime.triggerCycle(server, cycle, powered);
+
+  // 2. Transformer — sync circuit & fire cycle anomaly once
+  TransformerNetworkRuntime.syncCircuit(server, powered, false);
+  TransformerNetworkRuntime.triggerAnomaly(server, cycle);
+
+  // 3. Dispatch Office — fire cycle physical prop event once
+  DispatchOfficeRuntime.triggerCycle(server, cycle);
+
+  // 4. Weather Station — preliminary data-driven anomaly once per cycle
+  Optional<WeatherStationPolicy.AnomalySpec> wsFired =
+   weatherState(server).tryTrigger(weatherSpecs(server), cycle, false);
+  if (wsFired.isPresent()) {
+   saveWeather(server);
+   playForPlayer(world, players.getFirst(), wsFired.get().soundId(), SoundCategory.WEATHER, 0.45f, 1.0f);
+  }
+
+  // 5. Audio & Horror Director — ambient horror cue with safe-room suppression
+  ServerPlayerEntity primary = players.getFirst();
+  boolean inSafeRoom = primary != null && ForestEffort.covered(primary);
+  AudioHorrorDirectorPolicy.Context ctx = new AudioHorrorDirectorPolicy.Context(
+   cycle, false, inLobby, inSafeRoom, inFinale, world.getTime(), 0
+  );
+  Optional<AudioHorrorDirectorPolicy.AmbientHorrorEvent> horrorFired =
+   directorState(server).selectEvent(ctx, RANDOM.nextDouble());
+  if (horrorFired.isPresent() && primary != null) {
+   float intensity = AudioHorrorDirectorPolicy.effectiveIntensity(cycle, world.getTime());
+   playForPlayer(world, primary, horrorFired.get().soundId(), SoundCategory.AMBIENT,
+    Math.max(0.25f, Math.min(0.85f, intensity)), 0.90f + RANDOM.nextFloat() * 0.20f);
+  }
+ }
+
+ private static boolean isPrimaryPowerActive(MinecraftServer server, ServerWorld world) {
+  BlockPos tPos = TransformerNetworkRuntime.anchor(server);
+  if (tPos != null && world.isChunkLoaded(tPos)) {
+   ElectricalTransformerBlock.TransformerState ts = InteractivePropsApi.getTransformerState(world, tPos);
+   if (ts == ElectricalTransformerBlock.TransformerState.ENERGIZED) return true;
+  }
+  return false;
+ }
+
+ private static void playForPlayer(
+  ServerWorld world, ServerPlayerEntity player, String soundId, SoundCategory cat, float volume, float pitch
+ ) {
+  if (world == null || player == null || soundId == null || soundId.isBlank()) return;
+  world.playSound(null, player.getBlockPos(), SoundEvent.of(PowerDevices.id(soundId)), cat, volume, pitch);
  }
 
  /** Resets all Session 02 narrative/prop/audio states during replay or full restart. */
@@ -76,6 +238,7 @@ public final class Session02Lifecycle {
   DispatchOfficeRuntime.unload(server);
   saveWeather(server);
   WEATHER_STATES.remove(server);
+  WEATHER_SPECS.remove(server);
   DIRECTOR_STATES.remove(server);
  }
 }

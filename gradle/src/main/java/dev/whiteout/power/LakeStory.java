@@ -826,7 +826,7 @@ public final class LakeStory {
       return 1;
      })))));
   LakeStoryPackets.register();SignalStory.register();
-  ServerLifecycleEvents.SERVER_STARTED.register(server->{State state=load(server);if(state!=null)STATES.put(server,state);});
+  ServerLifecycleEvents.SERVER_STARTED.register(server->{State state=load(server);if(state!=null)STATES.put(server,state);Session02Lifecycle.onServerStarted(server);});
   ServerLifecycleEvents.SERVER_STOPPING.register(server->{Session02Lifecycle.unload(server);State state=STATES.remove(server);if(state!=null)save(server,state);});
   ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
   if(StoryPause.active(server))return;
@@ -854,6 +854,7 @@ public final class LakeStory {
   });
   ServerTickEvents.END_SERVER_TICK.register(server->{
    if(StoryPause.active(server)||++globalTicks%5!=0)return;
+   if(globalTicks%20==0)try{Session02Lifecycle.tick(server);}catch(RuntimeException ex){System.err.println("[Whiteout Session02] Tick paused safely: "+ex);}
    State state=STATES.get(server);if(state!=null)try{tick(server,state);}catch(RuntimeException ex){
     state.loadError=ex.toString();System.err.println("[Whiteout Lake] Scene paused safely: "+ex);
    }

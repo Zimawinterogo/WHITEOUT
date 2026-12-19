@@ -13,9 +13,19 @@ public final class AudioHorrorDirectorPolicyTest {
    float intensity = AudioHorrorDirectorPolicy.horrorIntensityForCycle(c);
    check(intensity > 0f && intensity <= 1f, "Intensity out of range for cycle " + c);
   }
-  check(AudioHorrorDirectorPolicy.horrorIntensityForCycle(8) == 1.0f, "Cycle 8 must be peak horror intensity");
+  check(AudioHorrorDirectorPolicy.horrorIntensityForCycle(8) < AudioHorrorDirectorPolicy.horrorIntensityForCycle(9),
+   "Cycle 8 baseline should not be forced above C9");
   check(AudioHorrorDirectorPolicy.horrorIntensityForCycle(7) < AudioHorrorDirectorPolicy.horrorIntensityForCycle(6),
-   "Cycle 7 should ease before C8 chase peak");
+   "Cycle 7 should ease before C8");
+  // C8 must be unpredictable across time windows (not pinned at constant max)
+  float minC8 = 1f, maxC8 = 0f;
+  for (int w = 0; w < 24; w++) {
+   float v = AudioHorrorDirectorPolicy.effectiveIntensity(8, w * 160L);
+   check(v >= 0.35f && v <= 0.95f, "C8 intensity out of bounds: " + v);
+   if (v < minC8) minC8 = v;
+   if (v > maxC8) maxC8 = v;
+  }
+  check((maxC8 - minC8) >= 0.25f, "Cycle 8 intensity must vary unpredictably across windows");
 
   AudioHorrorDirectorPolicy.State s = new AudioHorrorDirectorPolicy.State();
   // Safe-zone & state suppression

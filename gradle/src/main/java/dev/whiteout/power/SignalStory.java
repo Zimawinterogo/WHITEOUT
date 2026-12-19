@@ -97,6 +97,22 @@ public final class SignalStory {
   var run=RUNS.get(p.getServer());
   return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
  }
+ static int activeCycle(MinecraftServer s){
+  if(s==null)return 0;
+  var run=RUNS.get(s);
+  return run!=null&&!run.failed?run.state.cycle:0;
+ }
+ static boolean inFinale(MinecraftServer s){
+  if(s==null)return false;
+  var run=RUNS.get(s);
+  return run!=null&&(!run.state.ending.isEmpty()||run.state.closingTicks>0);
+ }
+ static boolean inLobby(MinecraftServer s){
+  if(s==null)return false;
+  var store=Store.get(s);
+  var lobby=LobbyState.get(store);
+  return lobby!=null&&!lobby.started();
+ }
  static boolean storyActive(ServerPlayerEntity p){
   if(StoryPause.active(p.getServer()))return false;
   if(LakeStory.recoveryPending(p.getServer()))return false;

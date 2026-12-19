@@ -78,7 +78,7 @@ public final class AudioHorrorDirectorPolicy {
   7  // C10: Kyle Patrick Naval — The World Hasn't Ended Yet
  };
 
- /** Per-cycle horror intensity curve (0.0 .. 1.0). Peak tension at C8, taper into finale C10. */
+ /** Per-cycle baseline horror intensity (0.0 .. 1.0). C8 is intentionally unpredictable (see effectiveIntensity). */
  private static final float[] CYCLE_INTENSITY = {
   0.0f, // unused index 0
   0.15f, // C1
@@ -88,7 +88,7 @@ public final class AudioHorrorDirectorPolicy {
   0.65f, // C5
   0.72f, // C6
   0.58f, // C7 (calm before chase)
-  1.00f, // C8 (chase peak)
+  0.68f, // C8 (unpredictable baseline — swings between quiet dread and sharp bursts)
   0.85f, // C9
   0.70f  // C10
  };
@@ -109,6 +109,24 @@ public final class AudioHorrorDirectorPolicy {
   return CYCLE_INTENSITY[cycle];
  }
 
+ /**
+  * Returns runtime horror intensity for {@code cycle} at {@code nowTick}.
+  * Cycle 8 is deliberately unpredictable: swings between quiet windows and sharp bursts
+  * instead of staying pinned at maximum intensity.
+  */
+ public static float effectiveIntensity(int cycle, long nowTick) {
+  float base = horrorIntensityForCycle(cycle);
+  if (cycle != 8) return base;
+  long window = Math.floorDiv(Math.max(0L, nowTick), 160L); // 8-second windows
+  long h = (window * 0x9E3779B97F4A7C15L);
+  h ^= (h >>> 30);
+  h *= 0xBF58476D1CE4E5B9L;
+  h ^= (h >>> 27);
+  float jitter = ((h >>> 40) & 0xFFFF) / 65535.0f; // 0..1
+  // Range ~0.35 (unexpected hush) .. ~0.95 (sharp burst), average below C9 steady peak.
+  return Math.max(0.35f, Math.min(0.95f, 0.35f + jitter * 0.60f));
+ }
+
  public static boolean isScarySuppressed(Context ctx) {
   return ctx == null || ctx.paused() || ctx.inLobby() || ctx.inSafeRoom() || ctx.inFinale()
    || ctx.cycle() < 1 || ctx.cycle() > 10;
@@ -127,7 +145,7 @@ public final class AudioHorrorDirectorPolicy {
    if (!AtmosphereSoundPolicy.canTriggerEventSound(lastGlobalTick, ctx.nowTick(), GLOBAL_COOLDOWN_TICKS)) {
     return Optional.empty();
    }
-   float intensity = horrorIntensityForCycle(ctx.cycle());
+   float intensity = effectiveIntensity(ctx.cycle(), ctx.nowTick());
    List<AmbientHorrorEvent> eligible = new ArrayList<>();
    for (AmbientHorrorEvent e : RANDOM_EVENTS) {
     if (ctx.cycle() < e.minCycle()) continue;
