@@ -1,0 +1,236 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/birch_planks",
+    "paper": "minecraft:block/sandstone_top",
+    "edge": "minecraft:block/stripped_birch_log",
+    "ink": "minecraft:block/brown_terracotta",
+    "seal": "minecraft:block/red_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        0.22,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.22,
+        2.5
+      ],
+      "to": [
+        15,
+        0.45,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#paper"
+        },
+        "down": {
+          "texture": "#paper"
+        },
+        "north": {
+          "texture": "#paper"
+        },
+        "east": {
+          "texture": "#paper"
+        },
+        "south": {
+          "texture": "#paper"
+        },
+        "west": {
+          "texture": "#paper"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.45,
+        10
+      ],
+      "to": [
+        15,
+        0.65,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.45,
+        4.0
+      ],
+      "to": [
+        12,
+        0.51,
+        4.3
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ink"
+        },
+        "down": {
+          "texture": "#ink"
+        },
+        "north": {
+          "texture": "#ink"
+        },
+        "east": {
+          "texture": "#ink"
+        },
+        "south": {
+          "texture": "#ink"
+        },
+        "west": {
+          "texture": "#ink"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.45,
+        5.5
+      ],
+      "to": [
+        11,
+        0.51,
+        5.8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ink"
+        },
+        "down": {
+          "texture": "#ink"
+        },
+        "north": {
+          "texture": "#ink"
+        },
+        "east": {
+          "texture": "#ink"
+        },
+        "south": {
+          "texture": "#ink"
+        },
+        "west": {
+          "texture": "#ink"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.45,
+        7.0
+      ],
+      "to": [
+        10,
+        0.51,
+        7.3
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ink"
+        },
+        "down": {
+          "texture": "#ink"
+        },
+        "north": {
+          "texture": "#ink"
+        },
+        "east": {
+          "texture": "#ink"
+        },
+        "south": {
+          "texture": "#ink"
+        },
+        "west": {
+          "texture": "#ink"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0.45,
+        8.8
+      ],
+      "to": [
+        11.2,
+        0.86,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#seal"
+        },
+        "down": {
+          "texture": "#seal"
+        },
+        "north": {
+          "texture": "#seal"
+        },
+        "east": {
+          "texture": "#seal"
+        },
+        "south": {
+          "texture": "#seal"
+        },
+        "west": {
+          "texture": "#seal"
+        }
+      }
+    }
+  ]
+}

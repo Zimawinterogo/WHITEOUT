@@ -56,6 +56,14 @@ public final class CorrespondencePolicyTest {
   assertTrue(restored.history().size() == state.history().size(), "History size mismatch after restore");
   assertTrue(!restored.submitReply(2, "c2_time"), "Duplicate reply protection must persist after restore");
 
+  assertTrue(restored.history().equals(state.history()), "Archive must preserve reactive text");
+  var full=new CorrespondencePolicy.State();
+  for(int c=2;c<=10;c++){
+   var note=full.openNote(c).orElseThrow();
+   if(c<10)assertTrue(full.submitReply(c,note.options().getFirst().id()),"Reply "+c);
+  }
+  var reload=CorrespondencePolicy.State.deserialize(full.serialize());
+  assertTrue(reload.history().equals(full.history())&&reload.discovered().size()==9,"Nine physical notes and eight answers");
   // Full reset
   restored.reset();
   assertTrue(restored.trust() == 0, "Trust must reset to 0");

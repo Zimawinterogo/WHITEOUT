@@ -54,6 +54,20 @@ public final class HorrorEventExecutor {
  private static final Random RANDOM = new Random();
 
  private HorrorEventExecutor() {}
+ private record Cue(long at,int cycle,BlockPos pos,net.minecraft.sound.SoundEvent sound,float volume,float pitch){}
+ private static final Map<MinecraftServer,List<Cue>> cues=new WeakHashMap<>();
+ static boolean active(MinecraftServer server,java.util.UUID id){
+  return SILHOUETTES.getOrDefault(server,List.of()).stream().anyMatch(s->s.entityId.equals(id));
+ }
+ private static void later(MinecraftServer s,int delay,BlockPos pos,net.minecraft.sound.SoundEvent sound,float volume,float pitch){
+  cues.computeIfAbsent(s,k->new ArrayList<>()).add(new Cue(s.getOverworld().getTime()+delay,SignalStory.activeCycle(s),pos,sound,volume,pitch));
+ }
+ static void paperEcho(MinecraftServer s,ServerPlayerEntity p){
+  var behind=p.getBlockPos().offset(p.getHorizontalFacing().getOpposite(),4);
+  later(s,38,behind,SoundEvents.ITEM_BOOK_PAGE_TURN,.52f,.72f);
+  later(s,55,behind,SoundEvents.BLOCK_SNOW_STEP,.35f,.7f);
+  later(s,66,behind.offset(p.getHorizontalFacing(),2),SoundEvents.BLOCK_SNOW_STEP,.45f,.68f);
+ }
 
  public static void execute(MinecraftServer server, ServerPlayerEntity player, int cycle,
                             AudioHorrorDirectorPolicy.AmbientHorrorEvent event, float intensity) {
@@ -72,7 +86,7 @@ public final class HorrorEventExecutor {
     Direction side = RANDOM.nextBoolean() ? back.rotateYClockwise() : back.rotateYCounterclockwise();
     for (int i = 0; i < 3; i++) {
      BlockPos stepPos = player.getBlockPos().offset(back, 3 + i * 2).offset(side, i % 2);
-     world.playSound(null, stepPos, SoundEvents.BLOCK_SNOW_STEP, SoundCategory.AMBIENT, vol * (1f - i * 0.2f), 0.72f + i * 0.06f);
+     later(server,1+i*9,stepPos,SoundEvents.BLOCK_SNOW_STEP,vol*(1f-i*.2f),.72f+i*.06f);
      world.spawnParticles(player, ParticleTypes.SNOWFLAKE, false,
       stepPos.getX() + 0.5, stepPos.getY() + 0.2, stepPos.getZ() + 0.5, 4, 0.25, 0.1, 0.25, 0.01);
     }
@@ -80,7 +94,7 @@ public final class HorrorEventExecutor {
    case DOOR_WINDOW_KNOCK -> {
     BlockPos knockAt = nearestWallOrProp(server, player, behind);
     world.playSound(null, knockAt, SoundEvents.BLOCK_WOOD_HIT, SoundCategory.AMBIENT, vol, 0.55f);
-    world.playSound(null, knockAt, SoundEvents.BLOCK_WOOD_HIT, SoundCategory.AMBIENT, vol * 0.75f, 0.62f);
+    later(server,8,knockAt,SoundEvents.BLOCK_WOOD_HIT,vol*.75f,.62f);
     playCustom(world, knockAt, event.soundId(), vol * 0.7f, 0.92f);
    }
    case RADIO_INTRUSION -> {
@@ -137,6 +151,15 @@ public final class HorrorEventExecutor {
   if (world == null) return;
   long now = world.getTime();
 
+  var queue=cues.get(server);
+  if(queue!=null&&!queue.isEmpty()){
+   if(StoryPause.active(server)||SignalStory.inLobby(server)||SignalStory.inFinale(server))queue.clear();
+   queue.removeIf(cue->{
+    if(cue.cycle()!=SignalStory.activeCycle(server))return true;
+    if(now<cue.at())return false;
+    world.playSound(null,cue.pos(),cue.sound(),SoundCategory.AMBIENT,cue.volume(),cue.pitch());return true;
+   });
+  }
   var silList = SILHOUETTES.get(server);
   if (silList != null && !silList.isEmpty()) {
    var it = silList.iterator();
@@ -172,6 +195,7 @@ public final class HorrorEventExecutor {
  public static void cleanup(MinecraftServer server) {
   if (server == null) return;
   ServerWorld world = server.getOverworld();
+  cues.remove(server);
   var silList = SILHOUETTES.remove(server);
   if (silList != null && world != null) {
    for (ActiveSilhouette s : silList) {
@@ -204,6 +228,14 @@ public final class HorrorEventExecutor {
  }
 
  private static BlockPos nearestWallOrProp(MinecraftServer server, ServerPlayerEntity player, BlockPos fallback) {
+  var world=server.getOverworld();
+  var origin=player.getBlockPos();
+  for(int r=2;r<=7;r++)for(int i=-r;i<=r;i++)for(int side:new int[]{-r,r})for(int y=0;y<=2;y++){
+   for(var at:List.of(origin.add(i,y,side),origin.add(side,y,i))){
+    var block=world.getBlockState(at).getBlock();
+    if(block instanceof net.minecraft.block.DoorBlock||block==Blocks.GLASS_PANE||block==Blocks.GLASS)return at;
+   }
+  }
   var office = DispatchOfficeRuntime.anchors(server);
   if (office != null && office.phone() != null && office.phone().isWithinDistance(player.getBlockPos(), 16)) {
    return office.phone();
@@ -231,7 +263,8 @@ public final class HorrorEventExecutor {
 
  private static void spawnTemporarySilhouette(MinecraftServer server, ServerWorld world,
                                               ServerPlayerEntity player, int distance, long durationTicks) {
-  int angleOffset = RANDOM.nextBoolean() ? 22 : -22;
+  int side=RANDOM.nextBoolean()?1:-1;
+  for(int angleOffset:new int[]{22*side,-22*side,29*side,-29*side}){
   Vec3d forward = Vec3d.fromPolar(0, player.getYaw() + angleOffset);
   BlockPos base = BlockPos.ofFloored(player.getPos().add(forward.multiply(distance)));
   for (int dy : new int[]{0, 1, -1, 2, -2}) {
@@ -249,11 +282,12 @@ public final class HorrorEventExecutor {
    stand.equipStack(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
    stand.addCommandTag("whiteout_horror_silhouette");
    stand.setYaw(player.getYaw() + angleOffset + 180f);
-   if (world.isSpaceEmpty(stand, stand.getBoundingBox()) && world.spawnEntity(stand)) {
+   if (world.isSpaceEmpty(stand, stand.getBoundingBox()) && player.canSee(stand) && world.spawnEntity(stand)) {
     SILHOUETTES.computeIfAbsent(server, k -> new ArrayList<>())
      .add(new ActiveSilhouette(stand.getUuid(), world.getTime() + durationTicks));
     return;
    }
+  }
   }
  }
 }

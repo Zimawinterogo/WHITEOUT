@@ -41,6 +41,11 @@ public final class PowerDevices implements ModInitializer {
  public static final dev.whiteout.power.lobby.BoardBlock STORY_BOARD=Registry.register(Registries.BLOCK,id("story_board"),new dev.whiteout.power.lobby.BoardBlock(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).nonOpaque().pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK)));
  public static final Item STORY_BOARD_ITEM=item("story_board",new dev.whiteout.power.lobby.BoardBlock.WallItem(STORY_BOARD));
  public static final Block CYCLE_BLOCK=buildingBlock("cycle_block",new Block(AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK)));
+ public static final Block FOLDED_NOTE=Registry.register(Registries.BLOCK,id("folded_note"),new Block(AbstractBlock.Settings.copy(Blocks.WHITE_CARPET).nonOpaque().noCollision().dropsNothing().strength(-1,3600000)){
+  @Override protected net.minecraft.util.shape.VoxelShape getOutlineShape(BlockState state,net.minecraft.world.BlockView world,net.minecraft.util.math.BlockPos pos,ShapeContext ctx){
+   return createCuboidShape(1,0,2,15,2,14);
+  }
+ });
  public static final Block THERMOS=Registry.register(Registries.BLOCK,id("story_thermos"),new Block(AbstractBlock.Settings.copy(Blocks.LANTERN).nonOpaque().noCollision().dropsNothing()){
   @Override protected net.minecraft.util.shape.VoxelShape getOutlineShape(BlockState state,net.minecraft.world.BlockView world,net.minecraft.util.math.BlockPos pos,ShapeContext ctx){
    return createCuboidShape(5,0,5,11,10,11);

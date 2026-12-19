@@ -104,7 +104,7 @@ public final class SideQuestPolicy {
    "Сверь маршрут на карте с доской смен и проверь телефон диспетчерской",
    2, 9,
    Set.of("prop.map"),
-   Set.of("prop.board+prop.phone")
+   Set.of("prop.map+prop.board+prop.phone")
   ),
   new SideQuestDef(
    "sq_frozen_signal",
@@ -112,7 +112,7 @@ public final class SideQuestPolicy {
    "Проверь трансформатор, настрой радио и сверь показания метеостанции",
    2, 9,
    Set.of("prop.transformer"),
-   Set.of("prop.radio+prop.weather")
+   Set.of("prop.transformer+prop.radio+prop.weather")
   ),
   new SideQuestDef(
    "sq_cold_tea",
@@ -120,7 +120,7 @@ public final class SideQuestPolicy {
    "От горячей кружки проследи маршрут на карте и запись на доске смен",
    2, 9,
    Set.of("prop.mug"),
-   Set.of("prop.map+prop.board")
+   Set.of("prop.mug+prop.map+prop.board")
   )
  );
 
@@ -225,6 +225,7 @@ public final class SideQuestPolicy {
      }
     }
    }
+   if(trackedId.isEmpty()&&!transitions.isEmpty())activeQuests().stream().filter(d->cycle>=d.minCycle()&&cycle<=d.maxCycle()).findFirst().ifPresent(d->trackedId=d.id());
    return transitions;
   }
 

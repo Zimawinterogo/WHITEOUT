@@ -84,6 +84,11 @@ public final class SideQuestPolicyTest {
   assertTrue(restoredWithProps.trackedId().isEmpty(), "Reset clears tracked quest");
   assertTrue(restoredWithProps.propFlags().isEmpty(), "Reset clears propFlags");
 
+  var missing=new SideQuestPolicy.State();
+  missing.sync(2,java.util.Set.of("prop.board","prop.phone","prop.radio","prop.weather"));
+  assertTrue(missing.completedQuests().isEmpty(),"No conclusions without map and transformer");
+  missing.sync(2,java.util.Set.of("prop.board","prop.map"));
+  assertTrue(missing.status("sq_cold_tea")==SideQuestPolicy.Status.UNDISCOVERED,"No tea without mug");
   System.out.println("PASS SideQuestPolicyTest");
  }
 }

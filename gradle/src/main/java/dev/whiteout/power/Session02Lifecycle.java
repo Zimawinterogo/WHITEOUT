@@ -129,6 +129,7 @@ public final class Session02Lifecycle {
  }
 
  private static final Map<MinecraftServer,Integer> bound=new WeakHashMap<>();
+ static BlockPos station(MinecraftServer s){return stations.get(s);}
  private static final Map<MinecraftServer,BlockPos> stations=new WeakHashMap<>();
  private static void loadAnchors(MinecraftServer server) {
   loadAnchors(server,1);
@@ -200,10 +201,12 @@ public final class Session02Lifecycle {
   if (cycle < 1 || cycle > 10 || inLobby || inFinale) return;
 
   if(!SignalStory.soloReady(server))return;
-  HorrorEventExecutor.tick(server);
+
   var player=players.getFirst();
   if(player.getServerWorld()!=world)return;
+  if(server.getTicks()%100==0)CorrespondenceRuntime.sendTrackedSideQuest(player);
   CorrespondenceRuntime.tickDiscovery(server,player,cycle);
+  if(cycle>=2&&cycle<=9)nearbyLeads(server,player,cycle);
   if(!bound.containsKey(server))return;
   if(bound.get(server)!=cycle)loadAnchors(server,cycle);
   var tower=DeadFrequencyRuntime.anchor(server);
@@ -221,12 +224,22 @@ public final class Session02Lifecycle {
    var spec=weatherState(server).tryTrigger(weatherSpecs(server),cycle,false);
    if(spec.isPresent()){
     saveWeather(server);
-    CorrespondenceRuntime.recordWeatherCycle(player,cycle);
+
     if(cycle!=10)world.playSound(null,station,SoundEvent.of(PowerDevices.id(spec.get().soundId())),SoundCategory.WEATHER,.18f,1f);
    }
   }
  }
 
+ private static void nearbyLeads(MinecraftServer s,ServerPlayerEntity player,int c){
+  var here=player.getBlockPos().add(-((c-1)%3)*384,0,-((c-1)/3)*384);
+  String lead=here.isWithinDistance(new BlockPos(8238,74,8389),14)?
+    (c==2?"На столе у телефона ещё дымится чай.":"На стене диспетчерской карта и список дежурных."):
+    here.isWithinDistance(new BlockPos(8238,73,8245),14)?"Под приёмником гудит трансформатор. На нём номер метеостанции.":
+    here.isWithinDistance(new BlockPos(8391,72,8247),12)?"На приёмнике метеостанции осталась лента.":"";
+  if(!lead.isEmpty() && leads.computeIfAbsent(s,k->new java.util.HashSet<>()).add(lead))
+   player.sendMessage(net.minecraft.text.Text.literal(lead),false);
+ }
+ private static final Map<MinecraftServer,java.util.Set<String>> leads=new WeakHashMap<>();
  static boolean ambient(MinecraftServer server,ServerPlayerEntity player,int cycle){
   return ambient(server,player,cycle,false);
  }
@@ -247,7 +260,7 @@ public final class Session02Lifecycle {
  /** Resets all Session 02 & 03 narrative/prop/audio states during replay or full restart. */
  public static void reset(MinecraftServer server) {
   if (server == null) return;
-  HorrorEventExecutor.cleanup(server);
+  leads.remove(server);HorrorEventExecutor.cleanup(server);
   DeadFrequencyRuntime.reset(server);
   TransformerNetworkRuntime.reset(server);
   DispatchOfficeRuntime.reset(server);
@@ -262,7 +275,7 @@ public final class Session02Lifecycle {
  public static void unload(MinecraftServer server) {
   bound.remove(server);stations.remove(server);
   if (server == null) return;
-  HorrorEventExecutor.cleanup(server);
+  leads.remove(server);HorrorEventExecutor.cleanup(server);
   DeadFrequencyRuntime.unload(server);
   TransformerNetworkRuntime.unload(server);
   DispatchOfficeRuntime.unload(server);

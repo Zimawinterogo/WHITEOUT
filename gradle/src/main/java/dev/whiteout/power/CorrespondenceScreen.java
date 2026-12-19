@@ -25,6 +25,7 @@ final class CorrespondenceScreen extends SharpScreen {
  private final List<OptionData> options;
  private final List<HistoryItem> historyRows;
  private final boolean historyMode;
+ private int page=-1;
 
  private CorrespondenceScreen(int cycle, String title, String body, boolean answered, int historyCount,
                               List<OptionData> options, List<HistoryItem> historyRows, boolean historyMode) {
@@ -86,8 +87,13 @@ final class CorrespondenceScreen extends SharpScreen {
   int w = Math.min(width - 28, 330);
   int left = (width - w) / 2;
   if (historyMode) {
+   if(page<0)page=Math.max(0,historyRows.size()-1);
+   if(historyRows.size()>1){
+    addDrawableChild(ButtonWidget.builder(Text.literal("‹"), b->page=Math.max(0,page-1)).dimensions(left,height-38,40,20).build());
+    addDrawableChild(ButtonWidget.builder(Text.literal("›"), b->page=Math.min(historyRows.size()-1,page+1)).dimensions(left+w-40,height-38,40,20).build());
+   }
    addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
-    .dimensions(left, height - 38, w, 20).build());
+    .dimensions(left+44, height - 38, w-88, 20).build());
    return;
   }
   int btnCount = (!answered && !options.isEmpty()) ? options.size() + (historyCount > 0 ? 1 : 0) : 1;
@@ -140,18 +146,10 @@ final class CorrespondenceScreen extends SharpScreen {
    if (historyRows.isEmpty()) {
     d.drawText(textRenderer, "Переписка пока пуста.", x + 4, line, 0xff5a5043, false);
    } else {
-    for (int i = Math.max(0, historyRows.size() - 5); i < historyRows.size(); i++) {
-     var row = historyRows.get(i);
-     d.drawText(textRenderer, "Цикл " + row.cycle() + " · " + row.title(), x + 4, line, 0xff583e2c, false);
-     line += 11;
-     var replyLines = textRenderer.wrapLines(Text.literal("→ " + row.reply()), w - 12);
-     for (var r : replyLines) {
-      d.drawText(textRenderer, r, x + 8, line, 0xff2b2620, false);
-      line += 10;
-     }
-     line += 6;
-     if (line > y + h - 30) break;
-    }
+    var row=historyRows.get(page);
+    d.drawText(textRenderer,"Цикл "+row.cycle()+" · "+row.title(),x+4,line,0xff583e2c,false);
+    d.drawText(textRenderer,(page+1)+"/"+historyRows.size(),x+w-34,y+10,0xff583e2c,false);
+    d.drawTextWrapped(textRenderer,Text.literal(row.body()+"\n\nОтвет — "+row.reply()),x+4,line+17,w-12,0xff2b2620);
    }
    super.render(d, mx, my, delta);
    return;

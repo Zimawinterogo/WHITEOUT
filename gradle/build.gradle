@@ -3,7 +3,7 @@ import org.objectweb.asm.tree.*
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'whiteout-visual-refmap.json' } }
-version = '3.29.3'
+version = '3.30.0'
 group = 'dev.whiteout'
 base { archivesName = 'whiteout-power' }
 repositories { mavenCentral() }
@@ -731,6 +731,7 @@ tasks.register('compileRegressionTests', JavaCompile) {
 regressions.each { testName ->
  tasks.register('regression'+testName, JavaExec) {
   dependsOn 'compileRegressionTests'
+  if(testName=='LoopPolicyTest' && project.hasProperty('whiteoutTestWorld')) systemProperty 'whiteout.testWorld',project.property('whiteoutTestWorld')
   classpath=files(layout.buildDirectory.dir('regression-tests')) + sourceSets.main.output + sourceSets.main.compileClasspath
   mainClass=testName=="MomentTest"?"dev.whiteout.power.MomentTest":testName
   javaLauncher=javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(21) }

@@ -82,7 +82,7 @@ public final class CorrespondencePolicy {
   ));
   TEMPLATES.put(6, new NoteTemplate(
    6,
-   "Записка под камнем",
+   "Листок на кухонной тумбе",
    "Ты зря включил прожектор. Окно у рыбака не разбивалось — это просто память о нём.",
    List.of(
     new ReplyOption("c6_how", "Откуда ты знаешь про прожектор?", 0, "asked_how_knows"),
@@ -93,7 +93,7 @@ public final class CorrespondencePolicy {
   ));
   TEMPLATES.put(7, new NoteTemplate(
    7,
-   "Тёплый листок у печки",
+   "Тёплый листок у памятки",
    "Здесь тише. Выдохни. Я просто устал считать, сколько раз мы начинали с одного и того же утра.",
    List.of(
     new ReplyOption("c7_stay", "Я тоже устал. Посиди здесь немного.", 2, "empathy_c7"),
@@ -229,7 +229,7 @@ public final class CorrespondencePolicy {
    NoteTemplate t = TEMPLATES.get(cycle);
    if (t == null) return Optional.empty();
    discovered.add(cycle);
-   String body = resolveBody(cycle, this);
+   String body = history.stream().filter(e->e.cycle()==cycle).map(HistoryEntry::noteBody).findFirst().orElseGet(()->resolveBody(cycle,this));
    return Optional.of(new ActiveNoteView(cycle, t.title(), body, t.options(), answers.containsKey(cycle)));
   }
 
@@ -283,6 +283,7 @@ public final class CorrespondencePolicy {
 
   public static State deserialize(String text) {
    State s = new State();
+   State replay = new State();
    if (text == null || text.isBlank()) return s;
    for (String raw : text.split("\\r?\\n")) {
     String line = raw.trim();
@@ -313,13 +314,9 @@ public final class CorrespondencePolicy {
        try {
         int c = Integer.parseInt(pair.substring(0, colon).trim());
         String optId = pair.substring(colon + 1).trim();
-        NoteTemplate t = TEMPLATES.get(c);
-        if (t != null && !optId.isEmpty()) {
-         s.answers.put(c, optId);
-         s.discovered.add(c);
-         String label = optId;
-         for (ReplyOption opt : t.options()) if (opt.id().equals(optId)) { label = opt.label(); break; }
-         s.history.add(new HistoryEntry(c, t.title(), t.defaultBody(), optId, label));
+        if(replay.submitReply(c,optId)){
+         s.answers.put(c,optId);s.discovered.add(c);
+         s.history.add(replay.history.getLast());
         }
        } catch (NumberFormatException ignored) {}
       }

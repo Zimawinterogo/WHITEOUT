@@ -168,14 +168,13 @@ public final class CorrespondenceRuntime {
   if (server == null || player == null || !CorrespondencePolicy.hasNote(cycle)) return;
   if (SignalStory.inLobby(server) || SignalStory.inFinale(server) || StoryPause.active(server)) return;
   BlockPos anchor = anchors(server).get(cycle);
-  if (anchor == null) return;
+  if (anchor == null || !player.getServerWorld().getBlockState(anchor).isOf(PowerDevices.FOLDED_NOTE)) return;
   Set<Integer> notified = NOTIFIED_NOTES.computeIfAbsent(server, k -> new HashSet<>());
-  if (notified.contains(cycle) || noteState(server).isAnswered(cycle)) return;
+  if (notified.contains(cycle) || noteState(server).isDiscovered(cycle)) return;
   if (anchor.isWithinDistance(player.getBlockPos(), 8)) {
    notified.add(cycle);
-   noteState(server).markDiscovered(cycle);
-   saveNotes(server);
-   player.sendMessage(Text.literal("[ЗАПИСКА] Рядом лежит сложенная записка [ПКМ]"), false);
+
+   player.sendMessage(Text.literal("[ЗАПИСКА] Рядом листок с красной печатью. ПКМ — прочитать, N — архив."), false);
    player.getServerWorld().playSound(null, anchor, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 0.5f, 0.9f);
    syncSideQuests(player, cycle, Set.of());
   }
@@ -188,7 +187,7 @@ public final class CorrespondenceRuntime {
  public static boolean openArchive(ServerPlayerEntity p) {
   if (p == null || p.getServer() == null) return false;
   MinecraftServer server = p.getServer();
-  if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  if (!SignalStory.soloReady(server)||!SignalStory.storyActive(p)||SignalStory.inFinale(server)||SignalStory.inLobby(server)||StoryPause.active(server)) return false;
   var st = noteState(server);
   if (st.discovered().isEmpty() && st.history().isEmpty()) {
    p.sendMessage(Text.literal("Ты ещё не находил записок."), true);
@@ -210,7 +209,7 @@ public final class CorrespondenceRuntime {
   if (player == null || player.getServer() == null || flag == null || flag.isBlank()) return;
   MinecraftServer server = player.getServer();
   SideQuestPolicy.State ss = sideState(server);
-  if (ss.addPropFlag(flag)) {
+  if (cycle>=2 && cycle<=9 && ss.addPropFlag(flag)) {
    saveSideQuests(server);
    syncSideQuests(player, cycle, ss.propFlags());
   }
@@ -263,6 +262,8 @@ public final class CorrespondenceRuntime {
  public static void sendTrackedSideQuest(ServerPlayerEntity p) {
   if (p == null || p.getServer() == null) return;
   var tracked = sideState(p.getServer()).trackedDef();
+  int c=SignalStory.activeCycle(p.getServer());
+  if(tracked.isPresent()&&tracked.get().maxCycle()<c)tracked=sideState(p.getServer()).activeQuests().stream().filter(d->c>=d.minCycle()&&c<=d.maxCycle()).findFirst();
   if (tracked.isEmpty()) sendPacket(p, PKT_SIDE_TRACKED, "");
   else sendPacket(p, PKT_SIDE_TRACKED, tracked.get().title() + "\n" + tracked.get().objectiveHint());
  }
@@ -297,7 +298,7 @@ public final class CorrespondenceRuntime {
  public static boolean openNote(ServerPlayerEntity p, int cycle) {
   if (p == null || p.getServer() == null) return false;
   MinecraftServer server = p.getServer();
-  if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  if (!SignalStory.soloReady(server)||!SignalStory.storyActive(p)||SignalStory.inFinale(server)||SignalStory.inLobby(server)||StoryPause.active(server)) return false;
   var opt = noteState(server).openNote(cycle);
   if (opt.isEmpty()) return false;
   var view = opt.get();
@@ -323,7 +324,7 @@ public final class CorrespondenceRuntime {
  public static boolean submitReply(ServerPlayerEntity p, int cycle, String optionId) {
   if (p == null || p.getServer() == null) return false;
   MinecraftServer server = p.getServer();
-  if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  if (!SignalStory.soloReady(server)||!SignalStory.storyActive(p)||SignalStory.inFinale(server)||SignalStory.inLobby(server)||StoryPause.active(server)) return false;
   if (!noteState(server).isDiscovered(cycle)) {
    p.sendMessage(Text.literal("Ты ещё не находил эту записку."), true);
    return false;
@@ -336,7 +337,8 @@ public final class CorrespondenceRuntime {
   if (CorrespondencePolicy.DECLINE_ID.equals(optionId)) {
    p.sendMessage(Text.literal("Ты оставил записку без ответа."), true);
   } else {
-   p.sendMessage(Text.literal("Ответ оставлен. Проверь место в следующем цикле."), true);
+   if(cycle==8||cycle==5)HorrorEventExecutor.paperEcho(server,p);
+   p.sendMessage(Text.literal("Ответ оставлен. Перечитать переписку можно на N."), true);
    p.getServerWorld().playSound(null, p.getBlockPos(), SoundEvents.ITEM_BOOK_PUT, SoundCategory.PLAYERS, 0.7f, 0.9f);
   }
   return true;
@@ -345,7 +347,7 @@ public final class CorrespondenceRuntime {
  public static void openHistory(ServerPlayerEntity p) {
   if (p == null || p.getServer() == null) return;
   MinecraftServer server = p.getServer();
-  if (SignalStory.inLobby(server)) return;
+  if (!SignalStory.soloReady(server)||!SignalStory.storyActive(p)||SignalStory.inFinale(server)||SignalStory.inLobby(server)) return;
   var list = noteState(server).history();
   List<Map<String, Object>> rows = new ArrayList<>();
   for (var e : list) {
@@ -362,11 +364,12 @@ public final class CorrespondenceRuntime {
  public static boolean tryUseAnchor(ServerPlayerEntity p, BlockPos pos) {
   if (p == null || pos == null || p.getServer() == null) return false;
   MinecraftServer server = p.getServer();
-  if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  if (!SignalStory.soloReady(server)||!SignalStory.storyActive(p)||SignalStory.inFinale(server)||SignalStory.inLobby(server)||StoryPause.active(server)) return false;
   int cycle = SignalStory.activeCycle(server);
   if (cycle < CorrespondencePolicy.FIRST_CYCLE || cycle > CorrespondencePolicy.LAST_CYCLE) return false;
   BlockPos anchor = anchors(server).get(cycle);
-  if (anchor != null && anchor.equals(pos)) {
+  if (anchor != null && (anchor.equals(pos)||anchor.down().equals(pos)) && p.canInteractWithBlockAt(anchor,0)
+      && p.getServerWorld().getBlockState(anchor).isOf(PowerDevices.FOLDED_NOTE)) {
    return openNote(p, cycle);
   }
   return false;
@@ -382,6 +385,11 @@ public final class CorrespondenceRuntime {
   boolean powered = GridManager.networkPowered(server, cycle == 1 ? "main" : String.format(Locale.ROOT, "plot_%02d_home", cycle));
   boolean fault = cycle == 6 || cycle == 9;
 
+  if (pos.equals(Session02Lifecycle.station(server))) {
+   p.sendMessage(Text.literal("Метеосводка записана. Время на ленте совпадает с вызовом на вышке."),false);
+   recordWeatherCycle(p,cycle);
+   return true;
+  }
   BlockPos radio = DeadFrequencyRuntime.anchor(server);
   if (radio != null && radio.equals(pos)) {
    var text = PropInteractionCatalog.radio(cycle, powered);
@@ -399,7 +407,7 @@ public final class CorrespondenceRuntime {
    return true;
   }
   var office = DispatchOfficeRuntime.anchors(server);
-  if (office != null) {
+  if (office != null && cycle!=10 && !p.getServerWorld().getBlockState(pos).isAir()) {
    var ds = DispatchOfficeRuntime.state(server);
    if (office.phone() != null && office.phone().equals(pos)) {
     var text = PropInteractionCatalog.phone(cycle, ds.phone());
@@ -422,7 +430,7 @@ public final class CorrespondenceRuntime {
     recordPropFlag(p, cycle, "prop.board");
     return true;
    }
-   if (office.mug() != null && office.mug().equals(pos)) {
+   if (cycle==2 && office.mug() != null && office.mug().equals(pos)) {
     var text = PropInteractionCatalog.mug(cycle, ds.mugSteaming());
     p.sendMessage(Text.literal(text.actionBar()), true);
     if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
@@ -436,7 +444,8 @@ public final class CorrespondenceRuntime {
  public static void register() {
   UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
    if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp)) return ActionResult.PASS;
-   if (world != sp.getServer().getOverworld()) return ActionResult.PASS;
+   if (world != sp.getServer().getOverworld() || !SignalStory.soloReady(sp.getServer()) || !SignalStory.storyActive(sp)
+       || sp.isSpectator() || SignalStory.inFinale(sp.getServer()) || !sp.canInteractWithBlockAt(hit.getBlockPos(),0)) return ActionResult.PASS;
    if (StoryPause.active(sp.getServer()) || SignalStory.inLobby(sp.getServer())) return ActionResult.PASS;
    BlockPos pos = hit.getBlockPos();
    if (tryUseAnchor(sp, pos)) return ActionResult.SUCCESS;
