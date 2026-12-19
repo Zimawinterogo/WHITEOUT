@@ -22,7 +22,7 @@ REQUIRED = {
         *(f'assets/whiteout/textures/prop/{name}.png'
           for name in ('old_telephone', 'chessboard', 'story_props_atlas')),
         'whiteout-visual.mixins.json', 'whiteout-visual-refmap.json',
-        *(f'assets/whiteout/sounds/music_slot_{i}.ogg' for i in range(1, 8)),
+        *(f'assets/whiteout/sounds/zone_score_{i}.ogg' for i in range(1, 8)),
     ),
     'whiteout_echo': (
         'dev/whiteout/echo/Echo.class',

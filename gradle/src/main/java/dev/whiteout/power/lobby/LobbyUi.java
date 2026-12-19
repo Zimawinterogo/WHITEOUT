@@ -61,7 +61,8 @@ final class LobbyUi {
   d.fill(x+2,y+3,x+w+2,y+h+3,0x49000000);
  }
  static void backdrop(DrawContext d,int w,int h){
-  FieldMaterials.backdrop(d,w,h);
+  // Keep the live Minecraft world visible behind the lobby menu.
+  d.fillGradient(0,0,w,h,0x34090d10,0x6e090d10);
  }
  static void board(DrawContext d,Box b){
   FieldMaterials.panel(d,FieldMaterials.Surface.CORK,b.x(),b.y(),b.w(),b.h());

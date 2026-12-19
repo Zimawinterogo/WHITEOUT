@@ -19,7 +19,7 @@ urllib.request.urlretrieve(base + "net/fabricmc/fabric-installer/1.0.3/" + insta
 subprocess.run(["java", "-jar", installer, "server", "-mcversion", "1.21.1", "-loader", "0.18.4", "-downloadMinecraft"], cwd=server, check=True)
 api = "fabric-api-0.116.17+1.21.1.jar"
 urllib.request.urlretrieve(base + "net/fabricmc/fabric-api/fabric-api/0.116.17+1.21.1/" + api, mods / api)
-shutil.copy2(next((root / "build/release").glob("Whiteout-*.jar")), mods)
+shutil.copy2(max((root / "build/release").glob("Whiteout-*.jar"),key=lambda p:p.stat().st_mtime), mods)
 (server / "eula.txt").write_text("eula=true\n")
 (server / "server.properties").write_text("server-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nlevel-seed=314159\n")
 
@@ -51,13 +51,13 @@ def boot(first, test_duo=False):
             exercise_duo(command, wait, test_duo == 'restart')
         elif first:
             command("tick freeze")
-            command("fill 3 100 4 4 101 4 minecraft:stone")
-            for i in range(4):
-                command(f"setblock {4-i%2} {100+i//2} 3 whiteout:story_board[facing=north,part={i}]")
+            command("fill 2 100 4 4 101 4 minecraft:stone")
+            for i in range(6):
+                command(f"setblock {4-i%3} {100+i//3} 3 whiteout:story_board[facing=north,part={i},wide=true]")
             command("tick unfreeze")
-        for i in range(0 if test_duo else 4):
+        for i in range(0 if test_duo else 6):
             marker = f"BOARD_CELL_{i}_PRESENT"
-            command(f"execute if block {4-i%2} {100+i//2} 3 whiteout:story_board[part={i}] run say {marker}")
+            command(f"execute if block {4-i%3} {100+i//3} 3 whiteout:story_board[part={i}] run say {marker}")
             wait(marker, 15)
         if not first and not test_duo:
             command("setblock 4 100 4 minecraft:air")

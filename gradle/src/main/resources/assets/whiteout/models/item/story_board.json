@@ -1,1088 +1,1812 @@
 {
-  "display": {
-    "gui": {
-      "rotation": [
-        12,
-        165,
-        0
-      ],
-      "scale": [
-        0.86,
-        0.86,
-        0.86
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        155,
-        0
-      ]
-    },
-    "thirdperson_righthand": {
-      "rotation": [
-        0,
-        165,
-        0
-      ]
-    }
-  },
-  "textures": {
-    "wood": "whiteout:block/rotten_spruce_planks",
-    "particle": "whiteout:block/rotten_spruce_planks",
-    "paper": "minecraft:block/sandstone_top",
-    "pin": "minecraft:block/copper_block",
-    "ink": "minecraft:block/stripped_spruce_log",
-    "board": "whiteout:block/story_board_cork"
-  },
-  "elements": [
-    {
-      "from": [
-        8.0,
-        0.0,
-        11.0
-      ],
-      "to": [
-        16.0,
-        8.0,
-        12.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#board",
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        10.5,
-        3.5,
-        10.875
-      ],
-      "to": [
-        14.5,
-        7.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper"
-        },
-        "east": {
-          "texture": "#paper"
-        },
-        "south": {
-          "texture": "#paper"
-        },
-        "west": {
-          "texture": "#paper"
-        },
-        "up": {
-          "texture": "#paper"
-        },
-        "down": {
-          "texture": "#paper"
-        }
-      }
-    },
-    {
-      "from": [
-        12.5,
-        6.4,
-        10.75
-      ],
-      "to": [
-        12.8,
-        6.75,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pin"
-        },
-        "east": {
-          "texture": "#pin"
-        },
-        "south": {
-          "texture": "#pin"
-        },
-        "west": {
-          "texture": "#pin"
-        },
-        "up": {
-          "texture": "#pin"
-        },
-        "down": {
-          "texture": "#pin"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        4.15,
-        10.825
-      ],
-      "to": [
-        13.0,
-        4.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        4.65,
-        10.825
-      ],
-      "to": [
-        13.5,
-        4.74,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        5.15,
-        10.825
-      ],
-      "to": [
-        13.0,
-        5.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        15.0,
-        0.0,
-        10.75
-      ],
-      "to": [
-        16.0,
-        8.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        8.0,
-        0.0,
-        10.75
-      ],
-      "to": [
-        16.0,
-        1.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        0.0,
-        11.0
-      ],
-      "to": [
-        8.0,
-        8.0,
-        12.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#board",
-          "uv": [
-            8,
-            8,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        1.0,
-        3.5,
-        10.875
-      ],
-      "to": [
-        5.0,
-        7.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper"
-        },
-        "east": {
-          "texture": "#paper"
-        },
-        "south": {
-          "texture": "#paper"
-        },
-        "west": {
-          "texture": "#paper"
-        },
-        "up": {
-          "texture": "#paper"
-        },
-        "down": {
-          "texture": "#paper"
-        }
-      }
-    },
-    {
-      "from": [
-        3.0,
-        6.4,
-        10.75
-      ],
-      "to": [
-        3.3,
-        6.75,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pin"
-        },
-        "east": {
-          "texture": "#pin"
-        },
-        "south": {
-          "texture": "#pin"
-        },
-        "west": {
-          "texture": "#pin"
-        },
-        "up": {
-          "texture": "#pin"
-        },
-        "down": {
-          "texture": "#pin"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        4.15,
-        10.825
-      ],
-      "to": [
-        3.5,
-        4.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        4.65,
-        10.825
-      ],
-      "to": [
-        4.0,
-        4.74,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        5.15,
-        10.825
-      ],
-      "to": [
-        3.5,
-        5.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        0.0,
-        10.75
-      ],
-      "to": [
-        1.0,
-        8.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        0.0,
-        10.75
-      ],
-      "to": [
-        8.0,
-        1.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        8.0,
-        8.0,
-        11.0
-      ],
-      "to": [
-        16.0,
-        16.0,
-        12.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#board",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        10.5,
-        9.5,
-        10.875
-      ],
-      "to": [
-        14.5,
-        13.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper"
-        },
-        "east": {
-          "texture": "#paper"
-        },
-        "south": {
-          "texture": "#paper"
-        },
-        "west": {
-          "texture": "#paper"
-        },
-        "up": {
-          "texture": "#paper"
-        },
-        "down": {
-          "texture": "#paper"
-        }
-      }
-    },
-    {
-      "from": [
-        12.5,
-        12.4,
-        10.75
-      ],
-      "to": [
-        12.8,
-        12.75,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pin"
-        },
-        "east": {
-          "texture": "#pin"
-        },
-        "south": {
-          "texture": "#pin"
-        },
-        "west": {
-          "texture": "#pin"
-        },
-        "up": {
-          "texture": "#pin"
-        },
-        "down": {
-          "texture": "#pin"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        10.15,
-        10.825
-      ],
-      "to": [
-        13.0,
-        10.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        10.65,
-        10.825
-      ],
-      "to": [
-        13.5,
-        10.74,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        11.0,
-        11.15,
-        10.825
-      ],
-      "to": [
-        13.0,
-        11.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        15.0,
-        8.0,
-        10.75
-      ],
-      "to": [
-        16.0,
-        16.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        8.0,
-        15.0,
-        10.75
-      ],
-      "to": [
-        16.0,
-        16.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        8.0,
-        11.0
-      ],
-      "to": [
-        8.0,
-        16.0,
-        12.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#board",
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        1.0,
-        9.5,
-        10.875
-      ],
-      "to": [
-        5.0,
-        13.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper"
-        },
-        "east": {
-          "texture": "#paper"
-        },
-        "south": {
-          "texture": "#paper"
-        },
-        "west": {
-          "texture": "#paper"
-        },
-        "up": {
-          "texture": "#paper"
-        },
-        "down": {
-          "texture": "#paper"
-        }
-      }
-    },
-    {
-      "from": [
-        3.0,
-        12.4,
-        10.75
-      ],
-      "to": [
-        3.3,
-        12.75,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pin"
-        },
-        "east": {
-          "texture": "#pin"
-        },
-        "south": {
-          "texture": "#pin"
-        },
-        "west": {
-          "texture": "#pin"
-        },
-        "up": {
-          "texture": "#pin"
-        },
-        "down": {
-          "texture": "#pin"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        10.15,
-        10.825
-      ],
-      "to": [
-        3.5,
-        10.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        10.65,
-        10.825
-      ],
-      "to": [
-        4.0,
-        10.74,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        1.5,
-        11.15,
-        10.825
-      ],
-      "to": [
-        3.5,
-        11.24,
-        10.875
-      ],
-      "faces": {
-        "north": {
-          "texture": "#ink"
-        },
-        "east": {
-          "texture": "#ink"
-        },
-        "south": {
-          "texture": "#ink"
-        },
-        "west": {
-          "texture": "#ink"
-        },
-        "up": {
-          "texture": "#ink"
-        },
-        "down": {
-          "texture": "#ink"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        8.0,
-        10.75
-      ],
-      "to": [
-        1.0,
-        16.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0.0,
-        15.0,
-        10.75
-      ],
-      "to": [
-        8.0,
-        16.0,
-        11.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    }
-  ]
+    "textures":  {
+                     "wood":  "whiteout:block/rotten_spruce_planks",
+                     "particle":  "whiteout:block/rotten_spruce_planks",
+                     "board":  "whiteout:block/story_board_cork",
+                     "paper":  "whiteout:block/story_board_paper",
+                     "note":  "whiteout:block/story_board_note",
+                     "photo":  "whiteout:block/story_board_photo",
+                     "map":  "whiteout:block/story_board_map",
+                     "pin_red":  "minecraft:block/red_terracotta",
+                     "pin_brass":  "minecraft:block/copper_block",
+                     "tape":  "minecraft:block/birch_planks",
+                     "iron":  "minecraft:block/deepslate_tiles"
+                 },
+    "display":  {
+                    "gui":  {
+                                "rotation":  [
+                                                 16,
+                                                 158,
+                                                 0
+                                             ],
+                                "translation":  [
+                                                    0,
+                                                    0,
+                                                    0
+                                                ],
+                                "scale":  [
+                                              0.78,
+                                              0.78,
+                                              0.78
+                                          ]
+                            },
+                    "ground":  {
+                                   "rotation":  [
+                                                    0,
+                                                    0,
+                                                    0
+                                                ],
+                                   "translation":  [
+                                                       0,
+                                                       2,
+                                                       0
+                                                   ],
+                                   "scale":  [
+                                                 0.42,
+                                                 0.42,
+                                                 0.42
+                                             ]
+                               },
+                    "fixed":  {
+                                  "rotation":  [
+                                                   0,
+                                                   180,
+                                                   0
+                                               ],
+                                  "translation":  [
+                                                      0,
+                                                      0,
+                                                      -1
+                                                  ],
+                                  "scale":  [
+                                                0.88,
+                                                0.88,
+                                                0.88
+                                            ]
+                              },
+                    "thirdperson_righthand":  {
+                                                  "rotation":  [
+                                                                   55,
+                                                                   160,
+                                                                   0
+                                                               ],
+                                                  "translation":  [
+                                                                      0,
+                                                                      1.5,
+                                                                      0
+                                                                  ],
+                                                  "scale":  [
+                                                                0.48,
+                                                                0.48,
+                                                                0.48
+                                                            ]
+                                              },
+                    "firstperson_righthand":  {
+                                                  "rotation":  [
+                                                                   0,
+                                                                   140,
+                                                                   0
+                                                               ],
+                                                  "translation":  [
+                                                                      1,
+                                                                      1,
+                                                                      0
+                                                                  ],
+                                                  "scale":  [
+                                                                0.52,
+                                                                0.52,
+                                                                0.52
+                                                            ]
+                                              }
+                },
+    "elements":  [
+                     {
+                         "from":  [
+                                      10.667,
+                                      2.667,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    16,
+                                    8,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                0,
+                                                                8,
+                                                                5.3333,
+                                                                16
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      15.4,
+                                      2.667,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    16,
+                                    8,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.667,
+                                      2.667,
+                                      7.25
+                                  ],
+                         "to":  [
+                                    16,
+                                    3.267,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      15.2,
+                                      2.667,
+                                      7.2
+                                  ],
+                         "to":  [
+                                    16,
+                                    3.467,
+                                    7.367
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      11.8,
+                                      3.934,
+                                      7.503
+                                  ],
+                         "to":  [
+                                    14.8,
+                                    6.867,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#photo",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#photo"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#photo"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#photo"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      12.867,
+                                      6.367,
+                                      7.39
+                                  ],
+                         "to":  [
+                                    13.133,
+                                    6.634,
+                                    7.503
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.8,
+                                      3.6,
+                                      7.477
+                                  ],
+                         "to":  [
+                                    12.067,
+                                    5.4,
+                                    7.57
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#note",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#note"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#note"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#note"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      11.067,
+                                      5.167,
+                                      7.433
+                                  ],
+                         "to":  [
+                                    11.8,
+                                    5.434,
+                                    7.477
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      13.867,
+                                      3.267,
+                                      7.333
+                                  ],
+                         "to":  [
+                                    14.067,
+                                    3.4,
+                                    7.483
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.333,
+                                      2.667,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    10.667,
+                                    8,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                5.3333,
+                                                                8,
+                                                                10.6667,
+                                                                16
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.333,
+                                      2.667,
+                                      7.25
+                                  ],
+                         "to":  [
+                                    10.667,
+                                    3.267,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7.133,
+                                      3.8,
+                                      7.523
+                                  ],
+                         "to":  [
+                                    9.933,
+                                    6.667,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#paper",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#paper"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#paper"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#paper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      8.2,
+                                      6.034,
+                                      7.39
+                                  ],
+                         "to":  [
+                                    8.467,
+                                    6.3,
+                                    7.523
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.933,
+                                      3.534,
+                                      7.47
+                                  ],
+                         "to":  [
+                                    8,
+                                    5.8,
+                                    7.53
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#note",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#note"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#note"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#note"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      6.533,
+                                      5.6,
+                                      7.43
+                                  ],
+                         "to":  [
+                                    7.3,
+                                    5.867,
+                                    7.47
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      9.367,
+                                      3.967,
+                                      7.443
+                                  ],
+                         "to":  [
+                                    9.6,
+                                    4.2,
+                                    7.523
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_brass"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_brass"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2.667,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    5.333,
+                                    8,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                10.6667,
+                                                                8,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2.667,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    0.6,
+                                    8,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2.667,
+                                      7.25
+                                  ],
+                         "to":  [
+                                    5.333,
+                                    3.267,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2.667,
+                                      7.2
+                                  ],
+                         "to":  [
+                                    0.8,
+                                    3.467,
+                                    7.367
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      1.933,
+                                      3.867,
+                                      7.517
+                                  ],
+                         "to":  [
+                                    4.667,
+                                    6.467,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#paper",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#paper"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#paper"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#paper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      3.2,
+                                      5.867,
+                                      7.39
+                                  ],
+                         "to":  [
+                                    3.467,
+                                    6.134,
+                                    7.517
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0.933,
+                                      3.634,
+                                      7.463
+                                  ],
+                         "to":  [
+                                    2.6,
+                                    5.4,
+                                    7.523
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#photo",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#photo"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#photo"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#photo"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      1.633,
+                                      5.134,
+                                      7.39
+                                  ],
+                         "to":  [
+                                    1.9,
+                                    5.367,
+                                    7.463
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_brass"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_brass"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      3.7,
+                                      3.267,
+                                      7.333
+                                  ],
+                         "to":  [
+                                    3.933,
+                                    3.4,
+                                    7.483
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_brass"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_brass"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.667,
+                                      8,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    16,
+                                    13.334,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                5.3333,
+                                                                8
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      15.4,
+                                      8,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    16,
+                                    13.334,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.667,
+                                      12.734,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    16,
+                                    13.334,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      15.2,
+                                      12.467,
+                                      7.3
+                                  ],
+                         "to":  [
+                                    16,
+                                    13.334,
+                                    7.367
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      11.6,
+                                      8.8,
+                                      7.51
+                                  ],
+                         "to":  [
+                                    14.867,
+                                    12.267,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#paper",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#paper"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#paper"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#paper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14.2,
+                                      8.734,
+                                      7.47
+                                  ],
+                         "to":  [
+                                    15.033,
+                                    9.034,
+                                    7.51
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      12.867,
+                                      11.7,
+                                      7.397
+                                  ],
+                         "to":  [
+                                    13.133,
+                                    11.967,
+                                    7.51
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.8,
+                                      8.267,
+                                      7.457
+                                  ],
+                         "to":  [
+                                    12.333,
+                                    9.667,
+                                    7.563
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#note",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#note"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#note"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#note"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      11.433,
+                                      9.4,
+                                      7.39
+                                  ],
+                         "to":  [
+                                    11.7,
+                                    9.634,
+                                    7.457
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_brass"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_brass"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.333,
+                                      8,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    10.667,
+                                    13.334,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                5.3333,
+                                                                0,
+                                                                10.6667,
+                                                                8
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.333,
+                                      12.734,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    10.667,
+                                    13.334,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      6.067,
+                                      9,
+                                      7.523
+                                  ],
+                         "to":  [
+                                    10.2,
+                                    12.2,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#map",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#map"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#map"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#map"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#map"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#map"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      8.033,
+                                      11.7,
+                                      7.397
+                                  ],
+                         "to":  [
+                                    8.3,
+                                    11.967,
+                                    7.523
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.933,
+                                      11.867,
+                                      7.477
+                                  ],
+                         "to":  [
+                                    6.6,
+                                    12.2,
+                                    7.523
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.467,
+                                      8.167,
+                                      7.45
+                                  ],
+                         "to":  [
+                                    7.2,
+                                    10.034,
+                                    7.517
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#photo",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#photo"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#photo"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#photo"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#photo"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      6.2,
+                                      9.8,
+                                      7.377
+                                  ],
+                         "to":  [
+                                    6.467,
+                                    10.034,
+                                    7.45
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_brass"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_brass"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_brass"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_brass"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      8,
+                                      7.617
+                                  ],
+                         "to":  [
+                                    5.333,
+                                    13.334,
+                                    8.283
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#board",
+                                                     "uv":  [
+                                                                10.6667,
+                                                                0,
+                                                                16,
+                                                                8
+                                                            ]
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      8,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    0.6,
+                                    13.334,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      12.734,
+                                      7.35
+                                  ],
+                         "to":  [
+                                    5.333,
+                                    13.334,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#wood"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#wood"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#wood"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#wood"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      12.467,
+                                      7.3
+                                  ],
+                         "to":  [
+                                    0.8,
+                                    13.334,
+                                    7.367
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      1.4,
+                                      9.267,
+                                      7.517
+                                  ],
+                         "to":  [
+                                    4.6,
+                                    12.067,
+                                    7.617
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#note",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#note"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#note"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#note"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#note"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      3.033,
+                                      11.534,
+                                      7.397
+                                  ],
+                         "to":  [
+                                    3.3,
+                                    11.8,
+                                    7.517
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#pin_red"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#pin_red"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#pin_red"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#pin_red"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      1.4,
+                                      11.734,
+                                      7.47
+                                  ],
+                         "to":  [
+                                    2.133,
+                                    12.034,
+                                    7.517
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0.933,
+                                      8.334,
+                                      7.463
+                                  ],
+                         "to":  [
+                                    2.867,
+                                    10.267,
+                                    7.563
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#paper",
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ]
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#paper"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#paper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#paper"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#paper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      1.333,
+                                      10,
+                                      7.423
+                                  ],
+                         "to":  [
+                                    2.067,
+                                    10.267,
+                                    7.463
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#tape"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#tape"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#tape"
+                                              },
+                                       "down":  {
+                                                    "texture":  "#tape"
+                                                }
+                                   }
+                     }
+                 ]
 }

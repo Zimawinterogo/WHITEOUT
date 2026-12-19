@@ -1,6 +1,6 @@
 """Resolve packaged board assets against the actual Minecraft client resources.
 
-Also check quadrant topology after all four blockstate rotations. No image-name
+Also check panel topology after all four blockstate rotations. No image-name
 allowlists: a reference must resolve to a real PNG inside the release or client.
 """
 import json
@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 gradle = Path(os.environ.get('GRADLE_USER_HOME', Path.home()/'.gradle'))
 clients = list((gradle/'caches/fabric-loom').glob('*/minecraft-client.jar'))
 assert clients, 'Minecraft client resources required (run Gradle first)'
-release = root/'build/release/Whiteout-3.13.0-1.21.1.jar'
+release = root/'build/release/Whiteout-3.28.1-1.21.1.jar'
 with ZipFile(release) as mod, ZipFile(clients[0]) as vanilla:
     def load(name):
         return json.loads(mod.read(name))
@@ -39,7 +39,7 @@ with ZipFile(release) as mod, ZipFile(clients[0]) as vanilla:
     faces = ['north', 'east', 'south', 'west']
     for rotation, face in enumerate(faces):
         rectangles = []
-        for part in range(4):
+        for part in range(6):
             state = variants[f'facing={face},part={part}']
             assert state.get('y', 0) == rotation*90
             assert not state.get('uvlock', False), 'UV must rotate with board'
@@ -49,17 +49,17 @@ with ZipFile(release) as mod, ZipFile(clients[0]) as vanilla:
             surface = model['elements'][0]
             assert surface['from'] == [0, 0, 14] and surface['to'] == [16, 16, 16]
             uv = surface['faces']['north']['uv']
-            left, top = part % 2 * 8, (1 - part // 2) * 8
-            assert uv == [left, top, left+8, top+8], (face, part, uv)
+            left, top = part % 3 * 16/3, (1 - part // 3) * 8
+            assert all(abs(a-b)<0.001 for a,b in zip(uv,[left, top, left+16/3, top+8],strict=True)), (face, part, uv)
             rectangles.append(uv)
-        assert len({tuple(uv) for uv in rectangles}) == 4
-        for row in [0, 2]:
+        assert len({tuple(uv) for uv in rectangles}) == 6
+        for row in [0, 1, 3, 4]:
             assert rectangles[row][2] == rectangles[row+1][0], 'horizontal seam'
-        for col in [0, 1]:
-            assert rectangles[col+2][3] == rectangles[col][1], 'vertical seam'
+        for col in [0, 1, 2]:
+            assert rectangles[col+3][3] == rectangles[col][1], 'vertical seam'
     item = load('assets/whiteout/models/item/story_board.json')
     resolve(item)
     fronts = [e['faces']['north']['uv'] for e in item['elements']
               if e['faces']['north']['texture'] == '#board']
-    assert len(fronts) == 4 and len({tuple(uv) for uv in fronts}) == 4
-print('PASS packaged board: all texture references, 16 orientations/quadrants, UV seams and complete inventory model')
+    assert len(fronts) == 6 and len({tuple(uv) for uv in fronts}) == 6
+print('PASS packaged board: all texture references, 24 oriented parts, UV seams and complete inventory model')

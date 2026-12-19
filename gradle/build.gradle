@@ -3,7 +3,7 @@ import org.objectweb.asm.tree.*
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'whiteout-visual-refmap.json' } }
-version = '3.28.0'
+version = '3.28.1'
 group = 'dev.whiteout'
 base { archivesName = 'whiteout-power' }
 repositories { mavenCentral() }
@@ -49,7 +49,7 @@ tasks.register('preparePrivateSoundtrack') {
   def zip = new java.util.zip.ZipFile(source)
   try {
    privateMusicNames.each { name ->
-    def entry = zip.getEntry(name)
+    def entry = zip.getEntry(name.replace("music_slot_","zone_score_")) ?: zip.getEntry(name)
     if (entry == null) throw new GradleException('Source JAR is missing soundtrack entry: ' + name)
     def target = new File(resourceRoot, name)
     if (!target.isFile()) {
@@ -390,19 +390,54 @@ tasks.register('assembleWhiteout') {
   def audioNode=new ClassNode()
   new ClassReader(entries[audioName]).accept(audioNode,0)
   int musicKeyPatches=0
+  int musicStores=0
+  int musicReports=0
+  int scoreEnds=0
+  int scoreIds=0
+  def probe='dev/whiteout/power/MusicProbe'
   audioNode.methods.each { m->
    if(m.name=='tick' && m.desc=='(Ldev/whiteout/Zone;)V'){
     m.instructions.toArray().each { node->
+     if(node instanceof InvokeDynamicInsnNode && node.bsmArgs.length>0 && node.bsmArgs[0] instanceof String &&
+        node.bsmArgs[0].startsWith('music_slot_')){
+      node.bsmArgs[0]=node.bsmArgs[0].replace('music_slot_','zone_score_')
+      scoreIds++
+     }
+     // MusicSession.ended(repeat, interrupted) already distinguishes
+     // natural completion from device loss and aborted playback.
+     if(node instanceof MethodInsnNode && node.owner=='dev/whiteout/MusicSession' && node.name=='ended' && node.desc=='(ZZ)V'){
+      m.instructions.insertBefore(node,new InsnNode(Opcodes.DUP))
+      m.instructions.insertBefore(node,new MethodInsnNode(Opcodes.INVOKESTATIC,probe,'ended','(Z)V',false))
+      scoreEnds++
+     }
+     // The base client overwrites the priority winner with shelterZone, even
+     // when the shelter has lower priority. Keep shelter for weather only.
+     if(node instanceof VarInsnNode && node.opcode==Opcodes.ASTORE && node.var==3){
+      if(node.previous instanceof MethodInsnNode && node.previous.name=='select'){
+       m.instructions.insertBefore(node,new MethodInsnNode(Opcodes.INVOKESTATIC,probe,'choose',
+         '(Ldev/whiteout/Zone;)Ldev/whiteout/Zone;',false))
+       musicStores++
+      } else if(node.previous instanceof FieldInsnNode && node.previous.name=='shelterZone'){
+       m.instructions.set(node,new InsnNode(Opcodes.POP))
+       musicStores++
+      }
+     }
+     if(node.opcode==Opcodes.RETURN){
+      m.instructions.insertBefore(node,new FieldInsnNode(Opcodes.GETSTATIC,audioNode.name,'music','Ldev/whiteout/client/ZoneAudio$FadeSound;'))
+      m.instructions.insertBefore(node,new MethodInsnNode(Opcodes.INVOKESTATIC,probe,'observe','(Ljava/lang/Object;)V',false))
+      musicReports++
+     }
      // ASTORE 5 follows the ternary that computes the current music key.
      if(node instanceof VarInsnNode && node.opcode==Opcodes.ASTORE && node.var==5){
       m.instructions.insertBefore(node,new MethodInsnNode(Opcodes.INVOKESTATIC,
-        'dev/whiteout/power/ZoneMusicContinuity','canonicalKey',
+        probe,'sessionKey',
         '(Ljava/lang/String;)Ljava/lang/String;',false))
       musicKeyPatches++
      }
     }
    }
   }
+  if(scoreEnds!=1 || scoreIds!=1 || musicStores!=2 || musicReports!=1)throw new GradleException("Unexpected ZoneAudio selection or exit")
   if(musicKeyPatches!=1)throw new GradleException('Unexpected ZoneAudio session key construction: '+musicKeyPatches)
   def audioWriter=new ClassWriter(ClassWriter.COMPUTE_MAXS)
   audioNode.accept(audioWriter)
@@ -630,7 +665,7 @@ tasks.register('assembleWhiteout') {
    try {
     missingTracks.each { track->
      def name='assets/whiteout/sounds/music_slot_'+track+'.ogg'
-     def entry=musicZip.getEntry(name)
+     def entry=musicZip.getEntry(name.replace("music_slot_","zone_score_")) ?: musicZip.getEntry(name)
      if(entry==null)throw new GradleException('Soundtrack JAR '+musicJar+' has no '+name)
      entries[name]=musicZip.getInputStream(entry).bytes
     }
@@ -643,6 +678,19 @@ tasks.register('assembleWhiteout') {
   }
   if(entries.keySet().any { it.matches('assets/whiteout/sounds/music_slot_(8|9|1[0-6])\\.ogg') })
    throw new GradleException('An old placeholder audio file survived')
+  // The legacy profile and world packs both replace music_slot_*.ogg and
+  // merge events with the same names. Isolate the zone player from both.
+  def events=json.parse(entries['assets/whiteout/sounds.json'])
+  (1..7).each { track ->
+   entries["assets/whiteout/sounds/zone_score_${track}.ogg".toString()]=entries.remove("assets/whiteout/sounds/music_slot_${track}.ogg".toString())
+  }
+  (1..16).each { slot ->
+   def track=(slot-1)%7+1
+   def definition=[sounds:[[name:"whiteout:zone_score_${track}".toString(),stream:true]]]
+   events["zone_score_${slot}".toString()]=definition
+   events["music_slot_${slot}".toString()]=definition
+  }
+  entries['assets/whiteout/sounds.json']=groovy.json.JsonOutput.toJson(events).getBytes('UTF-8')
   if(!entries.containsKey('dev/whiteout/MusicCatalog.class')||
      !entries.containsKey('dev/whiteout/client/MusicLibraryScreen.class')||
      !entries.containsKey('dev/whiteout/client/CustomMusicManager.class'))

@@ -1,7 +1,7 @@
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'echo-refmap.json' } }
-version = '1.4.2'
+version = '1.4.3'
 group = 'dev.whiteout'
 base { archivesName = 'Echo' }
 repositories { mavenCentral() }
@@ -10,7 +10,7 @@ repositories { mavenCentral() }
 // An explicit path also supports isolated Echo development and future versions.
 def whiteoutJar = providers.gradleProperty('whiteoutJar')
     .map { file(it) }
-    .orElse(file('../gradle/build/release/Whiteout-3.28.0-1.21.1.jar'))
+    .orElse(file('../gradle/build/release/Whiteout-3.28.1-1.21.1.jar'))
 tasks.register('verifyWhiteoutJar') {
  doLast {
   def candidate = whiteoutJar.get()

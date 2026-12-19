@@ -94,6 +94,7 @@ public final class PowerClient implements ClientModInitializer {
 
   FieldJournalScreen.register();
   LakeStoryClient.register();
+  MusicProbe.register();
   net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->StoryPortraits.clearWorld());
   ClientPlayNetworking.registerGlobalReceiver(PowerNetwork.Starter.ID,(v,c)->c.client().execute(()->{
    if(c.client().currentScreen instanceof StarterScreen s&&s.pos.equals(v.pos()))s.update(v);

@@ -64,7 +64,7 @@ public final class BoardNetwork{
   if(s==null||p.getServerWorld()!=s.world||!p.isAlive()||p.isSpectator()||!s.world.isChunkLoaded(s.root))return false;
   var state=s.world.getBlockState(s.root);
   if(!state.isOf(PowerDevices.STORY_BOARD)||state.get(BoardBlock.PART)!=0||!BoardBlock.complete(s.world,s.root,state))return false;
-  for(int i=0;i<4;i++)if(p.canInteractWithBlockAt(BoardBlock.cell(s.root,state.get(BoardBlock.FACE),i),0))return true;
+  for(int i=0;i<BoardBlock.PARTS;i++)if(p.canInteractWithBlockAt(BoardBlock.cell(s.root,state.get(BoardBlock.FACE),i),0))return true;
   return false;
  }
  public static void register(){

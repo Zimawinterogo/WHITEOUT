@@ -81,13 +81,13 @@ def main():
         tracks = {}
         for number in range(1, 8):
             name = f'assets/whiteout/sounds/music_slot_{number}.ogg'
-            data = source.read(name)
+            data = source.read(name if name in source.namelist() else name.replace("music_slot_", "zone_score_"))
             report[name] = validate(data)
             tracks[name] = data
         if args.compare:
             with ZipFile(args.compare) as release:
                 for name, data in tracks.items():
-                    assert release.read(name) == data, name
+                    assert release.read(name if name in release.namelist() else name.replace("music_slot_", "zone_score_")) == data, name
         if args.extract:
             for name, data in tracks.items():
                 target = args.extract / name
