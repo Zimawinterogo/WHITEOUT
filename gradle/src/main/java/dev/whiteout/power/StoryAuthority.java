@@ -86,6 +86,7 @@ public final class StoryAuthority {
   return false;
  }
  public static StoryReceipts.Outcome execute(ServerPlayerEntity player,String key){
+  if(StoryPause.active(player.getServer()))return StoryReceipts.Outcome.DENIED;
   if(!player.getServer().isOnThread())throw new IllegalStateException("Story requests require server thread");
   try{
    if(DuoTestMode.switching(player))return StoryReceipts.Outcome.DENIED;

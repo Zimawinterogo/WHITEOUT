@@ -8,7 +8,7 @@ import net.minecraft.network.packet.CustomPayload;
 /** One small server->client channel; clients never advance the story themselves. */
 public final class LakeStoryPackets {
  private LakeStoryPackets() {}
- public static final int OBJECTIVE=0, DIALOGUE=1, CLEAR=2, RESET=3;
+ public static final int OBJECTIVE=0, DIALOGUE=1, CLEAR=2, RESET=3, PAUSE=16;
  public record Story(int kind, String text) implements CustomPayload {
   public static final Id<Story> ID=new Id<>(PowerDevices.id("lake_story_event"));
   public static final PacketCodec<RegistryByteBuf,Story> CODEC=PacketCodec.ofStatic(

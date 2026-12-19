@@ -12,6 +12,10 @@ import java.util.Map;
 
 @Mixin(value=ForestLoop.class,remap=false)
 public abstract class ForestCycleMixin {
+ @Inject(method="tickPlayer",at=@At("HEAD"),cancellable=true)
+ private static void whiteout$pause(net.minecraft.server.MinecraftServer server,ServerPlayerEntity player,CallbackInfo ci){
+  if(dev.whiteout.power.StoryPause.active(server))ci.cancel();
+ }
  @Inject(method="attempt",at=@At("HEAD"),cancellable=true)
  private static void whiteout$gate(ServerPlayerEntity player,@Coerce Object state,ForestRoute route,Vec3d from,
                                   Map<String,StoryRules.Value> flags,CallbackInfo ci){

@@ -48,7 +48,7 @@ public final class LakeStoryClient {
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
   });
-  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
+  ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{paused=false;clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.player==null||mc.world==null){clear();return;}
    if(mc.isPaused()||current.isEmpty())return;
@@ -65,7 +65,15 @@ public final class LakeStoryClient {
    if(mc.currentScreen==null)drawGoal(ctx,mc,(ticks+lastDelta)/20.0);
   });
  }
- private static void receive(LakeStoryPackets.Story packet){ if(packet.kind()==14){MomentView.receive(packet.text());return;}
+ static boolean paused;
+ private static void receive(LakeStoryPackets.Story packet){
+  if(packet.kind()==LakeStoryPackets.PAUSE){
+   paused=Boolean.parseBoolean(packet.text());
+   if(paused){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();LastLight.receive("");}
+   return;
+  }
+  if(paused)return;
+  if(packet.kind()==14){MomentView.receive(packet.text());return;}
   if(packet.kind()==15){var p=MinecraftClient.getInstance().player;if(p!=null)MomentView.until=p.age+100;return;}
   if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}
   if(packet.kind()==12){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();return;} if(packet.kind()==11){LastLight.showSleeve();return;} if(packet.kind()==10){MinecraftClient.getInstance().setScreen(new FoldedNote(packet.text()));return;} if(packet.kind()==9){SignalDirector.play(packet.text());return;} if(packet.kind()==8){clear();SignalDirector.stop();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");StoryDialogueHud.clear();MinecraftClient.getInstance().setScreen(new EndTitle(packet.text()));return;} if(packet.kind()==7){LastLight.receive(packet.text());return;} if(packet.kind()==6){TrailCompass.update(packet.text());return;}

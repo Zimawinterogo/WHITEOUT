@@ -54,6 +54,7 @@ public final class StoryDialogueHud {
 
  /** Called from bytecode-bridged DialogueManager.open/openDirector, not openFor(NPC). */
  public static void route(MinecraftClient mc,Screen screen){
+  if(LakeStoryClient.paused)return;
   if(!(screen instanceof DialogueScreen dialog)){mc.setScreen(screen);return;}
   try{
    DialogueManager.Script script=(DialogueManager.Script)SCRIPT.get(dialog);

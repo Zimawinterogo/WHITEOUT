@@ -1,5 +1,9 @@
 # Текущее состояние проекта
 
+## 19 декабря 2026 · fix/build-pause от 1ca7b5d
+
+Whiteout 3.27.3 установлен только в основной Prism 1.21.1. StoryPause и обработчики LakeStory, SignalStory, ForestCycleMixin, событий и клиентских диалогов приостанавливают сюжет на сервере по /whiteout debug story pause (уровень 2). Снятие через /whiteout debug story resume или остановку сервера. Мир не редактировался. Копия 3.27.2 в D:/MinecraftProject/backups/build-pause-20261219. assembleWhiteout и qa-release-jars с установленным Echo 1.4.2 прошли. Осталось проверить полёт через границу и продолжение сюжета в игре.
+
 ## 19 декабря 2026 · Основной профиль
 
 По решению владельца использовать Prism 1.21.1 для установки и игры. Ветка fix/session01-stability. В saves/world установлен чистый старт «ИГРАТЬ | Whiteout — Сигнал · 01». Четыре прежних сохранения перенесены в archive_worlds/20261219_0930 рядом с saves, неизменённые копии в D:/MinecraftProject/backups/main-1211-Session01/originals. Сверены хеши Whiteout 3.27.2 и Echo 1.4.2, пройдена проверка check_moments. Основной клиент не запускался. Обновлён профиль по умолчанию в tools/deploy_test.ps1.

@@ -98,6 +98,7 @@ public final class SignalStory {
   return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
  }
  static boolean storyActive(ServerPlayerEntity p){
+  if(StoryPause.active(p.getServer()))return false;
   if(LakeStory.recoveryPending(p.getServer()))return false;
   var store=Store.get(p.getServer());if(store.error!=null)return false;
   var lobby=LobbyState.get(store);
@@ -1359,6 +1360,7 @@ public final class SignalStory {
   return LoopPolicy.bypassRoute(p.isSpectator(),p.isCreative(),run!=null&&run.member(p)&&run.state.intro);
  }
  public static void crossRoute(ServerPlayerEntity p,String id){
+  if(StoryPause.active(p.getServer()))return;
   var run=RUNS.get(p.getServer());if(run==null||LakeStory.recoveryPending(p.getServer())||!id.matches("plot_[0-9]{2}_next"))return;
   int n=Integer.parseInt(id.substring(5,7));
   if(bypassRoute(p)||p.getServerWorld()!=p.getServer().getOverworld()||
@@ -1395,6 +1397,7 @@ public final class SignalStory {
   save();
  }
  public static boolean stopRoute(ServerPlayerEntity p,String id){
+  if(StoryPause.active(p.getServer()))return true;
   if(!id.matches("plot_[0-9]{2}_next")||bypassRoute(p))return false;
   int from=Integer.parseInt(id.substring(5,7));if(from>10||from<1)return RUNS.get(p.getServer())!=null&&!RUNS.get(p.getServer()).duo();
   if(LakeStory.recoveryPending(p.getServer()))return true;
@@ -1564,6 +1567,10 @@ public final class SignalStory {
   }
   pendingCleanup.clear();
  }
+ static void refreshViews(MinecraftServer s){
+  var r=RUNS.get(s);
+  if(r!=null){r.visibility.clear();r.sideViews.clear();r.endTitles.clear();}
+ }
  static void register(){
   net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e,w)->{
    var r=RUNS.get(w.getServer());
@@ -1578,8 +1585,8 @@ public final class SignalStory {
    }catch(Exception e){System.err.println("[Whiteout] Signal configuration: "+e);}
   });
   ServerLifecycleEvents.SERVER_STOPPING.register(s->{BROKEN_NOTIFIED.clear();var run=RUNS.remove(s);if(run!=null){if(!run.failed)run.save();run.offers.clear();run.endTitles.clear();run.locationWarned.clear();run.visibility.clear();run.sideViews.clear();run.notified.clear();run.openedSupplies.clear();}});
-  ServerTickEvents.END_SERVER_TICK.register(s->{var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0&&!run.failed)try{run.tick();run.syncCheckpoint();}catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Signal story paused: "+ex);}});
-  UseBlockCallback.EVENT.register((p,w,hand,hit)->{if(hand==Hand.MAIN_HAND&&p instanceof ServerPlayerEntity sp&&w==sp.getServer().getOverworld()){
+  ServerTickEvents.END_SERVER_TICK.register(s->{if(StoryPause.active(s))return;var run=RUNS.get(s);if(run!=null&&s.getTicks()%5==0&&!run.failed)try{run.tick();run.syncCheckpoint();}catch(RuntimeException ex){run.failed=true;System.err.println("[Whiteout] Signal story paused: "+ex);}});
+  UseBlockCallback.EVENT.register((p,w,hand,hit)->{if(StoryPause.active(w.getServer()))return ActionResult.PASS;if(hand==Hand.MAIN_HAND&&p instanceof ServerPlayerEntity sp&&w==sp.getServer().getOverworld()){
    var run=RUNS.get(sp.getServer());
    if(run!=null){
     var pos=hit.getBlockPos();

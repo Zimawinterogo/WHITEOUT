@@ -21,6 +21,7 @@ public final class StoryAuthorityClient {
   ClientPlayConnectionEvents.DISCONNECT.register((h,c)->{reset();deferred=null;deferredKey=null;});
   DuoPresentation.register();
   ClientTickEvents.END_CLIENT_TICK.register(c->{
+   if(LakeStoryClient.paused)return;
    tick++;
    if(c.world==null||c.player==null||c.world!=world){reset();return;}
    if(!SESSION.busy())return;
@@ -51,6 +52,7 @@ public final class StoryAuthorityClient {
  static void cancel(){reset();deferred=null;deferredKey=null;}
  public static void reset(){SESSION.clear();earlyAgreement=null;world=null;valid=ready=present=null;finished=null;}
  public static boolean request(String key,BooleanSupplier stillValid,BooleanSupplier canPresent,BooleanSupplier action,Consumer<Boolean> callback){
+  if(LakeStoryClient.paused)return false;
   var mc=MinecraftClient.getInstance();
   if(mc==null||mc.player==null||mc.world==null||SESSION.busy()||!ClientPlayNetworking.canSend(StoryAuthorityNetwork.Request.ID))return false;
   StoryReceipts.Request request;

@@ -239,6 +239,7 @@ public final class WorldAtmosphere {
    return ActionResult.SUCCESS;
   });
   ServerTickEvents.END_SERVER_TICK.register(server->{
+   if(StoryPause.active(server))return;
    ticks++;
    if(ticks%20==0)updateDoorFrost(server);
    if(ticks%40==0){slamming(server);frostIndicators(server);}
