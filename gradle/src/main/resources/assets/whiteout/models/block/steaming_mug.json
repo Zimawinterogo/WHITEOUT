@@ -1,10 +1,10 @@
 {
     "credit":  "WHITEOUT interactive prop model",
     "textures":  {
-                     "mug":  "whiteout:prop/steaming_mug_body",
-                     "coffee":  "whiteout:prop/steaming_mug_coffee",
-                     "dark":  "whiteout:prop/radio_metal_dark",
-                     "particle":  "whiteout:prop/steaming_mug_body"
+                     "mug":  "whiteout:block/steaming_mug_body",
+                     "coffee":  "whiteout:block/steaming_mug_coffee",
+                     "dark":  "whiteout:block/radio_metal_dark",
+                     "particle":  "whiteout:block/steaming_mug_body"
                  },
     "elements":  [
                      {

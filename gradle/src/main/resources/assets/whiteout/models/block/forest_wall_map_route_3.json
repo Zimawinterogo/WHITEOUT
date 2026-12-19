@@ -1,10 +1,10 @@
 {
     "credit":  "WHITEOUT interactive prop model",
     "textures":  {
-                     "map":  "whiteout:prop/forest_wall_map_route_3",
-                     "frame":  "whiteout:prop/map_frame",
-                     "dark":  "whiteout:prop/radio_metal_dark",
-                     "particle":  "whiteout:prop/map_frame"
+                     "map":  "whiteout:block/forest_wall_map_route_3",
+                     "frame":  "whiteout:block/map_frame",
+                     "dark":  "whiteout:block/radio_metal_dark",
+                     "particle":  "whiteout:block/map_frame"
                  },
     "elements":  [
                      {
