@@ -78,6 +78,10 @@ public final class PowerClient implements ClientModInitializer {
   net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.FROST_WINDOW,net.minecraft.client.render.RenderLayer.getTranslucent());
   net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.LINKED_LANTERN,net.minecraft.client.render.RenderLayer.getCutout());
   net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.THERMOMETER,net.minecraft.client.render.RenderLayer.getCutout());
+  net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.RADIO_RECEIVER,net.minecraft.client.render.RenderLayer.getCutout());
+  net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.ELECTRICAL_TRANSFORMER,net.minecraft.client.render.RenderLayer.getCutout());
+  net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.FOREST_WALL_MAP,net.minecraft.client.render.RenderLayer.getCutout());
+  net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(PowerDevices.STEAMING_MUG,net.minecraft.client.render.RenderLayer.getCutout());
   ClientPlayNetworking.registerGlobalReceiver(PowerNetwork.OpenDialogues.ID,(v,c)->c.client().execute(()->{
    if(c.client().player!=null)c.client().setScreen(new DialogueCatalogScreen());
   }));
