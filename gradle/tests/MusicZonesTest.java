@@ -34,8 +34,16 @@ class MusicZonesTest {
   var zones=Arrays.asList(new Gson().fromJson(JsonParser.parseString(Files.readString(Path.of(args[0]))).getAsJsonObject().get("zones"),Zone[].class));
   var playlist=new ShelterPlaylist();
   check(playlist.select(inner)==inner);
+  for(int x:new int[]{7837,7810}){
+   var lobby=choose(zones,x+.5,66.0625,8284.5);
+   check(lobby!=null&&lobby.music==1&&lobby.delay==0&&lobby.volume>0&&!lobby.repeat);
+   check(playlist.select(lobby)==lobby);
+   playlist.cue(ShelterPlaylist.score(0,x,8284,false));
+   check(playlist.select(lobby)==lobby);
+   playlist.cue("");
+  }
   var tracks=new TreeSet<String>();
-  for(var z:zones)if(z.music>0){
+  for(var z:zones)if(z.music>0&&!z.name.equalsIgnoreCase("лобби")&&!z.name.equalsIgnoreCase("домлобби")){
    var winner=choose(zones,(z.x1+z.x2)/2,(z.y1+z.y2)/2,(z.z1+z.z2)/2);
    if(winner==null)continue;
    int c=1+(int)((z.x1-8192)/384)+3*(int)((z.z1-8192)/384);

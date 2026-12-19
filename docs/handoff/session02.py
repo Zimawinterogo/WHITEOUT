@@ -134,7 +134,7 @@ def config(p):
    d.update(accessories=[],goggles=[],infiniteBattery=[],charge={},completedEvents=[],playerStory={},storyDeliveries=[],checkpoints={},activeObjective='',objectiveEventSerial=0,objectiveEventType='',objectiveEventId='',objectiveEventText='')
    for zone in d['zones']:
     if zone['name'].lower() in ('лобби','домлобби'):
-     zone.update(enabled=True,eerie=False,blizzard=False,cold=0,music=0,ambientVolume=.12 if zone['shelter'] else .22,priority=60 if zone['shelter'] else 10)
+     zone.update(enabled=True,eerie=False,blizzard=False,cold=0,music=1,delay=0,repeat=False,volume=.60,ambientVolume=.12 if zone['shelter'] else .22,priority=60 if zone['shelter'] else 10)
      for event in zone.values():
       if isinstance(event,dict) and 'enabled' in event:event['enabled']=False
     elif zone.get('shelter') and zone.get('priority')==40:zone['enabled']=True
