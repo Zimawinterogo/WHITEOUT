@@ -1,10 +1,10 @@
 # WHITEOUT — CODEX_HANDOFF (Integration Candidate)
 
 **Status:** TEST CANDIDATE ONLY (not a verified release).
-**Integration branch:** `fix/session01-stability` @ `c53a1a5` from V3 `7ae6689`.
+**Integration branch:** `fix/session01-stability` @ `cf12f3b` from V3 `7ae6689`.
 **Updated:** 2026-12-19
 
-Session 01 installed Whiteout 3.27.0 + Echo 1.4.0 in WHITEOUT-SOLO-Key. Use **ИГРАТЬ | Whiteout — Сигнал · 01** for the expanded route. The existing world uses legacy sites. Keep both separate. 55 regression tasks passed. Assisted SOLO reached the final choice and restarted. Verify live DUO crossing, generator minigame, credits, lobby and ice visibility next. Wait for the finished first plot before syncing post geometry. See docs/CURRENT_STATE.md for scope and limitations.
+SOLO only. DUO frozen. Whiteout 3.27.2 + Echo 1.4.2 installed in WHITEOUT-SOLO-Key. Use **ИГРАТЬ | Whiteout — Сигнал · 01**. Preserve the legacy world and wait for plot 1 before moving the post. All 56 regression tasks passed. Assisted Minecraft checks covered 20 event types, the starter, both SOLO endings, S1 reconnect, replay, rest and C7 timing. The map has no explicit lobby return point. Next run SOLO naturally with full mods, checking supplies, flashlight, pursuit and dialogue timing. See docs/CURRENT_STATE.md for test boundaries.
 
 ## Hard Invariants (Preserved)
 - `main` (`54a2e85`), `feature/solo-investigation` (`4f3cf40`), `feature/frosted-ui-test` (`4f3cf40`) were NOT modified.
