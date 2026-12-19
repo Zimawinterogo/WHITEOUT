@@ -8,6 +8,14 @@ import net.minecraft.text.Text;
 final class TrailCompass {
  private static int x,z,expires;
  private static String goal="";
+ private static String sideTitle="",sideHint="";
+ static void updateSide(String data){
+  sideTitle="";sideHint="";
+  if(data==null||data.isEmpty())return;
+  var parts=data.split("\\n",2);
+  sideTitle=parts[0];
+  sideHint=parts.length>1?parts[1]:"";
+ }
  static void update(String data){
   goal="";
   var p=MinecraftClient.getInstance().player;
@@ -47,11 +55,21 @@ final class TrailCompass {
    g.fill(u-radius,v-radius,u+radius+1,v+radius+1,i>0?0xffedab74:0xff8ba3ab);
   }
   g.fill(14,cy-1,17,cy+2,0xfff4ebd9);
-  g.drawTextWithShadow(font,"КОМПАС",37,6,0xff9cb6bc);
+  g.drawTextWithShadow(font,"ОСНОВНОЕ",37,6,0xff9cb6bc);
   String dist=search?"ПОИСК":Math.round(Math.hypot(dx,dz))+" м";
   g.drawTextWithShadow(font,dist,w-6-font.getWidth(dist),6,0xffedbe89);
   int y=18;
   for(var row:rows){g.drawTextWithShadow(font,row,37,y,0xffedf0ea);y+=10;}
   m.pop();
+  if(!sideTitle.isEmpty()){
+   int sy=top+h+5;
+   var sRows=font.wrapLines(Text.literal(sideHint.isEmpty()?sideTitle:sideTitle+" — "+sideHint),w-14);
+   int sh=16+sRows.size()*9;
+   g.fill(left,sy,left+w,sy+sh,0xaa0f181d);
+   g.fill(left,sy,left+2,sy+sh,0xffc7a668);
+   g.drawTextWithShadow(font,"ПОБОЧНОЕ",left+7,sy+4,0xffd7b97a);
+   int rowY=sy+14;
+   for(var sr:sRows){g.drawTextWithShadow(font,sr,left+7,rowY,0xffd9e1e2);rowY+=9;}
+  }
  }
 }
