@@ -1,0 +1,49 @@
+{
+    "variants":  {
+                     "facing=north,state=deenergized":  {
+                                                            "model":  "whiteout:block/electrical_transformer_deenergized"
+                                                        },
+                     "facing=north,state=energized":  {
+                                                          "model":  "whiteout:block/electrical_transformer_energized"
+                                                      },
+                     "facing=north,state=faulty":  {
+                                                       "model":  "whiteout:block/electrical_transformer_faulty"
+                                                   },
+                     "facing=east,state=deenergized":  {
+                                                           "model":  "whiteout:block/electrical_transformer_deenergized",
+                                                           "y":  90
+                                                       },
+                     "facing=east,state=energized":  {
+                                                         "model":  "whiteout:block/electrical_transformer_energized",
+                                                         "y":  90
+                                                     },
+                     "facing=east,state=faulty":  {
+                                                      "model":  "whiteout:block/electrical_transformer_faulty",
+                                                      "y":  90
+                                                  },
+                     "facing=south,state=deenergized":  {
+                                                            "model":  "whiteout:block/electrical_transformer_deenergized",
+                                                            "y":  180
+                                                        },
+                     "facing=south,state=energized":  {
+                                                          "model":  "whiteout:block/electrical_transformer_energized",
+                                                          "y":  180
+                                                      },
+                     "facing=south,state=faulty":  {
+                                                       "model":  "whiteout:block/electrical_transformer_faulty",
+                                                       "y":  180
+                                                   },
+                     "facing=west,state=deenergized":  {
+                                                           "model":  "whiteout:block/electrical_transformer_deenergized",
+                                                           "y":  270
+                                                       },
+                     "facing=west,state=energized":  {
+                                                         "model":  "whiteout:block/electrical_transformer_energized",
+                                                         "y":  270
+                                                     },
+                     "facing=west,state=faulty":  {
+                                                      "model":  "whiteout:block/electrical_transformer_faulty",
+                                                      "y":  270
+                                                  }
+                 }
+}

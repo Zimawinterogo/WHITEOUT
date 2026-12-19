@@ -1,0 +1,79 @@
+{
+    "variants":  {
+                     "facing=north,route=none":  {
+                                                     "model":  "whiteout:block/forest_wall_map_none"
+                                                 },
+                     "facing=north,route=route_1":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_1"
+                                                    },
+                     "facing=north,route=route_2":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_2"
+                                                    },
+                     "facing=north,route=route_3":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_3"
+                                                    },
+                     "facing=north,route=all":  {
+                                                    "model":  "whiteout:block/forest_wall_map_all"
+                                                },
+                     "facing=east,route=none":  {
+                                                    "model":  "whiteout:block/forest_wall_map_none",
+                                                    "y":  90
+                                                },
+                     "facing=east,route=route_1":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_1",
+                                                       "y":  90
+                                                   },
+                     "facing=east,route=route_2":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_2",
+                                                       "y":  90
+                                                   },
+                     "facing=east,route=route_3":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_3",
+                                                       "y":  90
+                                                   },
+                     "facing=east,route=all":  {
+                                                   "model":  "whiteout:block/forest_wall_map_all",
+                                                   "y":  90
+                                               },
+                     "facing=south,route=none":  {
+                                                     "model":  "whiteout:block/forest_wall_map_none",
+                                                     "y":  180
+                                                 },
+                     "facing=south,route=route_1":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_1",
+                                                        "y":  180
+                                                    },
+                     "facing=south,route=route_2":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_2",
+                                                        "y":  180
+                                                    },
+                     "facing=south,route=route_3":  {
+                                                        "model":  "whiteout:block/forest_wall_map_route_3",
+                                                        "y":  180
+                                                    },
+                     "facing=south,route=all":  {
+                                                    "model":  "whiteout:block/forest_wall_map_all",
+                                                    "y":  180
+                                                },
+                     "facing=west,route=none":  {
+                                                    "model":  "whiteout:block/forest_wall_map_none",
+                                                    "y":  270
+                                                },
+                     "facing=west,route=route_1":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_1",
+                                                       "y":  270
+                                                   },
+                     "facing=west,route=route_2":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_2",
+                                                       "y":  270
+                                                   },
+                     "facing=west,route=route_3":  {
+                                                       "model":  "whiteout:block/forest_wall_map_route_3",
+                                                       "y":  270
+                                                   },
+                     "facing=west,route=all":  {
+                                                   "model":  "whiteout:block/forest_wall_map_all",
+                                                   "y":  270
+                                               }
+                 }
+}

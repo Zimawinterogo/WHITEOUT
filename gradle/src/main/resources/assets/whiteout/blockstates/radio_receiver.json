@@ -1,0 +1,64 @@
+{
+    "variants":  {
+                     "facing=north,state=off":  {
+                                                    "model":  "whiteout:block/radio_receiver_off"
+                                                },
+                     "facing=north,state=on":  {
+                                                   "model":  "whiteout:block/radio_receiver_on"
+                                               },
+                     "facing=north,state=signal":  {
+                                                       "model":  "whiteout:block/radio_receiver_signal"
+                                                   },
+                     "facing=north,state=interference":  {
+                                                             "model":  "whiteout:block/radio_receiver_interference"
+                                                         },
+                     "facing=east,state=off":  {
+                                                   "model":  "whiteout:block/radio_receiver_off",
+                                                   "y":  90
+                                               },
+                     "facing=east,state=on":  {
+                                                  "model":  "whiteout:block/radio_receiver_on",
+                                                  "y":  90
+                                              },
+                     "facing=east,state=signal":  {
+                                                      "model":  "whiteout:block/radio_receiver_signal",
+                                                      "y":  90
+                                                  },
+                     "facing=east,state=interference":  {
+                                                            "model":  "whiteout:block/radio_receiver_interference",
+                                                            "y":  90
+                                                        },
+                     "facing=south,state=off":  {
+                                                    "model":  "whiteout:block/radio_receiver_off",
+                                                    "y":  180
+                                                },
+                     "facing=south,state=on":  {
+                                                   "model":  "whiteout:block/radio_receiver_on",
+                                                   "y":  180
+                                               },
+                     "facing=south,state=signal":  {
+                                                       "model":  "whiteout:block/radio_receiver_signal",
+                                                       "y":  180
+                                                   },
+                     "facing=south,state=interference":  {
+                                                             "model":  "whiteout:block/radio_receiver_interference",
+                                                             "y":  180
+                                                         },
+                     "facing=west,state=off":  {
+                                                   "model":  "whiteout:block/radio_receiver_off",
+                                                   "y":  270
+                                               },
+                     "facing=west,state=on":  {
+                                                  "model":  "whiteout:block/radio_receiver_on",
+                                                  "y":  270
+                                              },
+                     "facing=west,state=signal":  {
+                                                      "model":  "whiteout:block/radio_receiver_signal",
+                                                      "y":  270
+                                                  },
+                     "facing=west,state=interference":  {
+                                                            "model":  "whiteout:block/radio_receiver_interference",
+                                                            "y":  270
+                                                        }
+                 }
+}

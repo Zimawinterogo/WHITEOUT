@@ -1,0 +1,34 @@
+{
+    "variants":  {
+                     "facing=north,steaming=true":  {
+                                                        "model":  "whiteout:block/steaming_mug"
+                                                    },
+                     "facing=north,steaming=false":  {
+                                                         "model":  "whiteout:block/steaming_mug"
+                                                     },
+                     "facing=east,steaming=true":  {
+                                                       "model":  "whiteout:block/steaming_mug",
+                                                       "y":  90
+                                                   },
+                     "facing=east,steaming=false":  {
+                                                        "model":  "whiteout:block/steaming_mug",
+                                                        "y":  90
+                                                    },
+                     "facing=south,steaming=true":  {
+                                                        "model":  "whiteout:block/steaming_mug",
+                                                        "y":  180
+                                                    },
+                     "facing=south,steaming=false":  {
+                                                         "model":  "whiteout:block/steaming_mug",
+                                                         "y":  180
+                                                     },
+                     "facing=west,steaming=true":  {
+                                                       "model":  "whiteout:block/steaming_mug",
+                                                       "y":  270
+                                                   },
+                     "facing=west,steaming=false":  {
+                                                        "model":  "whiteout:block/steaming_mug",
+                                                        "y":  270
+                                                    }
+                 }
+}
