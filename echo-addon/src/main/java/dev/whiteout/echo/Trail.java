@@ -18,6 +18,18 @@ final class Trail {
             RaycastContext.FluidHandling.NONE,viewer)).getType()==HitResult.Type.MISS;
     }
 
+    boolean clearGlimpse(Entity viewer,Vec3d spot){
+        // Snow outlines can be taller than their collision boxes. Keep the silhouette
+        // clear as the viewer takes the next few steps toward the ridge.
+        var eye=viewer.getEyePos().add(0,-.2,0);
+        var chest=spot.add(0,1.15,0);
+        for(int stride=0;stride<=3;stride++){
+            if(world.raycast(new RaycastContext(eye.add(0,0,stride),chest,RaycastContext.ShapeType.OUTLINE,
+                    RaycastContext.FluidHandling.NONE,viewer)).getType()!=HitResult.Type.MISS)return false;
+        }
+        return true;
+    }
+
     boolean fits(Vec3d pos){
         return world.isSpaceEmpty(new Box(pos.x-.35,pos.y+.01,pos.z-.35,pos.x+.35,pos.y+3.05,pos.z+.35));
     }

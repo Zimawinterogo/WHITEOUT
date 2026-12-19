@@ -94,15 +94,15 @@ public final class Encounter {
                     &&(Math.abs(offset.z-18)<1||Math.abs(offset.z-9)<1)){
                 var viewer=players.getFirst();
                 if(spawn==null||spawn.distanceTo(viewer.getPos())<10
-                        ||!trail.visible(viewer,spawn.add(0,1.15,0))){
+                        ||!trail.clearGlimpse(viewer,spawn)){
                     spawn=null;
                     searchSpawn:
                     for(int dz=18;dz>=10;dz--){
                         // Survey the crest too. The snowbank rises above the trail marker.
-                        for(int dx:new int[]{0,1,-1,2,-2,3,-3,4,-4})for(int dy:new int[]{2,0,-1}){
+                        for(int dx:new int[]{0,1,-1,2,-2,3,-3,4,-4,-5,5,-6,6,-7,7})for(int dy:new int[]{2,0,-1}){
                             var candidate=trail.floor(origin.add(dx,dy,dz));
                             if(candidate!=null&&candidate.distanceTo(viewer.getPos())>=10
-                                &&trail.visible(viewer,candidate.add(0,1.15,0))){
+                                &&trail.clearGlimpse(viewer,candidate)){
                                 spawn=candidate;
                                 break searchSpawn;
                             }
