@@ -747,7 +747,7 @@ public final class SignalStory {
   return true;
  }
  private boolean recoverMember(ServerPlayerEntity p,int plot){
-  boolean moved=sites.get(""+plot).containsKey("exit")&&point(plot,"exit").getZ()-(plot-1)/3*384==8444;
+  boolean moved=sites.get(""+plot).containsKey("exit")&&sessionTwo();
   double over=LoopPolicy.overflow(plot,p.getX(),p.getZ(),moved);
   if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==plot)return true;
   if(expanded()&&over<=3){
@@ -1173,7 +1173,7 @@ public final class SignalStory {
   };
   soft(at,effect,.23f,.65f+w.random.nextFloat()*.25f);
  }
- private boolean sessionTwo(){return sites.get("1").get("exit")[2]==8444;}
+ private boolean sessionTwo(){int z=sites.get("1").get("exit")[2];return z==8444||z==8428;}
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   cleanupLoaded();syncCycle();
@@ -1548,7 +1548,7 @@ public final class SignalStory {
     var exit=run.point(from,"exit");
     if(exit.getZ()-(from-1)/3*384==8444)loopBack(p,exit.getX()-1.5,exit.getY(),exit.getZ()-11.5);
     else loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
-   }else if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   }else if(target==10){var road=run.point(10,run.sites.get("1").get("exit")[2]==8428?"entry":"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
    else loopBack(p,target);
    if(member&&from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){

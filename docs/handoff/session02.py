@@ -122,12 +122,12 @@ def config(p):
   file=p/f'whiteout-{key}.json';d=json.loads(file.read_text(encoding='utf-8-sig'))
   if key=='signal-sites':
    for n in range(1,11):
-    o=d[str(n)];o['exit'][2]=8444+(n-1)//3*384;o['exit'][1]=73
+    o=d[str(n)];o['exit'][2]=8428+(n-1)//3*384;o['exit'][1]=73
    for k,z in dict(entry=8432,left=8437,right=8437,knock=8441,clue=8437,road=8443).items():o[k][2]=z+1152
   if key=='forest-loop':
    for r in d['routes']:
     if r['id'].startswith('plot_') and r['id'].endswith('_next') and int(r['id'][5:7])<=10:
-     n=int(r['id'][5:7]);start=8444+(n-1)//3*384
+     n=int(r['id'][5:7]);start=8428+(n-1)//3*384
      r.update(dz=r['dz']+r['z1']-start,z1=start,z2=start+2,x1=8315+(n-1)%3*384,x2=8325+(n-1)%3*384)
   if key=='zones':
    assert not d.get('storyLobby')

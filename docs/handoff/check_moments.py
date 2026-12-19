@@ -30,7 +30,7 @@ script=source.with_name("Investigation.java").read_text(encoding="utf8")
 chains=dict(re.findall(r"case (\d+) -> List.of\((.*?)\);",script,re.S))
 for i,expected in enumerate(expected_tasks,1):
     dx,dz=b.off(i)
-    check((8321+dx,73,(8441 if sites["1"]["exit"][2]==8444 else 8414)+dz),"spruce_fence_gate")
+    check((8321+dx,73,(8441 if sites["1"]["exit"][2] in (8428,8444) else 8414)+dz),"spruce_fence_gate")
     check((8320+dx,73,8448+dz),"black_concrete")
     coords=re.findall(r"new Task\((\d+),(\d+),(\d+)",chains[str(i)])
     for (x,y,z),block in zip(coords,expected.split(),strict=True):
