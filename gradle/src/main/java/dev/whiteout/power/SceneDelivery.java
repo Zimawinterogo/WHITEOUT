@@ -40,6 +40,7 @@ public final class SceneDelivery{
   if(result.size()>256)throw new IllegalArgumentException("delivery ledger full");return result;
  }
  static void register(){ServerTickEvents.END_SERVER_TICK.register(s->{
+  if(StoryPause.active(s))return;
   if(s.getTicks()%20!=0||s.getCurrentPlayerCount()==0)return;var store=Store.get(s);if(store.error!=null)return;
   boolean changed=false;for(var grant:((Access)(Object)store.data).whiteout$grants()){
    var p=s.getPlayerManager().getPlayer(grant.player);if(p==null||!p.isAlive()||p.isSpectator()||p.getCommandTags().contains(grant.receipt))continue;

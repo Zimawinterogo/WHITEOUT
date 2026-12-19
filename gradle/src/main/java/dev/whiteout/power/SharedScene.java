@@ -45,6 +45,7 @@ public final class SharedScene{
  }
  private static void fallback(ServerPlayerEntity p,Playing r,Session st){st.loaded.add(p.getUuid());send(p,r,"finish","");p.sendMessage(net.minecraft.text.Text.literal("Камера недоступна. Сервер продолжит отсчёт сцены без изображения."));}
  static void tick(MinecraftServer s,Store store,DuoTestMode test){
+  if(StoryPause.active(s))return;
   var r=current(store);if(r==null||store.error!=null){runtime.remove(store);return;}
   var d=LobbyState.get(store);if(d==null||!d.started())return;var st=runtime.computeIfAbsent(store,k->new Session());
   if(!r.id.equals(st.id)){st.id=r.id;st.elapsed=r.elapsed;st.sent.clear();st.loaded.clear();st.votes.clear();st.requested.clear();}

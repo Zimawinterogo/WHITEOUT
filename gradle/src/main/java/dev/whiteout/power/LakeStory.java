@@ -149,6 +149,7 @@ public final class LakeStory {
    &&LakeStoryPolicy.inStart(player.getX(),player.getY(),player.getZ());
  }
  private static State scene(net.minecraft.world.World world){
+  if(StoryPause.active(world.getServer()))return null;
   if(!(world instanceof ServerWorld sw)||!sw.getRegistryKey().equals(OVERWORLD))return null;
   State state=STATES.get(sw.getServer());return state!=null&&state.enabled?state:null;
  }
@@ -789,7 +790,20 @@ public final class LakeStory {
    WINDOWS.stream().map(pos->world==null||!world.isChunkLoaded(pos)?"unloaded":world.getBlockState(pos).toString()).toList()+
    ", key="+state.reserveKey+", unlocked="+state.reserveUnlocked+", objective="+cycleGoal(state)+", conflict="+state.conflict+", error="+state.loadError;
  }
+ static void pauseTimer(MinecraftServer server){
+  State state=STATES.get(server);
+  if(state!=null&&state.enabled&&state.stage==10&&state.pausedSoundDelay==null)
+   state.pausedSoundDelay=Math.max(0,state.finalSoundAt-server.getOverworld().getTime());
+ }
+ static void refreshGoal(MinecraftServer server){
+  State state=STATES.get(server);
+  if(state==null||!state.enabled||recoveryPending(server))return;
+  String current=cycleGoal(state);
+  if(current.isEmpty())current=activeGoal(state.stage);
+  if(!current.isEmpty())goal(server,current);
+ }
  public static void register(){
+  StoryPause.register();
   CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->
    dispatcher.register(literal("whiteout")
     .then(literal("solo-replay").then(literal("confirm").executes(c->replay(c.getSource(),false))))
@@ -813,6 +827,7 @@ public final class LakeStory {
   ServerLifecycleEvents.SERVER_STARTED.register(server->{State state=load(server);if(state!=null)STATES.put(server,state);});
   ServerLifecycleEvents.SERVER_STOPPING.register(server->{State state=STATES.remove(server);if(state!=null)save(server,state);});
   ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
+  if(StoryPause.active(server))return;
    State state=STATES.get(server);
    if(state!=null&&state.enabled&&!recoveryPending(server)){
     state.resendProp=8;
@@ -822,6 +837,7 @@ public final class LakeStory {
    }
   });
   UseBlockCallback.EVENT.register((player,world,hand,hit)->{
+  if(StoryPause.active(world.getServer()))return ActionResult.PASS;
    if(world instanceof ServerWorld sw&&player instanceof ServerPlayerEntity sp){
     if(hand==Hand.MAIN_HAND&&reserveUse(sp,sw,hit.getBlockPos()))return ActionResult.SUCCESS;
     if(blocked(world,hit.getBlockPos())){
@@ -835,7 +851,7 @@ public final class LakeStory {
    return ActionResult.PASS;
   });
   ServerTickEvents.END_SERVER_TICK.register(server->{
-   if(++globalTicks%5!=0)return;
+   if(StoryPause.active(server)||++globalTicks%5!=0)return;
    State state=STATES.get(server);if(state!=null)try{tick(server,state);}catch(RuntimeException ex){
     state.loadError=ex.toString();System.err.println("[Whiteout Lake] Scene paused safely: "+ex);
    }

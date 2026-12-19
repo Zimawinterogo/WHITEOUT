@@ -34,7 +34,7 @@ public final class TriggerAuthority {
   var list=new StringJoiner("\n");for(var rule:session.catalog.rules())list.add((session.catalog.visible(p,rule.key())?"+":"-")+session.catalog.fingerprint(rule.key()));
   String value=list.toString();if(force||!value.equals(manifests.get(p))){manifests.put(p,value);ServerPlayNetworking.send(p,new Notice(true,value));}
  }
- private static boolean live(ServerPlayerEntity p){return p.isAlive()&&!p.isSpectator();}
+ private static boolean live(ServerPlayerEntity p){return !StoryPause.active(p.getServer())&&p.isAlive()&&!p.isSpectator();}
  private static long now(ServerPlayerEntity p){return p.getServerWorld().getTime();}
  private static TriggerEvidence.Body body(ServerPlayerEntity p){
   var b=p.getBoundingBox();
@@ -88,6 +88,7 @@ public final class TriggerAuthority {
   PayloadTypeRegistry.playS2C().register(Notice.ID,Notice.CODEC);
   ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->sessions.remove(handler.getPlayer()));
   ServerTickEvents.END_SERVER_TICK.register(server->{
+  if(StoryPause.active(server))return;
    for(var player:server.getPlayerManager().getPlayerList()){
     Session s=session(player);if(s==null||s.catalog().rules().isEmpty())continue;
     if(server.getTicks()%20==0)manifest(player,s,false);
