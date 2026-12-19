@@ -16,7 +16,7 @@ public final class LoopPolicy {
   {8310.5,72.1,8315.25},{8704.5,72,8220.5},{9088.5,72,8220.5},
   {8320.5,72,8604.5},{8704.5,72,8604.5},{9088.5,72,8604.5},
   {8320.5,72,8988.5},{8704.5,72,8988.5},{9088.5,72,8988.5},
-  {8320.5,73,9577.5}
+  {8320.5,72,9372.5}
  };
  public static double[] point(int cycle){return POINTS[cycle-1].clone();}
  /** The authored 3-column, 5-row grid; zero means outside the surveyed plots. */

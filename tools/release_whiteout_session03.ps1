@@ -80,7 +80,7 @@ try {
             $tests += "gradle\tests\LoopPolicyTest.java"
         }
     } else {
-        Write-Warning "Skipping LoopPolicyTest (known pre-existing mismatch: POINTS[9].z=9577.5 >= plot_10_next.z1=9575)."
+        Write-Warning "Skipping LoopPolicyTest explicitly via -SkipLoopTest."
     }
 
     & $javac --release 21 -encoding UTF-8 -d $tmp @sources @tests
@@ -111,17 +111,40 @@ try {
         $minecraftDir = Split-Path -Parent $PrismModsDir
         $bakDir = Join-Path $minecraftDir ("mods_backups\" + (Get-Date -Format "yyyyMMdd-HHmmss"))
         New-Item -ItemType Directory -Force -Path $bakDir | Out-Null
-        Copy-Item (Join-Path $PrismModsDir "Whiteout-*.jar"), (Join-Path $PrismModsDir "Echo-*.jar") -Destination $bakDir -ErrorAction SilentlyContinue
-        Remove-Item (Join-Path $PrismModsDir "Whiteout-*.jar"), (Join-Path $PrismModsDir "Echo-*.jar") -Force -ErrorAction SilentlyContinue
-        Copy-Item $woJar.FullName, $ecJar.FullName -Destination $PrismModsDir -Force
-        Write-Host "Backup saved to: $bakDir"
 
-        $instWo = Join-Path $PrismModsDir $woJar.Name
-        $instEc = Join-Path $PrismModsDir $ecJar.Name
-        $instWoHash = (Get-FileHash $instWo -Algorithm SHA256).Hash
-        $instEcHash = (Get-FileHash $instEc -Algorithm SHA256).Hash
-        if ($instWoHash -ne $woHash) { throw "Installed Whiteout SHA-256 mismatch!" }
-        if ($instEcHash -ne $ecHash) { throw "Installed Echo SHA-256 mismatch!" }
+        $existingMods = @()
+        $existingMods += Get-ChildItem (Join-Path $PrismModsDir "Whiteout-*.jar") -ErrorAction SilentlyContinue
+        $existingMods += Get-ChildItem (Join-Path $PrismModsDir "Echo-*.jar") -ErrorAction SilentlyContinue
+        foreach ($f in $existingMods) {
+            Copy-Item $f.FullName -Destination $bakDir -Force
+            if (-not (Test-Path (Join-Path $bakDir $f.Name))) {
+                throw "Backup failed for $($f.Name); aborting without modifying $PrismModsDir."
+            }
+        }
+        Write-Host "Backed up $($existingMods.Count) existing mod file(s) to: $bakDir"
+
+        try {
+            foreach ($f in $existingMods) {
+                Remove-Item $f.FullName -Force
+            }
+            Copy-Item $woJar.FullName, $ecJar.FullName -Destination $PrismModsDir -Force
+
+            $instWo = Join-Path $PrismModsDir $woJar.Name
+            $instEc = Join-Path $PrismModsDir $ecJar.Name
+            $instWoHash = (Get-FileHash $instWo -Algorithm SHA256).Hash
+            $instEcHash = (Get-FileHash $instEc -Algorithm SHA256).Hash
+            if ($instWoHash -ne $woHash) { throw "Installed Whiteout SHA-256 mismatch!" }
+            if ($instEcHash -ne $ecHash) { throw "Installed Echo SHA-256 mismatch!" }
+        } catch {
+            Write-Warning "Install failed ($($_.Exception.Message)). Restoring previous mods from backup..."
+            Remove-Item (Join-Path $PrismModsDir $woJar.Name), (Join-Path $PrismModsDir $ecJar.Name) -Force -ErrorAction SilentlyContinue
+            foreach ($f in $existingMods) {
+                $bakFile = Join-Path $bakDir $f.Name
+                if (Test-Path $bakFile) { Copy-Item $bakFile -Destination $PrismModsDir -Force }
+            }
+            throw
+        }
+
         Write-Host "Verified installed JARs in: $PrismModsDir"
         Get-FileHash $instWo, $instEc -Algorithm SHA256 | Format-Table -AutoSize
     }

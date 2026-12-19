@@ -29,10 +29,11 @@
 5. **Выход кнопок `CorrespondenceScreen` за пределы экрана (`CorrespondenceScreen.java`)**
    - Координата `top` динамически ограничивается высотой окна при мелких значениях GUI Scale.
 
-### Регрессионные тесты (12/12 PASS на JDK 21)
+### Регрессионные тесты (13/13 PASS на JDK 21)
+- Исправлен реальный баг в `LoopPolicy.java:19`: резервная точка возврата цикла 10 изменена с `{8320.5, 73, 9577.5}` (находилась **за** зоной перехода `plot_10_next` `z1=9575..z2=9577`) на `{8320.5, 72, 9372.5}` (по единому шаблону участков 2–9: `10/arrival [8320,72,9369]` + `(0.5, 0, 3.5)`). `LoopPolicyTest` теперь проходит без изменения ожидаемых значений.
 - Добавлен тест сериализации/десериализации и сброса `propFlags` в `gradle/tests/SideQuestPolicyTest.java`.
-- Пройдены: `AtmosphereSoundPolicyTest`, `AudioHorrorDirectorPolicyTest`, `DeadFrequencyPolicyTest`, `DispatchOfficePolicyTest`, `TransformerNetworkPolicyTest`, `WeatherStationPolicyTest`, `CorrespondencePolicyTest`, `SideQuestPolicyTest`, `HintEscalationPolicyTest`, `PropInteractionCatalogTest`, `LakeStoryPolicyTest` (566 assertions), `Session02LifecycleTest`.
-- **Известный предсуществующий сбой (не трогался):** `LoopPolicyTest.java:69` (`точка возврата 10 не перед зоной перехода`) — `LoopPolicy.POINTS[9].z = 9577.5` не меньше `plot_10_next.z1 = 9575` в `whiteout-forest-loop.json`.
+- Пройдены все 13 тестов: `LoopPolicyTest`, `AtmosphereSoundPolicyTest`, `AudioHorrorDirectorPolicyTest`, `DeadFrequencyPolicyTest`, `DispatchOfficePolicyTest`, `TransformerNetworkPolicyTest`, `WeatherStationPolicyTest`, `CorrespondencePolicyTest`, `SideQuestPolicyTest`, `HintEscalationPolicyTest`, `PropInteractionCatalogTest`, `LakeStoryPolicyTest` (566 assertions), `Session02LifecycleTest`.
+- **Сетевой лимит 4096:** `LakeStoryPackets.Story.CODEC` симметричен на сервере и клиенте (`writeString(..., 4096)` / `readString(4096)`), регистрируется единым `PayloadTypeRegistry.playS2C()` в `Whiteout-*.jar`; `CorrespondenceRuntime.sendPacket` дополнительно отбрасывает сообщения длиннее `4096`.
 
 ---
 
@@ -66,9 +67,9 @@
 
 Добавлен единый скрипт `tools\release_whiteout_session03.ps1`:
 - проверяет ветку, статус git и версии Whiteout/Echo;
-- прогоняет все 12 модульных тестов JDK 21 (с опцией `-SkipLoopTest` для предсуществующего расхождения `LoopPolicyTest`);
+- прогоняет все **13 модульных тестов JDK 21** (включая `LoopPolicyTest`);
 - вызывает `tools\build_whiteout_and_echo.ps1`;
-- создаёт резервную копию текущих JAR в `mods_backups\<timestamp>`, устанавливает свежие JAR в Prism Launcher `1.21.1` и сверяет SHA-256;
+- создаёт проверяемую резервную копию текущих JAR в `mods_backups\<timestamp>` до удаления, устанавливает свежие JAR в Prism Launcher `1.21.1` со сверкой SHA-256 и **автоматически откатывает бэкап** при любой ошибке копирования или проверки хеша;
 - собирает чистый архив для тестировщика в `release\session03-<timestamp>.zip` (без личных данных, сохранений и редакторов).
 
 ---
@@ -78,7 +79,6 @@
 | Приоритет | Файл / система | Требуемое действие | Известные координаты | Способ проверки | Критерий готовности |
 |---|---|---|---|---|---|
 | **P0** | `<world>/whiteout-correspondence-anchors.properties` | Разместить физические записки циклов 2–10 в мире и привязать через `/whiteout note bind <cycle> <x> <y> <z>` (не придумывать координаты вслепую) | Ориентиры `clue`/`house`/`mill`/`cabin`/`notice`/`panel` из раздела 2 | Подойти в радиус 8 блоков в каждом цикле, нажать ПКМ и проверить `[N]` | Все 9 записок открываются ПКМ и сохраняют историю в `whiteout-correspondence.properties` |
-| **P1** | Сборка и smoke-test в Minecraft | Прогнать `tools\release_whiteout_session03.ps1 -SkipLoopTest`, запустить свежий мир | Все 7 якорей Session 02 уже есть в `WHITEOUT_SESSION02` | Проверка `latest.log`, целей C1, экранов записок на малом GUI Scale, срабатывания `HorrorEventExecutor` и уведомлений `[ПОБОЧНОЕ]` | Нет `EncoderException`, зависших `ArmorStand` и ошибок в логе |
+| **P1** | Сборка и smoke-test в Minecraft | Прогнать `tools\release_whiteout_session03.ps1` (без `-SkipLoopTest`), запустить свежий мир | Все 7 якорей Session 02 уже есть в `WHITEOUT_SESSION02` | Проверка `latest.log`, целей C1, экранов записок на малом GUI Scale, срабатывания `HorrorEventExecutor` и уведомлений `[ПОБОЧНОЕ]` | Нет `EncoderException`, зависших `ArmorStand` и ошибок в логе |
 | **P1** | Побочные задания (`sq_lost_dispatch`, `sq_frozen_signal`, `sq_cold_tea`) | Проверить доступность всех 7 якорей Session 02 в рабочем мире и перезапуск сервера после осмотра части объектов | `WHITEOUT_SESSION02`: `radio`, `transformer`, `phone`, `mug`, `map`, `board`, `weather` | Осмотреть `map`, перезапустить сервер, осмотреть `board` и `phone` | Квест завершается, `pflags=...` сохраняется в `whiteout-side-quests.properties` |
-| **P2** | `LoopPolicy.java` / `whiteout-forest-loop.json` | Уточнить, какой координатой исправлять предсуществующий сбой `LoopPolicyTest:69` | `POINTS[9].z=9577.5`, `plot_10_next.z1=9575` | `LoopPolicyTest` | `LoopPolicyTest` проходит без `-SkipLoopTest` |
 | **P2** | `saves/world/whiteout-session02-anchors.properties` | При необходимости скопировать проверенный файл из `WHITEOUT_SESSION02` | См. раздел 2 | Наличие файла с 7 ключами | Ключи совпадают с рабочим миром |
