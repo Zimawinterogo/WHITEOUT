@@ -75,6 +75,7 @@ public final class LakeStory {
   Map<Long,CycleEditor.Settings> cycles=new java.util.HashMap<>();
 
   boolean reserveKey,reserveUnlocked;
+  boolean equipPending=false;
   boolean introStarted=false, thermosTaken=false, tracksFound=false, forestExited=false;
   LakeBlockJournal journal=new LakeBlockJournal();
   int finalPhase=0;
@@ -193,7 +194,7 @@ public final class LakeStory {
  }
  private static boolean at(ServerPlayerEntity player,BlockPos pos){
   if(!player.getServerWorld().getRegistryKey().equals(OVERWORLD))return false;
-  return !player.isSpectator()&&player.squaredDistanceTo(pos.toCenterPos())<=20.25;
+  return !player.isSpectator()&&player.canInteractWithBlockAt(pos,0);
  }
  private static boolean sameDoor(BlockPos clicked){return clicked.equals(DOOR)||clicked.equals(DOOR.up());}
  private static DeviceEntity device(ServerWorld world,BlockPos pos){
@@ -322,6 +323,7 @@ public final class LakeStory {
  static BlockPos destination(ServerPlayerEntity p,BlockPos exit){
   State s=scene(p.getWorld());
   if(s==null||firstCycle(s)==null)return null;
+  if(s.stage==0&&s.equipPending)return BlockPos.fromLong(firstCycle(s).thermos());
   return switch(LakeStoryPolicy.target(s.stage,s.introStarted,s.thermosTaken,s.reserveKey,s.reserveUnlocked,s.tracksFound)){
    case START -> BlockPos.fromLong(firstCycle(s).start());
    case THERMOS -> BlockPos.fromLong(firstCycle(s).thermos());
@@ -340,6 +342,7 @@ public final class LakeStory {
  static String objective(ServerPlayerEntity p){State s=scene(p.getWorld());return s==null?"":cycleGoal(s);}
  private static String cycleGoal(State state){
   if(firstCycle(state)==null)return "";
+  if(state.stage==0&&state.equipPending)return "H · Надень очки и налобный фонарь";
   if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку":state.introStarted?"Забрать термос":"Осмотреть дом";
   if(state.stage==1)return "Найти рыбака";
   if(state.stage==3)return state.homeFueled?"Вернуть свет в дом":"Найти топливо";
@@ -424,6 +427,19 @@ public final class LakeStory {
   installReserve(server,state,world);
   if(state.stage>=9)ageHouse(server,state,world);
   if(cycle!=null&&state.stage==0&&!state.thermosTaken)return;
+  if(state.stage==0&&state.equipPending){
+   var gear=dev.whiteout.Store.get(server).data;
+   if(players.isEmpty())return;
+   var player=players.getFirst();
+   String id=player.getUuidAsString();
+   boolean glasses=gear.goggles.contains(id),lamp=gear.accessories.contains(id);
+   if(!glasses||!lamp){
+    if(server.getTicks()%40==0)player.sendMessage(Text.literal("H · Надень "+(glasses?"налобный фонарь":lamp?"очки":"очки и налобный фонарь")),true);
+    return;
+   }
+   state.equipPending=false;save(server,state);goal(server,cycleGoal(state));
+   player.sendMessage(Text.literal("Теперь через мост к дому рыбака. Фонарь включается на V."),true);
+  }
   if(state.stage==10){
    if(world.getTime()>=state.finalSoundAt&&state.decayApplied&&players.stream().anyMatch(p->
      p.getX()>8407&&p.getX()<8417&&p.getZ()>8383&&p.getZ()<8393&&p.getY()>71)){
@@ -545,14 +561,35 @@ public final class LakeStory {
   return hit instanceof net.minecraft.util.hit.BlockHitResult block&&
    (block.getBlockPos().equals(pos)||(door&&block.getBlockPos().equals(pos.up())));
  }
+ private static void supplyGear(ServerPlayerEntity player){
+  var gear=dev.whiteout.Store.get(player.getServer()).data;
+  String id=player.getUuidAsString();
+  for(var item:java.util.List.of(dev.whiteout.Whiteout.GOGGLES,dev.whiteout.Whiteout.HEADLAMP)){
+   if((item==dev.whiteout.Whiteout.GOGGLES?gear.goggles:gear.accessories).contains(id))continue;
+   var stack=new net.minecraft.item.ItemStack(item);
+   if(player.getInventory().contains(stack))continue;
+   if(!player.getServerWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,player.getBoundingBox().expand(5),e->e.getStack().isOf(item)).isEmpty())continue;
+   if(!player.getInventory().insertStack(stack))player.dropItem(stack,false);
+  }
+ }
  private static void used(ServerPlayerEntity player,ServerWorld world,BlockPos pos){
   MinecraftServer server=player.getServer();State state=STATES.get(server);
   if(state==null||!state.enabled||recoveryPending(server)||!participant(player)||!world.getRegistryKey().equals(OVERWORLD))return;
   var cycle=firstCycle(state);
-  if(cycle!=null&&state.stage==0&&state.introStarted&&!state.thermosTaken&&pos.asLong()==cycle.thermos()&&
-     world.getBlockState(pos).isOf(PowerDevices.THERMOS)&&player.canInteractWithBlockAt(pos,0)){
+  if(cycle!=null&&state.stage==0&&state.introStarted){
+   var at=BlockPos.fromLong(cycle.thermos());
+   if(state.equipPending&&pos.equals(at.down())&&player.canInteractWithBlockAt(pos,0)){
+    supplyGear(player);return;
+   }
+   if(!state.thermosTaken&&(pos.equals(at)||pos.equals(at.down()))&&
+      world.getBlockState(at).isOf(PowerDevices.THERMOS)&&player.canInteractWithBlockAt(at,0)){
+   if(SignalStory.soloReady(server)){
+    state.equipPending=true;supplyGear(player);
+    player.sendMessage(Text.literal("Взял очки и налобный фонарь. Нажми H и надень оба предмета перед выходом."),false);
+   }
    state.thermosTaken=true;save(server,state);removeProp(world,cycle);
    SignalStory.thermos(player);speak(server,LakeDialogueLines.THERMOS);goal(server,cycleGoal(state));return;
+   }
   }
   if(state.stage==1&&sameDoor(pos)&&at(player,DOOR)){
    enterLockedDoor(server,state);return;
@@ -578,7 +615,7 @@ public final class LakeStory {
    DeviceEntity gen=device(world,pos);if(gen!=null&&gen.kind()==3){gen.emergencyStop();if(pos.equals(HOME_GEN))gen.fuel=0;gen.sync();}
   }
   openReserve(world,false);
-  state.reserveKey=false;state.reserveUnlocked=false;state.introStarted=false;state.thermosTaken=false;state.tracksFound=false;state.forestExited=false;
+  state.reserveKey=false;state.reserveUnlocked=false;state.introStarted=false;state.thermosTaken=false;state.equipPending=false;state.tracksFound=false;state.forestExited=false;
   SignalStory.reset(server);
   if(!SignalStory.available(server)&&Files.isRegularFile(server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-signal-sites.json")))return;
   state.stage=0;state.localPrepared=true;state.millActivated=false;state.millSnapshotValid=false;
@@ -848,7 +885,10 @@ public final class LakeStory {
     }
    }
    if(!world.isClient&&hand==Hand.MAIN_HAND&&player instanceof ServerPlayerEntity serverPlayer&&world instanceof ServerWorld serverWorld){
+    var before=STATES.get(serverPlayer.getServer());
+    boolean taken=before!=null&&before.thermosTaken;
     used(serverPlayer,serverWorld,hit.getBlockPos());
+    if(before!=null&&!taken&&before.thermosTaken)return ActionResult.SUCCESS;
    }
    return ActionResult.PASS;
   });

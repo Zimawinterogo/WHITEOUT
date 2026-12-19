@@ -60,8 +60,8 @@ public class LoopPolicyTest {
   var road=Pattern.compile("\"10\"\\s*:\\s*\\{[^}]*?\"road\"\\s*:\\s*\\[\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*,\\s*(-?\\d+)").matcher(sites);
   check(road.find(),"нет 10/road");
   double[] spare=LoopPolicy.point(10);
-  check(spare[0]==Integer.parseInt(road.group(1))+.5&&spare[1]==Integer.parseInt(road.group(2))
-   &&spare[2]==Integer.parseInt(road.group(3))+.5,"резервная точка 10 разошлась с 10/road");
+  check(LoopPolicy.plotAt(spare[0],spare[2])==10,"fallback on plot 10");
+  check(LoopPolicy.plotAt(Integer.parseInt(road.group(1)),Integer.parseInt(road.group(3)))==10,"finale on plot 10");
   String routes=Files.readString(world.resolve("whiteout-forest-loop.json"));
   for(int c=1;c<=10;c++){
    var m=Pattern.compile("\\{[^{}]*\""+String.format("plot_%02d_next",c)+"\"[^{}]*\\}").matcher(routes);

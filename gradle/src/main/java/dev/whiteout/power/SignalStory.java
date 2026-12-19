@@ -440,6 +440,7 @@ public final class SignalStory {
  private void completeBeat(SignalScript.Beat beat){
   int c=state.cycle,k=state.step++;
   if(c==4&&k==2){original("call","Я",beat.text());reply();later("radio",12);later("splice",25);}
+  else if(!duo()&&k==0&&(c==5||c==8))sound(point(c,beat.point()),SoundEvents.BLOCK_SNOW_STEP,1);
   else if(c!=2||k!=1)say(beat.speaker(),beat.text());
   
   if(c==2&&k==1){later("yard",5);later("millStart",15);}
@@ -447,7 +448,7 @@ public final class SignalStory {
   if(c==4&&k==1)for(var p:players())if(near(p,point(4,"clue"),5))packet(p,9,"04_log");
   if(c==4&&k==1)say("Журнал Ильи","23:05. Увёл смену по старой линии. Отметил столбы белым. Один отстал. Вернусь за ним. Компас оставил в бочке у входа.");
   if(c==4&&k==2&&duo())for(var p:players())if(!roleB(p))clue(p,"04_A");
-  if(c==5&&k==0||c==8&&k==0)spawnActor(beat.point());
+  if((c==5||c==8)&&k==0){seenTicks=spawnRetries=0;spawnActor(beat.point());}
   if(c==5&&k==1||c==8&&k==1)removeActor();
   if(c==6&&k==0){sound(point(c,"light"),SoundEvents.BLOCK_LEVER_CLICK,1);later("beam",12);}
   if(c==7&&k==0)say("На стене","Два рычага, два гнезда. Пока держишь рычаг, открыта соседняя створка. Рядом можно проверить вызов.");
@@ -460,7 +461,7 @@ public final class SignalStory {
     sound(door,SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,1);
    }
   }
-  if(c==8&&k==0){later("secondCall",17);later("run",26);}
+  if(c==8&&k==0&&duo()){later("secondCall",17);later("run",26);}
   if(c==9&&k==0){
    for(var p:players())if(near(p,point(9,"entry"),7))packet(p,9,"09_tape");
    for(int index=0;index<3;index++)state.delayed.put("signal"+index,1+index*12);
@@ -513,6 +514,25 @@ public final class SignalStory {
    actor.setYaw(yaw);
   }
   var world=server.getOverworld();
+  if(!duo()&&!group.isEmpty()){
+   var viewer=group.getFirst();
+   for(int angle:new int[]{0,10,-10,20,-20,28,-28})for(int distance:new int[]{13,11,15,9,7}){
+    var forward=net.minecraft.util.math.Vec3d.fromPolar(0,viewer.getYaw()+angle);
+    var at=BlockPos.ofFloored(viewer.getPos().add(forward.multiply(distance)));
+    for(int dy:new int[]{0,1,-1,2,-2,3,-3}){
+     var floor=at.up(dy).down();
+     var shape=world.getBlockState(floor).getCollisionShape(world,floor);
+     if(shape.isEmpty()||!world.getFluidState(floor).isEmpty())continue;
+     actor.setPosition(floor.getX()+.5,floor.getY()+shape.getMax(net.minecraft.util.math.Direction.Axis.Y),floor.getZ()+.5);
+     if(!world.isSpaceEmpty(actor,actor.getBoundingBox())||!viewer.canSee(actor))continue;
+     actor.setYaw(viewer.getYaw()+angle+180);
+     actor.addCommandTag("whiteout_in_view");
+     if(world.spawnEntity(actor))state.actor=actor.getUuid();
+     return;
+    }
+   }
+   return;
+  }
   if(group.stream().anyMatch(p->p.squaredDistanceTo(actor)<36))return;
   for(int dy:new int[]{0,1,-1,2,-2}){
    var candidate=base.up(dy);
@@ -543,6 +563,27 @@ public final class SignalStory {
     actor.setPosition(actor.getPos().add(horizontal).add(0,rise+down,0));return;
    }
   }
+ }
+ private int seenTicks,spawnRetries;
+ private void revealThreat(){
+  int c=state.cycle;
+  if(duo()||state.step!=1||(c!=5&&c!=8)||state.events.contains("seen.echo."+c))return;
+  if(state.actor==null){
+   seenTicks=0;
+   if(state.clock%2==0&&spawnRetries++<12)spawnActor(c==5?"track":"chase");
+   return;
+  }
+  var e=server.getOverworld().getEntity(state.actor);
+  if(e==null||players().isEmpty())return;
+  var viewer=players().getFirst();
+  var dir=e.getPos().add(0,1.25,0).subtract(viewer.getEyePos()).normalize();
+  if(viewer.getRotationVec(1).dotProduct(dir)<.89||!viewer.canSee(e)){seenTicks=0;return;}
+  if(++seenTicks<3)return;
+  seenTicks=spawnRetries=0;
+  state.events.add("seen.echo."+c);
+  say("Я",c==5?"На тропе кто-то стоит. Он смотрит прямо на меня. Надо добраться до света на посту.":"Он снова здесь! К станции, пока он не догнал!");
+  if(c==8)later("secondCall",17);
+  save();
  }
  private void moveActor(){
   if(state.actor==null)return;var entity=server.getOverworld().getEntity(state.actor);if(entity==null)return;
@@ -665,10 +706,10 @@ public final class SignalStory {
    state.events.add("yard.walk");completeBeat(beats.get(1));return true;
   }
   if(state.cycle==2&&state.step<2&&pos.equals(point(2,"gate"))&&block.getBlock() instanceof FenceGateBlock){
-   if(state.clock-lastPull<2)return true;
+   if(duo()&&state.clock-lastPull<2)return true;
    lastPull=state.clock;
    sound(pos,SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,.6f);
-   if(++pulls<3){p.sendMessage(Text.literal("Примёрзла. Потяни ещё раз ("+pulls+"/3)"),true);return true;}
+   if(duo()&&++pulls<3){p.sendMessage(Text.literal("Примёрзла. Потяни ещё раз ("+pulls+"/3)"),true);return true;}
    setSwitch(pos,block.getBlock(),FenceGateBlock.OPEN,true);
    state.events.add("yard.gate");
    var beats=SignalScript.beats(2);
@@ -825,7 +866,7 @@ public final class SignalStory {
   var task=pending();
   if(task!=null){
    pos=local(task.x(),task.y(),task.z());
-   goal=task.goal();search=true;
+   goal=task.goal();search=!pos.equals(local(8402,72,8392));
   }
   if(state.cycle>1)guide(p,pos,search||task!=null||trail()&&state.cycle==2&&state.step==1);
   // Within a search area the client gets neither the target coordinates nor the distance.
@@ -833,11 +874,19 @@ public final class SignalStory {
   else if(search)packet(p,6,((pos.getX()>>4)*16+8)+"\n"+((pos.getZ()>>4)*16+8)+"\n"+goal);
   else packet(p,6,pos.getX()+"\n"+pos.getZ()+"\n"+goal);
  }
+ private boolean investigationHit(ServerPlayerEntity p,BlockPos pos,BlockPos target){
+  if(pos.equals(target))return true;
+  if(!p.canInteractWithBlockAt(target,0))return false;
+  var world=p.getServerWorld();
+  if(target.equals(local(8402,72,8392))&&pos.equals(target.up())&&world.getBlockState(target).isOf(PowerDevices.PANEL))return true;
+  var block=world.getBlockState(target).getBlock();
+  return block instanceof DoorBlock&&world.getBlockState(pos).isOf(block)&&(pos.equals(target.up())||pos.equals(target.down()));
+ }
  private boolean investigate(ServerPlayerEntity p,BlockPos pos){
   if(!expanded()||!member(p)||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return false;
   int c=state.cycle;
   var task=pending();
-  if(task!=null&&pos.equals(local(task.x(),task.y(),task.z()))){
+  if(task!=null&&investigationHit(p,pos,local(task.x(),task.y(),task.z()))){
    int index=Investigation.pending(c,state.events);
    state.events.add(Investigation.flag(c,index));
    sound(pos,c==3?SoundEvents.BLOCK_NOTE_BLOCK_BELL.value():SoundEvents.BLOCK_LEVER_CLICK,.72f+index*.13f);
@@ -870,7 +919,7 @@ public final class SignalStory {
   return data!=null&&data.copyNbt().getBoolean("whiteout_optional_supply");
  }
  private void giveExtra(ServerPlayerEntity p,Item item,String title){
-  var stack=item==Items.STICK&&!personal(p).seen.contains("box.loan")?new ItemStack(item):reward(item);
+  var stack=reward(item);
   if(!title.isEmpty())stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal(title));
   if(!p.getInventory().insertStack(stack))p.dropItem(stack,false);
   checkpoint=true;
@@ -885,42 +934,10 @@ public final class SignalStory {
   if(k<6&&k%2==0)show(p,"Партия · "+k,caption,"side/board/"+c,Moment.MOVES[k],"close","Оставить");
   else show(p,"Партия · "+k,caption,"close","Уйти");
  }
- private void box(ServerPlayerEntity p,boolean confirm){
-  var f=personal(p).seen;
-  int c=state.cycle;
-  if(Moment.deposit(f)==0&&c<10){
-   if(!confirm){
-    if(p.getMainHandStack().isEmpty()&&f.add("box.splinter")){
-     save();if(!failed){p.setStackInHand(Hand.MAIN_HAND,reward(Items.STICK));checkpoint=true;}
-     memory(p,"Из-под крышки торчит палка. На конце маленький надрез.");
-     return;
-    }
-    show(p,"На случай возвращения","Под крышкой узкая щель для мелочей. Оставить одну обычную палку из руки?","side/box/"+c,"Оставить палку","close","Забрать с собой");return;
-   }
-   var stack=p.getMainHandStack();
-   if(stack.isEmpty()||!stack.isOf(Items.STICK)||(!stack.getComponentChanges().isEmpty()&&!ItemStack.areItemsAndComponentsEqual(stack,reward(Items.STICK)))){
-    line(p,"Я","Сюда бы простую палку. Остальное ещё пригодится.");return;
-   }
-   if(!f.add("box."+c))return;
-   if(optionalSupply(stack))f.add("box.loan");
-   save();if(!failed){stack.decrement(1);checkpoint=true;}
-   return;
-  }
-  if(confirm)return;
-  String key=Moment.collection(f,c);
-  if(key.isEmpty()||!f.add(key)){if(f.add("box.dust."+c))memory(p,"Только древесная пыль.");return;}
-  save();if(failed)return;
-  if(key.equals("returned"))giveExtra(p,Items.STICK,"");
-  else if(c<=6)giveExtra(p,Items.BAKED_POTATO,"");
-  else giveExtra(p,Items.STRING,"Петля с моего рукава");
-  memory(p,key.equals("returned")?"Знакомый сучок. Даже надрез остался.":"Сверху уже успело намести. А внутри сухо.");
- }
  private void sideChoice(ServerPlayerEntity p,String op){
-  boolean chess=op.equals("side/board/"+state.cycle);
-  Moment m=chess?Moment.BOARD:Moment.BOX;
-  if(!expanded()||!m.active(state.cycle)||p.isSpectator()||!p.canInteractWithBlockAt(anchor(m),0))return;
-  if(chess)board(p,true);
-  else if(op.equals("side/box/"+state.cycle))box(p,true);
+  if(!op.equals("side/board/"+state.cycle)||!expanded()||!Moment.BOARD.active(state.cycle)
+     ||p.isSpectator()||!p.canInteractWithBlockAt(anchor(Moment.BOARD),0))return;
+  board(p,true);
  }
  private void sideLamp(int x,int z,boolean on){
   var at=local(x,75,z);
@@ -940,7 +957,7 @@ public final class SignalStory {
    if(!m.active(state.cycle)||!pos.equals(anchor(m)))continue;
    var f=personal(p).seen;
    if(m==Moment.BOARD){board(p,false);return true;}
-   if(m==Moment.BOX){box(p,false);return true;}
+   if(m==Moment.BOX)return false;
    if(m==Moment.STILL||m==Moment.CAMP)return false;
    if(m==Moment.OTHER&&Moment.photo(f)){photo(p);return true;}
    if(m==Moment.COAT&&!f.contains("LOG")){
@@ -958,7 +975,7 @@ public final class SignalStory {
    if(!f.add(m.name())){
     // Reinspect the prop without triggering its underlying furnace, rewards or dialogue.
     String label=switch(m){
-     case SUPPER -> "Чашки ещё тёплые.";
+     case SUPPER -> "На столе два мокрых кольца.";
      case LOG -> "В сменном журнале моя фамилия. Напротив — печь в кирпичном цехе.";
      case COAT -> "В кармане тот самый надорванный билет.";
      case EXTRA -> "Свет уже включён.";
@@ -977,7 +994,7 @@ public final class SignalStory {
      save();if(!failed)giveExtra(p,Items.TRIPWIRE_HOOK,"Ключ от рыбацкого ящика");
      memory(p,"На леске ключ. Рыбак всегда его так прятал.");
     }
-    case SUPPER -> memory(p,duo()&&roleB(p)?"Света нет. А чашки ещё тёплые.":"У телефона две чашки. Одну переставили к самому краю.");
+    case SUPPER -> memory(p,duo()&&roleB(p)?"На столе ещё не высохли следы от чашек.":"Два мокрых кольца от чашек. Кто-то сидел здесь, пока я ходил к рыбаку.");
     case LOG -> memory(p,"В сменном журнале моя фамилия. Напротив — печь в кирпичном цехе.");
     case COAT -> memory(p,"Моя куртка. В кармане тот самый надорванный билет.");
     case EXTRA -> {
@@ -1192,8 +1209,9 @@ public final class SignalStory {
     for(var viewer:players()){
      if(!near(viewer,at,5))continue;
      var block=server.getOverworld().getBlockState(at);
+     if(at.equals(local(8402,72,8392)))break;
      if(!block.isOf(Blocks.CHISELED_COPPER)&&!block.isOf(Blocks.CHISELED_STONE_BRICKS)
-       &&!block.isOf(Blocks.GLASS)&&!at.equals(local(8402,72,8392)))break;
+       &&!block.isOf(Blocks.GLASS))break;
      if(viewer.raycast(4.5,1,false) instanceof net.minecraft.util.hit.BlockHitResult hit
         &&hit.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK&&hit.getBlockPos().equals(at)
         &&investigate(viewer,at))break;
@@ -1230,7 +1248,7 @@ public final class SignalStory {
     }
    }
   }
-  state.clock++;delayed();moveActor();ambient();scare();var beats=SignalScript.beats(state.cycle);
+  state.clock++;delayed();moveActor();revealThreat();ambient();scare();var beats=SignalScript.beats(state.cycle);
   if(state.step<beats.size()){
    var beat=beats.get(state.step);var target=point(state.cycle,beat.point());
    boolean together=(state.cycle==5||state.cycle==8)&&beat.point().equals("entry")||state.cycle==10;
@@ -1245,7 +1263,7 @@ public final class SignalStory {
     entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
       &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
    }
-   if(trail()&&state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Куда ведут следы у калитки?"),true);}
+   if(trail()&&state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Открой калитку во дворе"),true);}
    if(state.cycle==2&&state.step==0&&players().stream().anyMatch(p->near(p,point(2,"gate"),10)))entered=true;
    if(trail()&&state.cycle==2&&state.step==1)entered=false;
    
@@ -1266,17 +1284,17 @@ public final class SignalStory {
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
-   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Продолжить путь";
-   if(trail()&&state.cycle==2&&state.step==1)goal="Куда ведут следы у калитки?";
-   if(needsPower()){pos=point(3,"breaker");goal="Вернуть связь с цехом";}
+   String goal=state.step<beats.size()?beats.get(state.step).goal():state.cycle==10?"Проверить привод калитки":"Иди по дороге к посту";
+   if(trail()&&state.cycle==2&&state.step==1)goal="Открой калитку во дворе";
+   if(needsPower()){pos=point(3,"breaker");goal="Включи автомат снаружи у входа в цех";}
    if(needsModel()){
     boolean second=state.events.contains("model.first")&&state.delayed.getOrDefault("releaseModel",0)>0;
     pos=point(7,second?"replica":"model");goal=second?"Рычаг у стены · "+((state.delayed.getOrDefault("releaseModel",32)+3)/4)+" с":"Разобраться с приводом";
    }
-   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Проверить связь":
+   if(state.cycle==4&&state.step==2)goal=!state.events.contains("radio.probe")?"Нажми кнопку рации и дождись ответного тона":
     state.delayed.containsKey("probe")?"Слушай, когда вернётся тон":"Сигнал вернулся. Нажми передачу";
    if(state.cycle==6&&state.step==1&&near(p,point(6,"light"),5)&&!personal(p).seen.contains("beam.window")){
-    pos=point(6,"window");goal="Что там в окне?";
+    pos=point(6,"window");goal="Подойди к окну дома рыбака";
    }
    if(knock)goal="Узнать, кто за дверью";
    if(expanded()&&state.cycle==10&&!duo()&&!knock&&state.step>0)goal="Решить, кому открыть дверь";
@@ -1381,7 +1399,7 @@ public final class SignalStory {
    if(players().stream().anyMatch(p->near(p,at,38)))
     server.getOverworld().spawnParticles(net.minecraft.particle.ParticleTypes.FLAME,at.getX()+.5,at.getY(),at.getZ()+.5,10,.12,.28,.12,.01);
   }
-  if(c==5&&state.step==1&&state.actor==null&&state.events.add("extra.step")){
+  if(c==5&&state.step==1&&state.actor==null&&duo()&&state.events.add("extra.step")){
    say("Я","Блядь. Только не оборачивайся.");save();
   }
   if(c==3&&state.step==1&&state.clock%7==0)sound(point(3,"mill"),SoundEvents.BLOCK_PISTON_CONTRACT,.6f);
@@ -1730,7 +1748,17 @@ public final class SignalStory {
      cycle==9&&pos.equals(run.point(9,"panel"))||
      (cycle==4||cycle==9)&&pos.equals(run.point(cycle,"clue"))||
      cycle==7&&pos.equals(run.point(7,"notice")));
-    if(run.investigate(sp,pos)||run.trailUse(sp,pos))return ActionResult.SUCCESS;
+    if(run.trailUse(sp,pos))return ActionResult.SUCCESS;
+    if(run.member(sp)&&run.ready()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()&&sp.canInteractWithBlockAt(pos,0)){
+     var beats=SignalScript.beats(cycle);
+     if(run.state.step<beats.size()){
+      var beat=beats.get(run.state.step);
+      if(beat.use()&&pos.equals(run.point(cycle,beat.point()))){
+       run.use(sp,pos);return ActionResult.SUCCESS;
+      }
+     }
+    }
+    if(run.investigate(sp,pos))return ActionResult.SUCCESS;
     if(run.member(sp)&&run.ready()&&!sp.isSneaking()&&!sp.isSpectator()&&cycle>=2&&cycle<=9&&run.state.ending.isEmpty()){
      var cache=run.supply();
      if(cache!=null&&pos.equals(cache.note())&&w.getBlockState(pos).isOf(Blocks.BARREL)){

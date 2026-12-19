@@ -72,13 +72,10 @@ public final class MomentView {
  }
  static void render(WorldRenderContext c){
   if(cycle<1||cycle>10)return;
-  if(cycle>=2)custom(c,8304.5,73.38,8310.83,1.05f,0f,MomentPropModels::exchangeBox);
   if(cycle>=4)custom(c,8408.5,73.02,8382.7,1.0f,0f,(m,v,l)->MomentPropModels.chessboard(m,v,l,turn));
   switch(cycle){
    case 1 -> {if(!seen(Moment.ROD))custom(c,8409.5,72.05,8382.5,1.0f,22f,MomentPropModels::fishingRod);}
    case 2 -> {
-    custom(c,8316.17,73.08,8306.12,1.0f,15f,MomentPropModels::mug);
-    custom(c,8316.15,73.08,8306.87,1.0f,-28f,MomentPropModels::mug);
     if(!second)custom(c,8316.6,73.68,8306.7,1.05f,0f,MomentPropModels::lantern);
    }
    case 3 -> {

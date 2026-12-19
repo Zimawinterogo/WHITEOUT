@@ -11,12 +11,12 @@ public final class LoopPolicy {
   double dx=x-(8320+(cycle-1)%3*384), dz=z-(8320+(cycle-1)/3*384);
   return Math.max(Math.abs(dx)-125,Math.max(-dz-125,dz-(relocated||cycle==10||Math.abs(dx)>22?125:106)));
  }
- // Начала участков 1-10. Десятая точка резервная: обычно берётся 10/road из настроек истории.
+ // Начала участков 1-10. Резервная точка C10 до перехода. Финальная сцена использует отдельный 10/road.
  private static final double[][] POINTS={
   {8310.5,72.1,8315.25},{8704.5,72,8220.5},{9088.5,72,8220.5},
   {8320.5,72,8604.5},{8704.5,72,8604.5},{9088.5,72,8604.5},
   {8320.5,72,8988.5},{8704.5,72,8988.5},{9088.5,72,8988.5},
-  {8323.5,73,9595.5}
+  {8320.5,73,9577.5}
  };
  public static double[] point(int cycle){return POINTS[cycle-1].clone();}
  /** The authored 3-column, 5-row grid; zero means outside the surveyed plots. */

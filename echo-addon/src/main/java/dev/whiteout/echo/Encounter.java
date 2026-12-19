@@ -85,12 +85,13 @@ public final class Encounter {
             checkpoints.clear();
             path.clear();
             var trail=new Trail(world);
-            var spawn=trail.safe(actor.getPos(),5);
+            boolean framed=actor.getCommandTags().contains("whiteout_in_view");
+            var spawn=framed?actor.getPos():trail.safe(actor.getPos(),5);
             // SignalStory currently spawns at track + 18; older maps used + 9.
             // Keep a visible distant spawn, and only search if the crest hides it.
             // Whiteout snaps the stand to the snow surface, up to two blocks off the marker.
             var offset=actor.getPos().subtract(origin);
-            if(mode==5&&Math.abs(offset.y)<=2&&Math.abs(offset.x)<1
+            if(!framed&&mode==5&&Math.abs(offset.y)<=2&&Math.abs(offset.x)<1
                     &&(Math.abs(offset.z-18)<1||Math.abs(offset.z-9)<1)){
                 var viewer=players.getFirst();
                 if(spawn==null||spawn.distanceTo(viewer.getPos())<10
@@ -191,7 +192,7 @@ public final class Encounter {
         }
         var trail=new Trail(world);
         if(mode==5){
-            if(age>=40){
+            if(age>=(actor.getCommandTags().contains("whiteout_in_view")?90:40)){
                 world.spawnParticles(ParticleTypes.SNOWFLAKE,actor.getX(),actor.getY()+1,actor.getZ(),24,.4,.65,.4,.025);
                 actor.discard();write(actorId,null);return;
             }

@@ -93,6 +93,8 @@ public final class EchoModel {
     }
     private static final Map<ArmorStandEntity,Motion> motions=new WeakHashMap<>();
     public static void draw(ArmorStandEntity actor,float delta,MatrixStack stack,VertexConsumerProvider buffers,int light){
+        // Preserve ambient sky light but keep the silhouette readable at night.
+        light=(light&0xffff0000)|Math.max(light&0xffff,8<<4);
         Motion motion=motions.computeIfAbsent(actor,Motion::new);
         float now=actor.age+delta;
         motion.update(actor,now);
