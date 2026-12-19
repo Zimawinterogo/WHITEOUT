@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.whiteout.power.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ForestHungerMixin", "ZoneHistoryMixin", "PlayerStoryDataMixin", "StoryStoreMixin", "ScopedCheckpointMixin", "ForestCycleMixin"],
+  "mixins": ["ForestHungerMixin", "ZoneHistoryMixin", "PlayerStoryDataMixin", "StoryStoreMixin", "ScopedCheckpointMixin", "ForestCycleMixin", "CompassClickMixin", "CompassDropMixin"],
   "client": [
     "QuietWindMixin", "CameraOnlyMixin", "SharedDirectorAccess",
     "SharedDirectorMixin",

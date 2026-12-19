@@ -20,7 +20,7 @@ public final class MusicProbe {
  private static boolean heard;
  private MusicProbe(){}
  public static void register(){
-  ClientPlayConnectionEvents.DISCONNECT.register((h,c)->{playlist=new ShelterPlaylist();area=selected=null;sound=null;generation=elapsed=0;heard=false;preview=null;});
+  ClientPlayConnectionEvents.DISCONNECT.register((h,c)->{sessionTwo=lobby=false;playlist=new ShelterPlaylist();area=selected=null;sound=null;generation=elapsed=0;heard=false;preview=null;});
   ClientCommandRegistrationCallback.EVENT.register((d,r)->d.register(literal("whiteout-music")
    .then(literal("status").executes(c->{c.getSource().sendFeedback(Text.literal(status()));return 1;}))
    .then(literal("auto").executes(c->{preview=null;c.getSource().sendFeedback(Text.literal("Музыка зон включена"));return 1;}))
@@ -40,8 +40,9 @@ public final class MusicProbe {
   selected=next;
   return next;
  }
- public static void ended(boolean interrupted){
-  playlist.ended(selected,interrupted);
+ public static boolean sessionTwo,lobby;
+ static void cue(String value){
+  sessionTwo=!value.isEmpty();lobby=value.endsWith("/Лобби");playlist.cue(value);
  }
  public static String sessionKey(String key){
   String canonical=ZoneMusicContinuity.canonicalKey(key);
@@ -58,6 +59,7 @@ public final class MusicProbe {
   if(selected==null)return playing()?"выход из зоны, затухание":"нет музыкальной зоны";
   if(mc.options.getSoundVolume(SoundCategory.MASTER)<=0)return "общая громкость 0";
   if(mc.options.getSoundVolume(SoundCategory.MUSIC)<=0)return "громкость музыки 0";
+  if(selected.music==0)return "сюжетная тишина";
   if(selected.volume<=0)return "громкость зоны 0";
   var id=Identifier.of("whiteout","zone_score_"+selected.music);
   if(mc.getSoundManager().get(id)==null)return "отсутствует событие "+id;
@@ -67,7 +69,7 @@ public final class MusicProbe {
   return elapsed<selected.delay*20+40?"запуск":"движок не подтвердил воспроизведение, проверь latest.log";
  }
  private static String status(){
-  return "Зона "+(area==null?"—":area.name+" ["+area.priority+"] слот "+area.music)
+  return "Зона "+(area==null?(selected==null?"—":selected.name):area.name+" ["+area.priority+"] слот "+area.music)
    +(preview==null?"":" | тест "+preview.music)
    +(selected==null?"":" | трек "+selected.music+" "+MusicCatalog.name(selected.music)+" | повтор "+selected.repeat)
    +" | "+reason();

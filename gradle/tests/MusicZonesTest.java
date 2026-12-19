@@ -38,19 +38,26 @@ class MusicZonesTest {
   for(var z:zones)if(z.music>0){
    var winner=choose(zones,(z.x1+z.x2)/2,(z.y1+z.y2)/2,(z.z1+z.z2)/2);
    if(winner==null)continue;
+   int c=1+(int)((z.x1-8192)/384)+3*(int)((z.z1-8192)/384);
+   if(c<1||c>10)continue;
+   int x=(int)z.x1-(c-1)%3*384,zz=(int)z.z1-(c-1)/3*384;
+   playlist.cue(ShelterPlaylist.score(c,x,zz,false));
    var active=playlist.select(winner);
-   int initial=active.music;
-   tracks.add(ZoneMusicContinuity.canonicalKey("music:"+initial));
-   if(active!=winner){
-    playlist.ended(active,true);check(active.music==initial);
-    for(int n=1;n<=7;n++){
-     playlist.ended(active,false);
-     check(playlist.select(winner).music==1+(initial-1+n)%7);
-    }
-    check(winner.music==14);
+   check(!active.repeat&&winner.music==14);
+  }
+  for(int c=1;c<=10;c++){
+   for(int[] xy:new int[][]{{8310,8305},{8320,8350},{8390,8420},{8410,8385},{8391,8247},{8238,8245}}){
+    String value=ShelterPlaylist.score(c,xy[0],xy[1],false);
+    playlist.cue(value);
+    var a=playlist.select(null);check(a.music>=0&&a.music<=7&&!a.repeat);
+    if(a.music!=0)tracks.add("music:"+a.music);
+    check(playlist.select(inner)==inner);
    }
   }
+  check(ShelterPlaylist.score(10,8320,8441,false).startsWith("0/"));
+  check(ShelterPlaylist.score(5,8320,8300,true).startsWith("0/"));
+  check(ShelterPlaylist.score(0,7837,8284,false).startsWith("1/"));
   check(tracks.size()==7);
-  System.out.println("PASS 16 slots, session switching, repeats, exits, priority. Map centers "+tracks);
+  System.out.println("PASS 16 slots, sessions, score, priority, lobbies and silence "+tracks);
  }
 }

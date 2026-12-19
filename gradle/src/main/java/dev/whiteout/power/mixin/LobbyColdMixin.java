@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.*;
 public abstract class LobbyColdMixin{
  @ModifyArg(method="tick",at=@At(value="INVOKE",target="Ldev/whiteout/SurvivalMeter;tick(FFZZZ)V"),index=0)
  private static float whiteout$exposure(float exposure){
+  if(dev.whiteout.power.MusicProbe.lobby)return 0;
   var b=Balance.get(Bridge.snapshot);var p=MinecraftClient.getInstance().player;if(p==null||exposure<=0)return exposure;
   exposure=dev.whiteout.power.ShelterRest.exposure(exposure,dev.whiteout.power.EnvironmentClient.warm(p));
   if(dev.whiteout.power.ForestEffort.inside(p))exposure*=1.75f;

@@ -5,6 +5,14 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 final class EndTitle extends SharpScreen {
  private final boolean replay,lobby;
+ private int lobbyWait=200;
+ @Override public void tick(){
+  super.tick();
+  if(lobby&&confirm.isEmpty()&&!LakeStoryClient.paused&&--lobbyWait==0){
+   confirm="whiteout solo-lobby return confirm";
+   action(confirm);
+  }
+ }
  private String confirm="";
  EndTitle(String mode){super(Text.literal("WHITEOUT"));lobby="lobby".equals(mode);replay=lobby||"replay".equals(mode);}
  private void action(String command){

@@ -3,7 +3,7 @@ import org.objectweb.asm.tree.*
 
 plugins { id 'fabric-loom' version '1.8.13' }
 loom { mixin { defaultRefmapName = 'whiteout-visual-refmap.json' } }
-version = '3.28.1'
+version = '3.29.0'
 group = 'dev.whiteout'
 base { archivesName = 'whiteout-power' }
 repositories { mavenCentral() }
@@ -392,7 +392,6 @@ tasks.register('assembleWhiteout') {
   int musicKeyPatches=0
   int musicStores=0
   int musicReports=0
-  int scoreEnds=0
   int scoreIds=0
   def probe='dev/whiteout/power/MusicProbe'
   audioNode.methods.each { m->
@@ -402,13 +401,6 @@ tasks.register('assembleWhiteout') {
         node.bsmArgs[0].startsWith('music_slot_')){
       node.bsmArgs[0]=node.bsmArgs[0].replace('music_slot_','zone_score_')
       scoreIds++
-     }
-     // MusicSession.ended(repeat, interrupted) already distinguishes
-     // natural completion from device loss and aborted playback.
-     if(node instanceof MethodInsnNode && node.owner=='dev/whiteout/MusicSession' && node.name=='ended' && node.desc=='(ZZ)V'){
-      m.instructions.insertBefore(node,new InsnNode(Opcodes.DUP))
-      m.instructions.insertBefore(node,new MethodInsnNode(Opcodes.INVOKESTATIC,probe,'ended','(Z)V',false))
-      scoreEnds++
      }
      // The base client overwrites the priority winner with shelterZone, even
      // when the shelter has lower priority. Keep shelter for weather only.
@@ -437,7 +429,7 @@ tasks.register('assembleWhiteout') {
     }
    }
   }
-  if(scoreEnds!=1 || scoreIds!=1 || musicStores!=2 || musicReports!=1)throw new GradleException("Unexpected ZoneAudio selection or exit")
+  if(scoreIds!=1 || musicStores!=2 || musicReports!=1)throw new GradleException("Unexpected ZoneAudio selection or exit")
   if(musicKeyPatches!=1)throw new GradleException('Unexpected ZoneAudio session key construction: '+musicKeyPatches)
   def audioWriter=new ClassWriter(ClassWriter.COMPUTE_MAXS)
   audioNode.accept(audioWriter)

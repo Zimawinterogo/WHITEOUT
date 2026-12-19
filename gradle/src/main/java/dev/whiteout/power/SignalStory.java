@@ -157,6 +157,7 @@ public final class SignalStory {
   else ServerPlayNetworking.send(p,new LakeStoryPackets.HistoryPage(i,n,e.cycle(),e.kind(),e.speaker(),e.text()));
  }
  private void line(ServerPlayerEntity p,String who,String text){
+  quietUntil=server.getTicks()+180;
   packet(p,4,who+"\n"+text);remember(p,"dialogue",who,text);
  }
  private void say(String who,String text){for(var p:players())line(p,who,text);}
@@ -558,6 +559,11 @@ public final class SignalStory {
    }
    if(ticks>0)continue;
    switch(event.getKey()){
+    case "tower.step"->soft(local(8238,73,8245),SoundEvents.BLOCK_WOOD_STEP,.28f,.92f);
+    case "tower.door"->boothDoor(true);
+    case "tower.future"->soft(local(8236,72,8247),SoundEvents.BLOCK_IRON_DOOR_CLOSE,.3f,.7f);
+    case "office.ring"->soft(local(8238,74,8389),SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.42f,1.6f);
+    case "weather.gust"->squall(local(8391,72,8247));
     case "side.tone"->{if(state.cycle==5)sound(anchor(Moment.PHONE),SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),.7f);}
     case "side.disconnect"->{if(state.cycle==5){
      state.events.add("side.hung");sideLamp(8328,8392,false);
@@ -694,7 +700,7 @@ public final class SignalStory {
   if(!(server.getOverworld().getBlockEntity(pos) instanceof net.minecraft.block.entity.BarrelBlockEntity b)||b.getLootTable()!=null)return;
   if(state.events.contains("compass.placed."+n))return;
   for(int i=13;i<b.size();i++)if(b.getStack(i).isEmpty()){
-   var stack=new ItemStack(Items.COMPASS);
+   var stack=StoryCompass.create();
    stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal("Компас Ильи"));
    b.setStack(i,stack);b.markDirty();state.events.add("compass.placed."+n);save();break;
   }
@@ -722,7 +728,8 @@ public final class SignalStory {
   return true;
  }
  private boolean recoverMember(ServerPlayerEntity p,int plot){
-  double over=LoopPolicy.overflow(plot,p.getX(),p.getZ());
+  boolean moved=sites.get(""+plot).containsKey("exit")&&point(plot,"exit").getZ()-(plot-1)/3*384==8444;
+  double over=LoopPolicy.overflow(plot,p.getX(),p.getZ(),moved);
   if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==plot)return true;
   if(expanded()&&over<=3){
    var center=new BlockPos(8320+(plot-1)%3*384,72,8320+(plot-1)/3*384);
@@ -1051,13 +1058,113 @@ public final class SignalStory {
   }
   if(c==9&&state.events.contains("side.power"))setSwitch(new BlockPos(9058,74,9115),Blocks.REDSTONE_LAMP,RedstoneLampBlock.LIT,false);
  }
+ private int quietUntil,nextScare,lastScare=-1;
+ private static final int[] TENSION={0,0,1,2,2,3,4,0,3,4,0};
+ private static final String[] READINGS={"","−12 °C. Ветер северный, 3 м/с.","−12 °C. Ветер северный, 3 м/с. Лента не сдвинулась.",
+  "+18 °C. На стекле прибора иней.","Порывы до 23 м/с. Флюгер неподвижен.",
+  "Метель зарегистрирована. Время наблюдения ещё не наступило.","Датчик А −31 °C. Датчик Б +6 °C.",
+  "−8 °C. Давление стабильное.","Архив первого замера. −12 °C. Ветер северный, 3 м/с.",
+  "Через четыре секунды — шквал.","— — —   Нет внешнего сигнала."};
+ private void soft(BlockPos pos,SoundEvent sound,float volume,float pitch){
+  server.getOverworld().playSound(null,pos,sound,SoundCategory.BLOCKS,volume,pitch);
+ }
+ private void squall(BlockPos pos){
+  var w=server.getOverworld();
+  soft(pos,SoundEvents.ITEM_ELYTRA_FLYING,.32f,.55f);
+  w.spawnParticles(net.minecraft.particle.ParticleTypes.SNOWFLAKE,pos.getX(),pos.getY()+2,pos.getZ(),110,4,2,4,.19);
+ }
+ private void boothDoor(boolean open){
+  var p=local(8236,72,8247);var w=server.getOverworld();
+  var b=w.getBlockState(p);
+  if(b.getBlock() instanceof DoorBlock door&&b.isOf(Blocks.ACACIA_DOOR))door.setOpen(null,w,b,p,open);
+ }
+ private void optionalLocations(){
+  if(duo()||!sessionTwo()||!ready())return;
+  var w=server.getOverworld();int c=state.cycle;
+  var p=players().getFirst();
+  var radio=local(8238,73,8245);var desk=local(8238,74,8389);var meteo=local(8391,72,8247);
+  if(near(p,radio,24)){
+   boolean live=GridManager.networkPowered(server,c==1?"main":String.format(java.util.Locale.ROOT,"plot_%02d_home",c));
+   boolean fault=c==6||c==9;
+   var tr=w.getBlockState(radio.down());
+   if(tr.getBlock() instanceof ElectricalTransformerBlock){
+    var mode=fault?ElectricalTransformerBlock.TransformerState.FAULTY:live?ElectricalTransformerBlock.TransformerState.ENERGIZED:ElectricalTransformerBlock.TransformerState.DEENERGIZED;
+    if(tr.get(ElectricalTransformerBlock.STATE)!=mode)w.setBlockState(radio.down(),tr.with(ElectricalTransformerBlock.STATE,mode),Block.NOTIFY_LISTENERS);
+    if((live||fault)&&server.getTicks()%80==0)soft(radio.down(),SoundEvents.BLOCK_BEACON_AMBIENT,.12f,fault?.6f:.85f);
+   }
+   var r=w.getBlockState(radio);
+   if(r.getBlock() instanceof RadioReceiverBlock){
+    var mode=switch(c){
+     case 1,10->RadioReceiverBlock.RadioState.OFF;
+     case 2,3,6,9->RadioReceiverBlock.RadioState.INTERFERENCE;
+     case 7,8->RadioReceiverBlock.RadioState.SIGNAL;
+     default->live?RadioReceiverBlock.RadioState.ON:RadioReceiverBlock.RadioState.INTERFERENCE;
+    };
+    if(r.get(RadioReceiverBlock.STATE)!=mode)w.setBlockState(radio,r.with(RadioReceiverBlock.STATE,mode),Block.NOTIFY_LISTENERS);
+    if(c>1&&near(p,radio,6)&&state.events.add("tower."+c)){
+     switch(c){
+      case 2->soft(radio,SoundEvents.BLOCK_FIRE_EXTINGUISH,.14f,1.7f);
+      case 3->soft(radio,SoundEvents.ENTITY_VILLAGER_AMBIENT,.16f,.55f);
+      case 4->p.sendMessage(Text.literal("Приём 04:17 · 31 февраля · канал 2"),true);
+      case 5->{soft(radio,SoundEvents.BLOCK_WOOD_STEP,.35f,.8f);later("tower.step",3);}
+      case 6->{boothDoor(false);soft(radio,SoundEvents.BLOCK_WOODEN_DOOR_OPEN,.24f,.76f);later("tower.door",12);}
+      case 7->soft(radio,SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(),.18f,1.1f);
+      case 8->soft(radio,SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(),.19f,.65f);
+      case 9->{soft(radio,SoundEvents.BLOCK_IRON_DOOR_CLOSE,.26f,.7f);later("tower.future",16);}
+     }
+     save();return;
+    }
+   }
+  }
+  if(near(p,desk,6)&&state.events.add("office."+c)){
+   if(c==4)soft(desk.add(-2,0,8),SoundEvents.BLOCK_WOOD_STEP,.48f,.86f);
+   if(c==5){soft(desk,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),.42f,1.6f);later("office.ring",3);}
+   save();return;
+  }
+  if(near(p,meteo,5)&&state.events.add("weather."+c)){
+   p.sendMessage(Text.literal(READINGS[c]),true);
+   if(c==9)later("weather.gust",16);
+   save();
+  }
+ }
+ private void scare(){
+  if(quietUntil==0){quietUntil=server.getTicks()+1200;return;}
+  if(duo()||!sessionTwo()||!ready()||!state.delayed.isEmpty()||state.actor!=null||state.chaseTicks>0)return;
+  int c=state.cycle;int level=TENSION[c];
+  if(level==0||quietUntil==0||server.getTicks()<quietUntil||server.getTicks()<nextScare)return;
+  var p=players().getFirst();var w=server.getOverworld();
+  if(WorldAtmosphere.shelter(w,p.getBlockPos())!=null||p.currentScreenHandler!=p.playerScreenHandler)return;
+  int intensity=Math.clamp(Integer.getInteger("whiteout.horrorIntensity",100),0,100);
+  if(intensity==0)return;
+  nextScare=server.getTicks()+1800+(4-level)*480+w.getRandom().nextInt(1400);
+  if(w.random.nextInt(100)>=intensity)return;
+  int type=w.random.nextInt(level<2?2:level<3?4:7);
+  if(type==lastScare)return;
+  lastScare=type;
+  var at=p.getBlockPos().offset(p.getHorizontalFacing().getOpposite(),5);
+  if(type==4||type==5){packet(p,18,Integer.toString(type));return;}
+  var effect=switch(type){
+   case 0->SoundEvents.BLOCK_WOOD_STEP;
+   case 1->SoundEvents.BLOCK_BAMBOO_BREAK;
+   case 2->SoundEvents.BLOCK_WOOD_HIT;
+   case 3->SoundEvents.BLOCK_FIRE_EXTINGUISH;
+   default->SoundEvents.BLOCK_CHAIN_HIT;
+  };
+  soft(at,effect,.23f,.65f+w.random.nextFloat()*.25f);
+ }
+ private boolean sessionTwo(){return sites.get("1").get("exit")[2]==8444;}
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   cleanupLoaded();syncCycle();
+  if(!duo()&&ready()&&sessionTwo()){
+   int c=state.cycle;
+   for(var p:players())LobbyBounds.music(p,ShelterPlaylist.score(c,p.getBlockX()-(c-1)%3*384,p.getBlockZ()-(c-1)/3*384,!state.ending.isEmpty()));
+  }
   if(!state.ending.isEmpty()){closing();return;}
   if(!recoverSoloLocation())return;
   if(ready()&&expanded()){
    sideTick();
+   optionalLocations();
    var clue=pending();
    if(clue!=null){
     BlockPos at=local(clue.x(),clue.y(),clue.z());
@@ -1095,14 +1202,14 @@ public final class SignalStory {
    if(state.cycle>=1&&!state.events.contains("compass.found")){
     for(int i=0;i<p.getInventory().size();i++){
      var stack=p.getInventory().getStack(i);
-     if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи")){
+     if(StoryCompass.is(stack)){
       state.events.add("compass.found");save();checkpoint=true;
       say("Я","Стрелка крутится… Стой. Кажется, она ведёт дальше.");break;
      }
     }
    }
   }
-  state.clock++;delayed();moveActor();ambient();var beats=SignalScript.beats(state.cycle);
+  state.clock++;delayed();moveActor();ambient();scare();var beats=SignalScript.beats(state.cycle);
   if(state.step<beats.size()){
    var beat=beats.get(state.step);var target=point(state.cycle,beat.point());
    boolean together=(state.cycle==5||state.cycle==8)&&beat.point().equals("entry")||state.cycle==10;
@@ -1134,6 +1241,7 @@ public final class SignalStory {
    state.events.add("model.tested");save();
   }
   if(state.cycle>=1&&state.events.contains("compass.found")&&state.clock%4==0)for(var p:players()){
+   giveCompass(p);
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
@@ -1417,7 +1525,8 @@ public final class SignalStory {
    if(!run.duo()&&member&&from==target&&from<10){
     // Turn around on the approach instead of sending the player home.
     var exit=run.point(from,"exit");
-    loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
+    if(exit.getZ()-(from-1)/3*384==8444)loopBack(p,exit.getX()-1.5,exit.getY(),exit.getZ()-11.5);
+    else loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
    }else if(target==10){var road=run.point(10,"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
    else loopBack(p,target);
    if(member&&from==run.state.cycle&&from<10){
@@ -1459,7 +1568,7 @@ public final class SignalStory {
   for(int i=0;i<inv.size();i++){
    var stack=inv.getStack(i);
    if(stack.isEmpty())continue;
-   if(SoloReplayPolicy.shouldClearStoryItem(stack.isOf(Items.COMPASS),stack.getName().getString(),optionalSupply(stack))){
+   if((StoryCompass.is(stack)||optionalSupply(stack))){
     inv.removeStack(i);inv.markDirty();
    }
   }
@@ -1467,11 +1576,8 @@ public final class SignalStory {
  private static void clearCompass(net.minecraft.inventory.Inventory inv){clearStoryItems(inv);}
  private void giveCompass(ServerPlayerEntity p){
   var inv=p.getInventory();
-  for(int i=0;i<inv.size();i++){
-   var stack=inv.getStack(i);
-   if(stack.isOf(Items.COMPASS)&&stack.getName().getString().equals("Компас Ильи"))return;
-  }
-  var stack=new ItemStack(Items.COMPASS);
+  if(!p.isAlive()||StoryCompass.reconcile(p))return;
+  var stack=StoryCompass.create();
   stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME,Text.literal("Компас Ильи"));
   // The C1 tick retries automatically. Never spawn a compass every second at full capacity.
   if(!inv.insertStack(stack)){
@@ -1489,7 +1595,7 @@ public final class SignalStory {
   // Remove only dropped story items in loaded overworld chunks; preserve all normal drops.
   for(var entity:new java.util.ArrayList<>(w.getEntitiesByType(EntityType.ITEM,e->{
    var stack=e.getStack();
-   return !stack.isEmpty()&&SoloReplayPolicy.shouldClearStoryItem(stack.isOf(Items.COMPASS),stack.getName().getString(),optionalSupply(stack));
+   return !stack.isEmpty()&&(StoryCompass.is(stack)||optionalSupply(stack));
   }))){
    entity.discard();
   }
@@ -1537,6 +1643,12 @@ public final class SignalStory {
   run.notified.clear();run.openedSupplies.clear();run.checkpoint=false;
   run.clearSideBlocks(run.state.cycle);run.sideViews.clear();
   run.visibility.clear();run.observedCycle=0;run.hintCycle=-1;
+  if(run.sessionTwo()){
+   run.nextScare=run.lastScare=run.quietUntil=0;
+   var door=new BlockPos(8236+768,72,8247+384);
+   var w=s.getOverworld();w.getChunk(door);var block=w.getBlockState(door);
+   if(block.isOf(Blocks.ACACIA_DOOR))((DoorBlock)block.getBlock()).setOpen(null,w,block,door,false);
+  }
   run.state=new State();
   run.runId="run."+UUID.randomUUID();
   run.state.events.add(run.runId);

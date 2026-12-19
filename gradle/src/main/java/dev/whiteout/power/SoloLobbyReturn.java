@@ -17,6 +17,11 @@ final class SoloLobbyReturn {
   boolean valid(){return SoloReplayPolicy.validPosition(x,y,z,yaw,pitch);}
  }
  private static Path file(MinecraftServer server){return server.getSavePath(WorldSavePath.ROOT).resolve("whiteout-solo-lobby-return.json");}
+ private static final java.util.Map<MinecraftServer,Target> cached=new java.util.WeakHashMap<>();
+ static Target readCached(MinecraftServer s){
+  if(!cached.containsKey(s)||s.getTicks()%100==0)cached.put(s,read(s));
+  return cached.get(s);
+ }
  static Target read(MinecraftServer server){
   try{
    if(!Files.isRegularFile(file(server)))return null;

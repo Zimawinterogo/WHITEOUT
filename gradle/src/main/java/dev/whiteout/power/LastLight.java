@@ -62,7 +62,7 @@ public final class LastLight {
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    if(mc.world!=null&&mc.player!=null)SignalDirector.install();
    if(scene.isEmpty()||mc.player==null||mc.world==null)return;
-   if(scene.equals("D2")&&!outside&&frame>=33){var at=new BlockPos(right?8322:8318,75,9565);if(mc.world.getBlockState(at).isAir()){mc.world.setBlockState(at,net.minecraft.block.Blocks.LIGHT.getDefaultState(),2);tempLightPos=at;}}
+   if(scene.equals("D2")&&!outside&&frame>=33){var at=new BlockPos(right?8322:8318,75,MusicProbe.sessionTwo?9592:9565);if(mc.world.getBlockState(at).isAir()){mc.world.setBlockState(at,net.minecraft.block.Blocks.LIGHT.getDefaultState(),2);tempLightPos=at;}}
    if(outside&&frame>=20&&mc.player.getZ()>9600){
     if(!sunrise){previousTime=mc.world.getTimeOfDay();sunrise=true;}
     mc.world.setTimeOfDay(23200+(long)(1760*smooth((age(0)-20)/75)));
@@ -73,6 +73,8 @@ public final class LastLight {
  public static boolean active(){return !scene.isEmpty();}
  public static void renderHud(net.minecraft.client.gui.DrawContext g,RenderTickCounter c){
    StoryDialogueHud.renderScene(g,c);
+   var viewer=MinecraftClient.getInstance().player;
+   if(viewer!=null&&viewer.age<dimUntil&&!StoryDialogueHud.speaking())g.fill(0,0,g.getScaledWindowWidth(),g.getScaledWindowHeight(),0x98000000);
    if(scene.isEmpty())return;
    float t=age(c.getTickDelta(false));
    float fade=0;
@@ -97,7 +99,23 @@ public final class LastLight {
  }
  private static int sleeveUntil;
  static int trailCycle;
- static void resetSignals(){MomentView.clear();trailCycle=0;sleeveUntil=0;}
+ private static Vec3d figure;
+ private static int dimUntil,figureUntil;
+ static void fright(String kind){
+  var mc=MinecraftClient.getInstance();var p=mc.player;
+  if(p==null||mc.currentScreen!=null||StoryDialogueHud.speaking()||!scene.isEmpty())return;
+  if(kind.equals("4"))dimUntil=p.age+9;
+  else{
+   var pos=p.getBlockPos().offset(p.getHorizontalFacing(),17);
+   for(int dy=4;dy>=-4;dy--){
+    var at=pos.up(dy);
+    if(mc.world.getBlockState(at.down()).isSolidBlock(mc.world,at.down())&&mc.world.isAir(at)&&mc.world.isAir(at.up())){
+     figure=Vec3d.ofBottomCenter(at);figureUntil=p.age+17;break;
+    }
+   }
+  }
+ }
+ static void resetSignals(){figure=null;figureUntil=dimUntil=0;MomentView.clear();trailCycle=0;sleeveUntil=0;}
  static void showSleeve(){
   var player=MinecraftClient.getInstance().player;
   if(player!=null)sleeveUntil=player.age+67;
@@ -139,6 +157,9 @@ public final class LastLight {
  private static void render(WorldRenderContext c){
   if(c.consumers()!=null&&scene.isEmpty()){
     MomentView.render(c);
+    var observer=MinecraftClient.getInstance().player;
+    if(observer!=null&&figure!=null&&observer.age<figureUntil&&!StoryDialogueHud.speaking())
+     actor(c,observer.getUuid(),figure,(float)Math.toRadians(observer.getYaw()+180),0,0,0,false);
     if(MomentView.cycle==4){
      var eye=c.camera().getPos();
      if(eye.distanceTo(new Vec3d(8326,72,8654))<26){
@@ -166,7 +187,7 @@ public final class LastLight {
   var eye=c.camera().getPos();
   float t=age(c.tickCounter().getTickDelta(false));
   if(scene.equals("S2")){
-   if(eye.z>9400&&t<28)thermos(c,new Vec3d(8313.5,73,9567.5),.86f);
+   if(eye.z>9400&&t<28)thermos(c,new Vec3d(8313.5,73,9567.5+(MusicProbe.sessionTwo?27:0)),.86f);
    if(eye.z<8400&&t>=28){
     double z=8319.6+Math.min(8.7,Math.max(0,t-32)*.182);
     actor(c,self,new Vec3d(8310.5+.33*Math.sin(t*.09),71.03+smooth((float)((z-8323.75)/1.9)),z),MathHelper.PI,t,.47f*(1-smooth((t-75)/4)),0,true);
@@ -174,8 +195,8 @@ public final class LastLight {
   }else if(scene.equals("D3")&&t>=8){
    float walk=Math.max(0,t-9);
    double x=8318.8+smooth((walk-10)/24)*2.2;
-   actor(c,right?other:self,new Vec3d(x,73,9567.15+Math.max(0,walk-9)*.21),MathHelper.PI,t,walk<9?0:.48f,1-smooth((walk-7)/4),false);
-   actor(c,right?self:other,new Vec3d(8321.38,73,9566.85+walk*.215),MathHelper.PI,t,.48f,0,false);
+   actor(c,right?other:self,new Vec3d(x,73,9567.15+(MusicProbe.sessionTwo?27:0)+Math.max(0,walk-9)*.21),MathHelper.PI,t,walk<9?0:.48f,1-smooth((walk-7)/4),false);
+   actor(c,right?self:other,new Vec3d(8321.38,73,9566.85+(MusicProbe.sessionTwo?27:0)+walk*.215),MathHelper.PI,t,.48f,0,false);
   }else if(outside&&eye.z>9600){
    if(scene.equals("D2")){
     tracks(c,t);

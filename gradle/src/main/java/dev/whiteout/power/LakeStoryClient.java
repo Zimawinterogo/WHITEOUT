@@ -72,7 +72,9 @@ public final class LakeStoryClient {
    if(paused){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();LastLight.receive("");}
    return;
   }
+  if(packet.kind()==17){MusicProbe.cue(packet.text());return;}
   if(paused)return;
+  if(packet.kind()==18){LastLight.fright(packet.text());return;}
   if(packet.kind()==14){MomentView.receive(packet.text());return;}
   if(packet.kind()==15){var p=MinecraftClient.getInstance().player;if(p!=null)MomentView.until=p.age+100;return;}
   if(packet.kind()==13){LastLight.trailCycle=Integer.parseInt(packet.text());return;}

@@ -46,6 +46,8 @@ final class SignalDirector {
   if(original==null||DirectorPlayer.playing()||MinecraftClient.getInstance().currentScreen!=null)return;
   var found=DirectorLibrary.get(original.id);
   var scene=dev.whiteout.Store.GSON.fromJson(dev.whiteout.Store.GSON.toJson(found==null?original:found),DirectorScene.class);
+  if(MusicProbe.sessionTwo&&(label.startsWith("10_")||label.equals("s2_threshold")))
+   for(var k:scene.camera)if(k.z>=9563&&k.z<9568)k.z+=27;
   if(label.endsWith("_prints")){
    var p=MinecraftClient.getInstance().player;
    if(p==null||p.getZ()<9600)return;

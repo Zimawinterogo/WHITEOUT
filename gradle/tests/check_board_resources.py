@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 gradle = Path(os.environ.get('GRADLE_USER_HOME', Path.home()/'.gradle'))
 clients = list((gradle/'caches/fabric-loom').glob('*/minecraft-client.jar'))
 assert clients, 'Minecraft client resources required (run Gradle first)'
-release = root/'build/release/Whiteout-3.28.1-1.21.1.jar'
+release = root/'build/release/Whiteout-3.29.0-1.21.1.jar'
 with ZipFile(release) as mod, ZipFile(clients[0]) as vanilla:
     def load(name):
         return json.loads(mod.read(name))

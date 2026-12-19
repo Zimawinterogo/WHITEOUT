@@ -829,7 +829,7 @@ public final class LakeStory {
   ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
   if(StoryPause.active(server))return;
    State state=STATES.get(server);
-   if(state!=null&&state.enabled&&!recoveryPending(server)){
+   if(state!=null&&state.enabled&&!recoveryPending(server)&&SignalStory.storyActive(handler.getPlayer())){
     state.resendProp=8;
     String current=cycleGoal(state);
     if(current.isEmpty())current=activeGoal(state.stage);

@@ -1,14 +1,14 @@
 {
     "credit":  "WHITEOUT interactive prop model",
     "textures":  {
-                     "tank":  "whiteout:prop/transformer_tank",
-                     "fin":  "whiteout:prop/transformer_fin",
-                     "ceramic":  "whiteout:prop/transformer_ceramic",
-                     "warn":  "whiteout:prop/transformer_warning",
-                     "copper":  "whiteout:prop/transformer_copper",
-                     "dark":  "whiteout:prop/radio_metal_dark",
-                     "status":  "whiteout:prop/transformer_status_deenergized",
-                     "particle":  "whiteout:prop/transformer_tank"
+                     "tank":  "whiteout:block/transformer_tank",
+                     "fin":  "whiteout:block/transformer_fin",
+                     "ceramic":  "whiteout:block/transformer_ceramic",
+                     "warn":  "whiteout:block/transformer_warning",
+                     "copper":  "whiteout:block/transformer_copper",
+                     "dark":  "whiteout:block/radio_metal_dark",
+                     "status":  "whiteout:block/transformer_status_deenergized",
+                     "particle":  "whiteout:block/transformer_tank"
                  },
     "elements":  [
                      {

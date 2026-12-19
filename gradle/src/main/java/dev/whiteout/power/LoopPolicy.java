@@ -5,8 +5,11 @@ public final class LoopPolicy {
  private LoopPolicy(){}
  // Signed horizontal overflow from the playable square inside the concrete perimeter.
  public static double overflow(int cycle,double x,double z){
+  return overflow(cycle,x,z,false);
+ }
+ public static double overflow(int cycle,double x,double z,boolean relocated){
   double dx=x-(8320+(cycle-1)%3*384), dz=z-(8320+(cycle-1)/3*384);
-  return Math.max(Math.abs(dx)-125,Math.max(-dz-125,dz-(cycle==10||Math.abs(dx)>22?125:106)));
+  return Math.max(Math.abs(dx)-125,Math.max(-dz-125,dz-(relocated||cycle==10||Math.abs(dx)>22?125:106)));
  }
  // Начала участков 1-10. Десятая точка резервная: обычно берётся 10/road из настроек истории.
  private static final double[][] POINTS={

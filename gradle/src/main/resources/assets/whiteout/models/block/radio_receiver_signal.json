@@ -1,12 +1,12 @@
 {
     "credit":  "WHITEOUT interactive prop model",
     "textures":  {
-                     "body":  "whiteout:prop/radio_body",
-                     "grille":  "whiteout:prop/radio_grille",
-                     "dark":  "whiteout:prop/radio_metal_dark",
-                     "dial":  "whiteout:prop/radio_dial_signal",
-                     "led":  "whiteout:prop/radio_led_signal",
-                     "particle":  "whiteout:prop/radio_body"
+                     "body":  "whiteout:block/radio_body",
+                     "grille":  "whiteout:block/radio_grille",
+                     "dark":  "whiteout:block/radio_metal_dark",
+                     "dial":  "whiteout:block/radio_dial_signal",
+                     "led":  "whiteout:block/radio_led_signal",
+                     "particle":  "whiteout:block/radio_body"
                  },
     "elements":  [
                      {

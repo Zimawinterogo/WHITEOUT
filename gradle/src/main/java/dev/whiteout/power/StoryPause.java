@@ -15,6 +15,7 @@ public final class StoryPause {
  private StoryPause(){}
  public static boolean active(MinecraftServer s){return s!=null&&paused==s;}
  static void register(){
+  LobbyBounds.register();
   ServerLifecycleEvents.SERVER_STOPPED.register(s->{if(active(s))paused=null;});
   ServerPlayConnectionEvents.JOIN.register((h,sender,s)->{if(active(s))sync(h.getPlayer(),true);});
   CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("whiteout").then(literal("debug")
