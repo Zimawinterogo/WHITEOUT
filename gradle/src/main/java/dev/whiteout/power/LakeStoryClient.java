@@ -51,7 +51,7 @@ public final class LakeStoryClient {
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
    while(noteKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
-    mc.getNetworkHandler().sendChatCommand("whiteout note open");
+    mc.getNetworkHandler().sendChatCommand("whiteout note archive");
   });
   ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{paused=false;clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");TrailCompass.updateSide("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{

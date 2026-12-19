@@ -48,20 +48,28 @@ public final class SideQuestPolicyTest {
   assertTrue(restored.status("sq_correspondence") == SideQuestPolicy.Status.ACTIVE, "Active status persisted");
   assertTrue("sq_correspondence".equals(restored.trackedId()), "Tracked ID persisted");
 
-  // New interactive side quests: radio calibration & weather anomalies
-  flags.add("radio.inspected");
+  // Standalone multi-step mini-story side quests
+  flags.add("prop.map");
   state.sync(2, flags);
-  assertTrue(state.status("sq_radio_calibration") == SideQuestPolicy.Status.ACTIVE, "radio.inspected discovers quest");
-  flags.add("radio.multi");
-  state.sync(4, flags);
-  assertTrue(state.status("sq_radio_calibration") == SideQuestPolicy.Status.COMPLETED, "radio.multi completes quest");
+  assertTrue(state.status("sq_lost_dispatch") == SideQuestPolicy.Status.ACTIVE, "prop.map discovers sq_lost_dispatch");
+  flags.add("prop.board");
+  state.sync(2, flags);
+  assertTrue(state.status("sq_lost_dispatch") == SideQuestPolicy.Status.ACTIVE, "board alone must not complete");
+  flags.add("prop.phone");
+  state.sync(2, flags);
+  assertTrue(state.status("sq_lost_dispatch") == SideQuestPolicy.Status.COMPLETED, "board+phone completes sq_lost_dispatch");
 
-  flags.add("weather.inspected");
+  flags.add("prop.transformer");
   state.sync(3, flags);
-  assertTrue(state.status("sq_weather_anomalies") == SideQuestPolicy.Status.ACTIVE, "weather.inspected discovers quest");
-  flags.add("weather.multi");
-  state.sync(5, flags);
-  assertTrue(state.status("sq_weather_anomalies") == SideQuestPolicy.Status.COMPLETED, "weather.multi completes quest");
+  assertTrue(state.status("sq_frozen_signal") == SideQuestPolicy.Status.ACTIVE, "prop.transformer discovers sq_frozen_signal");
+  flags.add("prop.radio");
+  flags.add("prop.weather");
+  state.sync(3, flags);
+  assertTrue(state.status("sq_frozen_signal") == SideQuestPolicy.Status.COMPLETED, "radio+weather completes sq_frozen_signal");
+
+  flags.add("prop.mug");
+  state.sync(4, flags);
+  assertTrue(state.status("sq_cold_tea") == SideQuestPolicy.Status.COMPLETED, "mug+map+board completes sq_cold_tea");
 
   // Reset
   restored.reset();

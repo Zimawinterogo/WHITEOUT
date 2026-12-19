@@ -157,58 +157,65 @@ public final class CorrespondenceRuntime {
   }
  }
 
- private static final Map<MinecraftServer, Set<Integer>> RADIO_CYCLES = new WeakHashMap<>();
- private static final Map<MinecraftServer, Set<Integer>> WEATHER_CYCLES = new WeakHashMap<>();
+ private static final Map<MinecraftServer, Set<String>> PROP_FLAGS = new WeakHashMap<>();
  private static final Map<MinecraftServer, Set<Integer>> NOTIFIED_NOTES = new WeakHashMap<>();
 
- /** Naturally notifies the player about the current cycle's correspondence note (no admin commands needed). */
+ /**
+  * Notifies the player ONLY when physically near a configured correspondence note anchor.
+  * Never auto-delivers undiscovered notes; players must find them in the world.
+  */
  public static void tickDiscovery(MinecraftServer server, ServerPlayerEntity player, int cycle) {
   if (server == null || player == null || !CorrespondencePolicy.hasNote(cycle)) return;
   if (SignalStory.inLobby(server) || SignalStory.inFinale(server) || StoryPause.active(server)) return;
+  BlockPos anchor = anchors(server).get(cycle);
+  if (anchor == null) return;
   Set<Integer> notified = NOTIFIED_NOTES.computeIfAbsent(server, k -> new HashSet<>());
   if (notified.contains(cycle) || noteState(server).isAnswered(cycle)) return;
-  BlockPos anchor = anchors(server).get(cycle);
-  if (anchor != null) {
-   if (anchor.isWithinDistance(player.getBlockPos(), 10)) {
-    notified.add(cycle);
-    noteState(server).markDiscovered(cycle);
-    saveNotes(server);
-    player.sendMessage(Text.literal("[ЗАПИСКА] Рядом лежит сложенная записка [ПКМ или N]"), false);
-    player.getServerWorld().playSound(null, anchor, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 0.5f, 0.9f);
-    syncSideQuests(player, cycle, Set.of());
-   }
-  } else {
-   // Natural fallback when Codex has not yet placed physical note anchors:
-   // surface the note once per cycle so playthroughs never require admin commands.
+  if (anchor.isWithinDistance(player.getBlockPos(), 8)) {
    notified.add(cycle);
    noteState(server).markDiscovered(cycle);
    saveNotes(server);
-   player.sendMessage(Text.literal("[ЗАПИСКА] Вы нашли сложенный листок у дороги — нажмите [N], чтобы прочитать"), false);
-   player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.45f, 0.92f);
+   player.sendMessage(Text.literal("[ЗАПИСКА] Рядом лежит сложенная записка [ПКМ]"), false);
+   player.getServerWorld().playSound(null, anchor, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 0.5f, 0.9f);
    syncSideQuests(player, cycle, Set.of());
   }
  }
 
- public static void recordRadioCycle(ServerPlayerEntity player, int cycle) {
-  if (player == null || player.getServer() == null || cycle < 2 || cycle > 9) return;
-  Set<Integer> set = RADIO_CYCLES.computeIfAbsent(player.getServer(), k -> new HashSet<>());
-  if (set.add(cycle)) {
-   Set<String> extra = new LinkedHashSet<>();
-   extra.add("radio.inspected");
-   if (set.size() >= 2) extra.add("radio.multi");
-   syncSideQuests(player, cycle, extra);
+ /**
+  * Opens only ALREADY DISCOVERED notes or the correspondence history (bound to key [N]).
+  * Never grants or reveals undiscovered notes.
+  */
+ public static boolean openArchive(ServerPlayerEntity p) {
+  if (p == null || p.getServer() == null) return false;
+  MinecraftServer server = p.getServer();
+  if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  var st = noteState(server);
+  if (st.discovered().isEmpty() && st.history().isEmpty()) {
+   p.sendMessage(Text.literal("Ты ещё не находил записок."), true);
+   return false;
+  }
+  // Prefer the latest discovered but not-yet-answered note
+  int latestUnanswered = -1;
+  for (int c : st.discovered()) {
+   if (!st.isAnswered(c) && c > latestUnanswered) latestUnanswered = c;
+  }
+  if (latestUnanswered >= 2) {
+   return openNote(p, latestUnanswered);
+  }
+  openHistory(p);
+  return true;
+ }
+
+ public static void recordPropFlag(ServerPlayerEntity player, int cycle, String flag) {
+  if (player == null || player.getServer() == null || flag == null || flag.isBlank()) return;
+  Set<String> set = PROP_FLAGS.computeIfAbsent(player.getServer(), k -> new LinkedHashSet<>());
+  if (set.add(flag)) {
+   syncSideQuests(player, cycle, set);
   }
  }
 
  public static void recordWeatherCycle(ServerPlayerEntity player, int cycle) {
-  if (player == null || player.getServer() == null || cycle < 2 || cycle > 9) return;
-  Set<Integer> set = WEATHER_CYCLES.computeIfAbsent(player.getServer(), k -> new HashSet<>());
-  if (set.add(cycle)) {
-   Set<String> extra = new LinkedHashSet<>();
-   extra.add("weather.inspected");
-   if (set.size() >= 2) extra.add("weather.multi");
-   syncSideQuests(player, cycle, extra);
-  }
+  recordPropFlag(player, cycle, "prop.weather");
  }
 
  public static void onServerStarted(MinecraftServer server) {
@@ -225,8 +232,7 @@ public final class CorrespondenceRuntime {
   sideState(server).reset();
   saveSideQuests(server);
   LAST_REPLY_TICK.remove(server);
-  RADIO_CYCLES.remove(server);
-  WEATHER_CYCLES.remove(server);
+  PROP_FLAGS.remove(server);
   NOTIFIED_NOTES.remove(server);
   for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
    sendTrackedSideQuest(p);
@@ -241,8 +247,7 @@ public final class CorrespondenceRuntime {
   SIDE_STATES.remove(server);
   ANCHORS.remove(server);
   LAST_REPLY_TICK.remove(server);
-  RADIO_CYCLES.remove(server);
-  WEATHER_CYCLES.remove(server);
+  PROP_FLAGS.remove(server);
   NOTIFIED_NOTES.remove(server);
  }
 
@@ -264,6 +269,8 @@ public final class CorrespondenceRuntime {
   if (SignalStory.inLobby(server) || SignalStory.inFinale(server)) return;
   Set<String> merged = new LinkedHashSet<>();
   if (playerFlags != null) merged.addAll(playerFlags);
+  Set<String> propSet = PROP_FLAGS.get(server);
+  if (propSet != null) merged.addAll(propSet);
   for (int c : noteState(server).answers().keySet()) merged.add("note.c" + c);
   for (int c : noteState(server).discovered()) merged.add("note.c" + c);
 
@@ -276,6 +283,8 @@ public final class CorrespondenceRuntime {
     p.getServerWorld().playSound(null, p.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 0.35f, 1.15f);
    } else if (t.to() == SideQuestPolicy.Status.COMPLETED) {
     p.sendMessage(Text.literal("[ПОБОЧНОЕ] Завершено: " + t.title()), false);
+    String payoff = StoryLoreArcs.questPayoff(t.questId());
+    if (!payoff.isEmpty()) p.sendMessage(Text.literal("«" + payoff + "»"), false);
     p.getServerWorld().playSound(null, p.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.BLOCKS, 0.45f, 1.25f);
    }
   }
@@ -371,7 +380,7 @@ public final class CorrespondenceRuntime {
    var text = PropInteractionCatalog.radio(cycle, powered);
    p.sendMessage(Text.literal(text.actionBar()), true);
    if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
-   recordRadioCycle(p, cycle);
+   recordPropFlag(p, cycle, "prop.radio");
    return true;
   }
   BlockPos transformer = TransformerNetworkRuntime.anchor(server);
@@ -379,6 +388,7 @@ public final class CorrespondenceRuntime {
    var text = PropInteractionCatalog.transformer(cycle, powered, fault);
    p.sendMessage(Text.literal(text.actionBar()), true);
    if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+   recordPropFlag(p, cycle, "prop.transformer");
    return true;
   }
   var office = DispatchOfficeRuntime.anchors(server);
@@ -388,24 +398,28 @@ public final class CorrespondenceRuntime {
     var text = PropInteractionCatalog.phone(cycle, ds.phone());
     p.sendMessage(Text.literal(text.actionBar()), true);
     if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+    recordPropFlag(p, cycle, "prop.phone");
     return true;
    }
    if (office.map() != null && office.map().equals(pos)) {
     var text = PropInteractionCatalog.map(cycle, ds.mapRoute());
     p.sendMessage(Text.literal(text.actionBar()), true);
     if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+    recordPropFlag(p, cycle, "prop.map");
     return true;
    }
    if (office.board() != null && office.board().equals(pos)) {
     var text = PropInteractionCatalog.board(cycle, ds.boardShift());
     p.sendMessage(Text.literal(text.actionBar()), true);
     if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+    recordPropFlag(p, cycle, "prop.board");
     return true;
    }
    if (office.mug() != null && office.mug().equals(pos)) {
     var text = PropInteractionCatalog.mug(cycle, ds.mugSteaming());
     p.sendMessage(Text.literal(text.actionBar()), true);
     if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+    recordPropFlag(p, cycle, "prop.mug");
     return true;
    }
   }
@@ -426,6 +440,10 @@ public final class CorrespondenceRuntime {
   CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> {
    dispatcher.register(literal("whiteout")
     .then(literal("note")
+     .then(literal("archive").executes(ctx -> {
+      var p = ctx.getSource().getPlayerOrThrow();
+      return openArchive(p) ? 1 : 0;
+     }))
      .then(literal("open").executes(ctx -> {
       var p = ctx.getSource().getPlayerOrThrow();
       int cycle = SignalStory.activeCycle(p.getServer());

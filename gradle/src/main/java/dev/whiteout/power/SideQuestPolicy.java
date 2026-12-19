@@ -93,26 +93,34 @@ public final class SideQuestPolicy {
   new SideQuestDef(
    "sq_correspondence",
    "Незнакомые записки",
-   "Ответь на записку у дороги [N] и следи за ответами",
+   "Найди записку в мире и проверь историю переписки [N]",
    2, 10,
    Set.of("note.c2", "note.c3", "note.c4"),
    Set.of("note.c9", "note.c10")
   ),
   new SideQuestDef(
-   "sq_radio_calibration",
-   "Калибровка эфира",
-   "Сверь частоту радиоприёмника в двух разных циклах",
+   "sq_lost_dispatch",
+   "Потерянная смена",
+   "Сверь маршрут на карте с доской смен и проверь телефон диспетчерской",
    2, 9,
-   Set.of("radio.inspected"),
-   Set.of("radio.multi")
+   Set.of("prop.map"),
+   Set.of("prop.board+prop.phone")
   ),
   new SideQuestDef(
-   "sq_weather_anomalies",
-   "Журнал метеостанции",
-   "Сравни показания метеостанции в двух разных циклах",
+   "sq_frozen_signal",
+   "Замёрзшая частота",
+   "Проверь трансформатор, настрой радио и сверь показания метеостанции",
    2, 9,
-   Set.of("weather.inspected"),
-   Set.of("weather.multi")
+   Set.of("prop.transformer"),
+   Set.of("prop.radio+prop.weather")
+  ),
+  new SideQuestDef(
+   "sq_cold_tea",
+   "Остывший чай",
+   "От горячей кружки проследи маршрут на карте и запись на доске смен",
+   2, 9,
+   Set.of("prop.mug"),
+   Set.of("prop.map+prop.board")
   )
  );
 
