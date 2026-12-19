@@ -200,10 +200,12 @@ public final class Session02Lifecycle {
   if (cycle < 1 || cycle > 10 || inLobby || inFinale) return;
 
   if(!SignalStory.soloReady(server))return;
-  if(!bound.containsKey(server))return;
-  if(bound.get(server)!=cycle)loadAnchors(server,cycle);
+  HorrorEventExecutor.tick(server);
   var player=players.getFirst();
   if(player.getServerWorld()!=world)return;
+  CorrespondenceRuntime.tickDiscovery(server,player,cycle);
+  if(!bound.containsKey(server))return;
+  if(bound.get(server)!=cycle)loadAnchors(server,cycle);
   var tower=DeadFrequencyRuntime.anchor(server);
   var office=DispatchOfficeRuntime.anchors(server);
   var station=stations.get(server);
@@ -219,6 +221,7 @@ public final class Session02Lifecycle {
    var spec=weatherState(server).tryTrigger(weatherSpecs(server),cycle,false);
    if(spec.isPresent()){
     saveWeather(server);
+    CorrespondenceRuntime.recordWeatherCycle(player,cycle);
     if(cycle!=10)world.playSound(null,station,SoundEvent.of(PowerDevices.id(spec.get().soundId())),SoundCategory.WEATHER,.18f,1f);
    }
   }
@@ -237,20 +240,14 @@ public final class Session02Lifecycle {
   if(event.isEmpty())return false;
   saveDirector(server);
   float level=AudioHorrorDirectorPolicy.effectiveIntensity(cycle,world.getTime());
-  var at=player.getBlockPos().offset(player.getHorizontalFacing().getOpposite(),5);
-  world.playSound(null,at,SoundEvent.of(PowerDevices.id(event.get().soundId())),SoundCategory.AMBIENT,
-    Math.clamp(level*.42f,.12f,.36f),.9f+RANDOM.nextFloat()*.2f);
-  if(event.get().visualCue()){
-   int visualType=event.get().category()==AudioHorrorDirectorPolicy.Category.SILHOUETTE_DISTANT
-     ||event.get().category()==AudioHorrorDirectorPolicy.Category.BRIEF_ENTITY_GLIMPSE?5:4;
-   net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,new LakeStoryPackets.Story(18,Integer.toString(visualType)));
-  }
+  HorrorEventExecutor.execute(server,player,cycle,event.get(),level);
   return true;
  }
 
  /** Resets all Session 02 & 03 narrative/prop/audio states during replay or full restart. */
  public static void reset(MinecraftServer server) {
   if (server == null) return;
+  HorrorEventExecutor.cleanup(server);
   DeadFrequencyRuntime.reset(server);
   TransformerNetworkRuntime.reset(server);
   DispatchOfficeRuntime.reset(server);
@@ -265,6 +262,7 @@ public final class Session02Lifecycle {
  public static void unload(MinecraftServer server) {
   bound.remove(server);stations.remove(server);
   if (server == null) return;
+  HorrorEventExecutor.cleanup(server);
   DeadFrequencyRuntime.unload(server);
   TransformerNetworkRuntime.unload(server);
   DispatchOfficeRuntime.unload(server);
