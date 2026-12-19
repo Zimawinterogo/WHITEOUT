@@ -44,9 +44,14 @@ public final class LakeStoryClient {
   var historyKey=net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
    new net.minecraft.client.option.KeyBinding("key.whiteout.story_history",net.minecraft.client.util.InputUtil.Type.KEYSYM,
     org.lwjgl.glfw.GLFW.GLFW_KEY_J,"category.whiteout"));
+  var noteKey=net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+   new net.minecraft.client.option.KeyBinding("key.whiteout.correspondence_note",net.minecraft.client.util.InputUtil.Type.KEYSYM,
+    org.lwjgl.glfw.GLFW.GLFW_KEY_N,"category.whiteout"));
   ClientTickEvents.END_CLIENT_TICK.register(mc->{
    while(historyKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
     mc.getNetworkHandler().sendChatCommand("whiteout signal history");
+   while(noteKey.wasPressed())if(mc.player!=null&&mc.world!=null&&mc.currentScreen==null&&mc.getNetworkHandler()!=null)
+    mc.getNetworkHandler().sendChatCommand("whiteout note open");
   });
   ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{paused=false;clear();LastLight.resetSignals();StoryDialogueHud.clear();LastLight.receive("");TrailCompass.update("");TrailCompass.updateSide("");clearLakeDialogues();notifyReset();});
   ClientTickEvents.END_CLIENT_TICK.register(mc->{

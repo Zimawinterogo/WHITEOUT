@@ -48,6 +48,21 @@ public final class SideQuestPolicyTest {
   assertTrue(restored.status("sq_correspondence") == SideQuestPolicy.Status.ACTIVE, "Active status persisted");
   assertTrue("sq_correspondence".equals(restored.trackedId()), "Tracked ID persisted");
 
+  // New interactive side quests: radio calibration & weather anomalies
+  flags.add("radio.inspected");
+  state.sync(2, flags);
+  assertTrue(state.status("sq_radio_calibration") == SideQuestPolicy.Status.ACTIVE, "radio.inspected discovers quest");
+  flags.add("radio.multi");
+  state.sync(4, flags);
+  assertTrue(state.status("sq_radio_calibration") == SideQuestPolicy.Status.COMPLETED, "radio.multi completes quest");
+
+  flags.add("weather.inspected");
+  state.sync(3, flags);
+  assertTrue(state.status("sq_weather_anomalies") == SideQuestPolicy.Status.ACTIVE, "weather.inspected discovers quest");
+  flags.add("weather.multi");
+  state.sync(5, flags);
+  assertTrue(state.status("sq_weather_anomalies") == SideQuestPolicy.Status.COMPLETED, "weather.multi completes quest");
+
   // Reset
   restored.reset();
   assertTrue(restored.activeQuests().isEmpty() && restored.completedQuests().isEmpty(), "Reset clears all quests");

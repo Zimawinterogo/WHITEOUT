@@ -157,6 +157,60 @@ public final class CorrespondenceRuntime {
   }
  }
 
+ private static final Map<MinecraftServer, Set<Integer>> RADIO_CYCLES = new WeakHashMap<>();
+ private static final Map<MinecraftServer, Set<Integer>> WEATHER_CYCLES = new WeakHashMap<>();
+ private static final Map<MinecraftServer, Set<Integer>> NOTIFIED_NOTES = new WeakHashMap<>();
+
+ /** Naturally notifies the player about the current cycle's correspondence note (no admin commands needed). */
+ public static void tickDiscovery(MinecraftServer server, ServerPlayerEntity player, int cycle) {
+  if (server == null || player == null || !CorrespondencePolicy.hasNote(cycle)) return;
+  if (SignalStory.inLobby(server) || SignalStory.inFinale(server) || StoryPause.active(server)) return;
+  Set<Integer> notified = NOTIFIED_NOTES.computeIfAbsent(server, k -> new HashSet<>());
+  if (notified.contains(cycle) || noteState(server).isAnswered(cycle)) return;
+  BlockPos anchor = anchors(server).get(cycle);
+  if (anchor != null) {
+   if (anchor.isWithinDistance(player.getBlockPos(), 10)) {
+    notified.add(cycle);
+    noteState(server).markDiscovered(cycle);
+    saveNotes(server);
+    player.sendMessage(Text.literal("[ЗАПИСКА] Рядом лежит сложенная записка [ПКМ или N]"), false);
+    player.getServerWorld().playSound(null, anchor, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 0.5f, 0.9f);
+    syncSideQuests(player, cycle, Set.of());
+   }
+  } else {
+   // Natural fallback when Codex has not yet placed physical note anchors:
+   // surface the note once per cycle so playthroughs never require admin commands.
+   notified.add(cycle);
+   noteState(server).markDiscovered(cycle);
+   saveNotes(server);
+   player.sendMessage(Text.literal("[ЗАПИСКА] Вы нашли сложенный листок у дороги — нажмите [N], чтобы прочитать"), false);
+   player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.45f, 0.92f);
+   syncSideQuests(player, cycle, Set.of());
+  }
+ }
+
+ public static void recordRadioCycle(ServerPlayerEntity player, int cycle) {
+  if (player == null || player.getServer() == null || cycle < 2 || cycle > 9) return;
+  Set<Integer> set = RADIO_CYCLES.computeIfAbsent(player.getServer(), k -> new HashSet<>());
+  if (set.add(cycle)) {
+   Set<String> extra = new LinkedHashSet<>();
+   extra.add("radio.inspected");
+   if (set.size() >= 2) extra.add("radio.multi");
+   syncSideQuests(player, cycle, extra);
+  }
+ }
+
+ public static void recordWeatherCycle(ServerPlayerEntity player, int cycle) {
+  if (player == null || player.getServer() == null || cycle < 2 || cycle > 9) return;
+  Set<Integer> set = WEATHER_CYCLES.computeIfAbsent(player.getServer(), k -> new HashSet<>());
+  if (set.add(cycle)) {
+   Set<String> extra = new LinkedHashSet<>();
+   extra.add("weather.inspected");
+   if (set.size() >= 2) extra.add("weather.multi");
+   syncSideQuests(player, cycle, extra);
+  }
+ }
+
  public static void onServerStarted(MinecraftServer server) {
   if (server == null) return;
   loadAnchors(server);
@@ -171,6 +225,9 @@ public final class CorrespondenceRuntime {
   sideState(server).reset();
   saveSideQuests(server);
   LAST_REPLY_TICK.remove(server);
+  RADIO_CYCLES.remove(server);
+  WEATHER_CYCLES.remove(server);
+  NOTIFIED_NOTES.remove(server);
   for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
    sendTrackedSideQuest(p);
   }
@@ -184,6 +241,9 @@ public final class CorrespondenceRuntime {
   SIDE_STATES.remove(server);
   ANCHORS.remove(server);
   LAST_REPLY_TICK.remove(server);
+  RADIO_CYCLES.remove(server);
+  WEATHER_CYCLES.remove(server);
+  NOTIFIED_NOTES.remove(server);
  }
 
  private static void sendPacket(ServerPlayerEntity p, int kind, String payload) {
@@ -311,6 +371,7 @@ public final class CorrespondenceRuntime {
    var text = PropInteractionCatalog.radio(cycle, powered);
    p.sendMessage(Text.literal(text.actionBar()), true);
    if (!text.thought().isEmpty()) p.sendMessage(Text.literal("«" + text.thought() + "»"), false);
+   recordRadioCycle(p, cycle);
    return true;
   }
   BlockPos transformer = TransformerNetworkRuntime.anchor(server);

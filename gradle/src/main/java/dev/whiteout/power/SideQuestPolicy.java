@@ -93,10 +93,26 @@ public final class SideQuestPolicy {
   new SideQuestDef(
    "sq_correspondence",
    "Незнакомые записки",
-   "Ответь на записку у дороги и следи за ответами",
+   "Ответь на записку у дороги [N] и следи за ответами",
    2, 10,
    Set.of("note.c2", "note.c3", "note.c4"),
    Set.of("note.c9", "note.c10")
+  ),
+  new SideQuestDef(
+   "sq_radio_calibration",
+   "Калибровка эфира",
+   "Сверь частоту радиоприёмника в двух разных циклах",
+   2, 9,
+   Set.of("radio.inspected"),
+   Set.of("radio.multi")
+  ),
+  new SideQuestDef(
+   "sq_weather_anomalies",
+   "Журнал метеостанции",
+   "Сравни показания метеостанции в двух разных циклах",
+   2, 9,
+   Set.of("weather.inspected"),
+   Set.of("weather.multi")
   )
  );
 
