@@ -1274,6 +1274,10 @@ public final class SignalStory {
   }
   state.clock++;delayed();moveActor();revealThreat();ambient();scare();
   if(!duo()&&sessionTwo()){
+   String opening=NarrativeMoments.cycleOpeningThought(state.cycle);
+   if(!opening.isEmpty()&&state.clock>=8&&state.events.add("narrative.c"+state.cycle)){
+    say("Я",opening);save();
+   }
    int tier=hintState.tick(state.cycle,state.step,StoryPause.active(server),inLobby(server),inFinale(server),server.getTicks()<quietUntil);
    if(tier>0){
     String hint=HintEscalationPolicy.hintFor(state.cycle,state.step,tier);

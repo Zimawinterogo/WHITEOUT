@@ -352,13 +352,13 @@ public final class LakeStory {
  private static String cycleGoal(State state){
   if(firstCycle(state)==null)return "";
   if(state.stage==0&&state.equipPending)return "H · Надень очки и налобный фонарь";
-  if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку":state.introStarted?"Забрать термос":"Осмотреть дом";
-  if(state.stage==1)return "Найти рыбака";
-  if(state.stage==3)return state.homeFueled?"Вернуть свет в дом":"Найти топливо";
-  if(state.stage==4)return "Выяснить, почему нет света";
-  if(state.stage==5||state.stage==6)return "Найти резервное питание";
-  if(state.stage==8)return state.reserveUnlocked?"Восстановить электричество":state.reserveKey?"Добраться до генераторной":"Найти ключ от генераторной";
-  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Продолжить путь":"Откуда доносился звон?";
+  if(state.stage==0)return state.thermosTaken?"Вернуть термос рыбаку (через мост)":state.introStarted?"Забрать термос со стола":"Осмотреть свой дом";
+  if(state.stage==1)return "Подойди к дому рыбака через мост";
+  if(state.stage==3)return state.homeFueled?"Запусти генератор у дома рыбака":"Найди топливо рядом с генератором";
+  if(state.stage==4)return "Проверь щиток в доме рыбака";
+  if(state.stage==5||state.stage==6)return "Пройди к кирпичному цеху на лесопилке";
+  if(state.stage==8)return state.reserveUnlocked?"Запусти резервный генератор в цехе":state.reserveKey?"Открой генераторную на лесопилке":"Найди ключ на бочке у цеха";
+  if(state.stage==11&&!state.forestExited)return state.tracksFound?"Иди по следам за лесопилку":"Поднимись к разбитому окну наверху";
   return activeGoal(state.stage);
  }
  private static boolean upstairs(ServerPlayerEntity p){
