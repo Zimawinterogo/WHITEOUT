@@ -490,6 +490,10 @@ public final class SignalStory {
     say("Я","Ты меня слышишь?");
    }
   }
+  if(!duo()&&sessionTwo()){
+   var lore=StoryLoreArcs.afterStep(c,state.step);
+   if(lore!=null&&state.events.add(lore.id()))say(lore.speaker(),lore.text());
+  }
   save();
  }
  private void spawnActor(String key){
@@ -1274,9 +1278,9 @@ public final class SignalStory {
   }
   state.clock++;delayed();moveActor();revealThreat();ambient();scare();
   if(!duo()&&sessionTwo()){
-   String opening=NarrativeMoments.cycleOpeningThought(state.cycle);
-   if(!opening.isEmpty()&&state.clock>=8&&state.events.add("narrative.c"+state.cycle)){
-    say("Я",opening);save();
+   var opening=StoryLoreArcs.opening(state.cycle);
+   if(opening!=null&&state.clock>=8&&state.events.add(opening.id())){
+    say(opening.speaker(),opening.text());save();
    }
    int tier=hintState.tick(state.cycle,state.step,StoryPause.active(server),inLobby(server),inFinale(server),server.getTicks()<quietUntil);
    if(tier>0){
