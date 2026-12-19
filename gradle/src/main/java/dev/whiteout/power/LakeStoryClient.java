@@ -60,19 +60,27 @@ public final class LakeStoryClient {
   LastLight.register();
   HudRenderCallback.EVENT.register((ctx,counter)->{
    MinecraftClient mc=MinecraftClient.getInstance();
-   if(mc.player==null||mc.world==null||mc.options.hudHidden)return; if(current.isEmpty()){TrailCompass.draw(ctx,mc);return;}
+   if(mc.player==null||mc.world==null||mc.options.hudHidden)return;
+   int fade=entranceUntil-mc.player.age;
+   if(fade>0&&fade<=22)ctx.fill(0,0,ctx.getScaledWindowWidth(),ctx.getScaledWindowHeight(),(fade*11)<<24);
+   if(current.isEmpty()){TrailCompass.draw(ctx,mc);return;}
    if(!mc.isPaused())lastDelta=counter.getTickDelta(false);
    if(mc.currentScreen==null)drawGoal(ctx,mc,(ticks+lastDelta)/20.0);
   });
  }
  static boolean paused;
+ private static int entranceUntil;
  private static void receive(LakeStoryPackets.Story packet){
   if(packet.kind()==LakeStoryPackets.PAUSE){
    paused=Boolean.parseBoolean(packet.text());
    if(paused){clear();LastLight.resetSignals();SignalDirector.stop();TrailCompass.update("");StoryDialogueHud.clear();clearLakeDialogues();LastLight.receive("");}
    return;
   }
-  if(packet.kind()==17){MusicProbe.cue(packet.text());return;}
+  if(packet.kind()==17){
+   var player=MinecraftClient.getInstance().player;
+   if(player!=null&&MusicProbe.lobby&&!packet.text().isEmpty()&&!packet.text().endsWith("/Лобби"))entranceUntil=player.age+22;
+   MusicProbe.cue(packet.text());return;
+  }
   if(paused)return;
   if(packet.kind()==18){LastLight.fright(packet.text());return;}
   if(packet.kind()==14){MomentView.receive(packet.text());return;}

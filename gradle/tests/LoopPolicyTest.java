@@ -55,7 +55,7 @@ public class LoopPolicyTest {
   check(LoopPolicy.plotAt(Double.NaN,8310)==0,"non-finite");
 
   // Сверка точек возврата с картой. Запуск из папки gradle; проверяются координаты, не блоки.
-  Path world=Path.of("../saves/world");
+  Path world=Path.of(System.getProperty("whiteout.testWorld","../saves/world"));
   String sites=Files.readString(world.resolve("whiteout-signal-sites.json"));
   var road=Pattern.compile("\"10\"\\s*:\\s*\\{[^}]*?\"road\"\\s*:\\s*\\[\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*,\\s*(-?\\d+)").matcher(sites);
   check(road.find(),"нет 10/road");

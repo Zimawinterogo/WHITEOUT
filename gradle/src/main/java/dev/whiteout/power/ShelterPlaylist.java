@@ -40,6 +40,6 @@ public final class ShelterPlaylist {
   if(c==6||c==9)return "2/7/Ночной лес";
   if(z<8250)return c<=2?"4/10/Снежная долина":"3/7/Снежная долина";
   if(Math.abs(x-8320)<=5)return c<3?"0/0/Дорога":"3/6/Дорога";
-  return c==1?"4/12/Лес":"1/12/Лес";
+  return AudioHorrorDirectorPolicy.musicSlotForCycle(c)+"/12/Лес";
  }
 }

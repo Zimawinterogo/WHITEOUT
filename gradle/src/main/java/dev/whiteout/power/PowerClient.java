@@ -93,6 +93,7 @@ public final class PowerClient implements ClientModInitializer {
   StoryDialogueHud.register();
 
   FieldJournalScreen.register();
+  net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(net.minecraft.block.Blocks.ICE,net.minecraft.client.render.RenderLayer.getSolid());
   LakeStoryClient.register();
   MusicProbe.register();
   net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->StoryPortraits.clearWorld());

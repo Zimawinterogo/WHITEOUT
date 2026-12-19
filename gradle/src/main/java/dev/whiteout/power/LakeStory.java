@@ -666,6 +666,7 @@ public final class LakeStory {
     }
     var reserve=device(world,RESERVE);if(reserve!=null&&reserve.kind()==3){reserve.fuel=2*ONE_CAN;reserve.sync();}
     dev.whiteout.forest.ForestLoop.clear(server);
+    Session02Lifecycle.reset(server);
     placeProp(world,state,cycle);state.resendProp=8;
     server.saveAll(false,true,false);
     intent=new ReplayIntent(intent.owner(),intent.epoch(),intent.target(),true);
@@ -753,6 +754,7 @@ public final class LakeStory {
     store.save();
    }catch(Exception e){store.data=backup;source.sendError(Text.literal("Не удалось сохранить сброс: "+e.getMessage()));return 0;}
    SignalStory.resetProps(server,group);
+   Session02Lifecycle.reset(server);
   }
   state.resetPending=true;save(server,state);
   for(BlockPos pos:List.of(HOME_GEN,HOME_PANEL,RESERVE,MILL_GEN))ensureChunk(world,pos);
@@ -824,8 +826,8 @@ public final class LakeStory {
       return 1;
      })))));
   LakeStoryPackets.register();SignalStory.register();
-  ServerLifecycleEvents.SERVER_STARTED.register(server->{State state=load(server);if(state!=null)STATES.put(server,state);});
-  ServerLifecycleEvents.SERVER_STOPPING.register(server->{State state=STATES.remove(server);if(state!=null)save(server,state);});
+  ServerLifecycleEvents.SERVER_STARTED.register(server->{State state=load(server);if(state!=null)STATES.put(server,state);Session02Lifecycle.onServerStarted(server);});
+  ServerLifecycleEvents.SERVER_STOPPING.register(server->{Session02Lifecycle.unload(server);State state=STATES.remove(server);if(state!=null)save(server,state);});
   ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
   if(StoryPause.active(server))return;
    State state=STATES.get(server);
@@ -852,6 +854,7 @@ public final class LakeStory {
   });
   ServerTickEvents.END_SERVER_TICK.register(server->{
    if(StoryPause.active(server)||++globalTicks%5!=0)return;
+   if(globalTicks%20==0)try{Session02Lifecycle.tick(server);}catch(RuntimeException ex){System.err.println("[Whiteout Session02] Tick paused safely: "+ex);}
    State state=STATES.get(server);if(state!=null)try{tick(server,state);}catch(RuntimeException ex){
     state.loadError=ex.toString();System.err.println("[Whiteout Lake] Scene paused safely: "+ex);
    }

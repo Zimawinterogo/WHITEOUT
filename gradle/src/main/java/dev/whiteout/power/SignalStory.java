@@ -97,6 +97,25 @@ public final class SignalStory {
   var run=RUNS.get(p.getServer());
   return run!=null&&run.member(p)&&!run.state.ending.isEmpty();
  }
+ static boolean soloReady(MinecraftServer s){
+  var r=RUNS.get(s);return r!=null&&!r.duo()&&r.sessionTwo()&&r.ready();
+ }
+ static int activeCycle(MinecraftServer s){
+  if(s==null)return 0;
+  var run=RUNS.get(s);
+  return run!=null&&!run.failed?run.state.cycle:0;
+ }
+ static boolean inFinale(MinecraftServer s){
+  if(s==null)return false;
+  var run=RUNS.get(s);
+  return run!=null&&(!run.state.ending.isEmpty()||run.state.closingTicks>0);
+ }
+ static boolean inLobby(MinecraftServer s){
+  if(s==null)return false;
+  var store=Store.get(s);
+  var lobby=LobbyState.get(store);
+  return lobby!=null&&!lobby.started();
+ }
  static boolean storyActive(ServerPlayerEntity p){
   if(StoryPause.active(p.getServer()))return false;
   if(LakeStory.recoveryPending(p.getServer()))return false;
@@ -1103,7 +1122,7 @@ public final class SignalStory {
     if(r.get(RadioReceiverBlock.STATE)!=mode)w.setBlockState(radio,r.with(RadioReceiverBlock.STATE,mode),Block.NOTIFY_LISTENERS);
     if(c>1&&near(p,radio,6)&&state.events.add("tower."+c)){
      switch(c){
-      case 2->soft(radio,SoundEvents.BLOCK_FIRE_EXTINGUISH,.14f,1.7f);
+      case 2->{if(!live)soft(radio,SoundEvents.BLOCK_FIRE_EXTINGUISH,.14f,1.7f);}
       case 3->soft(radio,SoundEvents.ENTITY_VILLAGER_AMBIENT,.16f,.55f);
       case 4->p.sendMessage(Text.literal("Приём 04:17 · 31 февраля · канал 2"),true);
       case 5->{soft(radio,SoundEvents.BLOCK_WOOD_STEP,.35f,.8f);later("tower.step",3);}
@@ -1131,7 +1150,8 @@ public final class SignalStory {
   if(quietUntil==0){quietUntil=server.getTicks()+1200;return;}
   if(duo()||!sessionTwo()||!ready()||!state.delayed.isEmpty()||state.actor!=null||state.chaseTicks>0)return;
   int c=state.cycle;int level=TENSION[c];
-  if(level==0||quietUntil==0||server.getTicks()<quietUntil||server.getTicks()<nextScare)return;
+  if(c==8)level=1+server.getOverworld().getRandom().nextInt(4);
+  if(level==0||server.getTicks()<quietUntil||server.getTicks()<nextScare)return;
   var p=players().getFirst();var w=server.getOverworld();
   if(WorldAtmosphere.shelter(w,p.getBlockPos())!=null||p.currentScreenHandler!=p.playerScreenHandler)return;
   int intensity=Math.clamp(Integer.getInteger("whiteout.horrorIntensity",100),0,100);
@@ -1141,6 +1161,7 @@ public final class SignalStory {
   int type=w.random.nextInt(level<2?2:level<3?4:7);
   if(type==lastScare)return;
   lastScare=type;
+  if(type!=4&&type!=5&&Session02Lifecycle.ambient(server,p,c))return;
   var at=p.getBlockPos().offset(p.getHorizontalFacing().getOpposite(),5);
   if(type==4||type==5){packet(p,18,Integer.toString(type));return;}
   var effect=switch(type){

@@ -131,21 +131,37 @@ def config(p):
      r.update(dz=r['dz']+r['z1']-start,z1=start,z2=start+2,x1=8315+(n-1)%3*384,x2=8325+(n-1)%3*384)
   if key=='zones':
    assert not d.get('storyLobby')
+   d.update(accessories=[],goggles=[],infiniteBattery=[],charge={},completedEvents=[],playerStory={},storyDeliveries=[],checkpoints={},activeObjective='',objectiveEventSerial=0,objectiveEventType='',objectiveEventId='',objectiveEventText='')
+   for zone in d['zones']:
+    if zone['name'].lower() in ('лобби','домлобби'):
+     zone.update(enabled=True,eerie=False,blizzard=False,cold=0,music=0,ambientVolume=.12 if zone['shelter'] else .22,priority=60 if zone['shelter'] else 10)
+     for event in zone.values():
+      if isinstance(event,dict) and 'enabled' in event:event['enabled']=False
+    elif zone.get('shelter') and zone.get('priority')==40:zone['enabled']=True
    d['storyLobby']=dict(card=dict(title='WHITEOUT',description='Сигнал',author='WHITEOUT',duration='',note=''),started=False,revision=1,photos=[],start=dict(dimension='minecraft:overworld',x=8310.5,y=72,z=8309.5))
   file.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
  (p/'whiteout-solo-lobby-return.json').write_text(json.dumps(dict(x=7837.5,y=66.0625,z=8284.5,yaw=-90,pitch=0)))
- for f in [p/'level.dat',*p.glob('playerdata/*.dat')]:
-  n=N.load(f);player=n['Data']['Player'] if f.name=='level.dat' else n
-  if f.name=='level.dat':n['Data']['LevelName']=N.String('ТЕСТ | Whiteout — Session 02')
-  if 7780<=float(player['Pos'][0])<7854:
-   player['Pos']=N.List[N.Double]([7837.5,66.0625,8284.5]);player['Rotation']=N.List[N.Float]([-90,0])
-  n.save()
-
+ (p/'whiteout-session02-anchors.properties').write_text("radio=8238,73,8245\ntransformer=8238,72,8245\nphone=8238,74,8389\nmug=8236,74,8390\nmap=8235,74,8387\nboard=8234,75,8390\nweather=8391,72,8247\n",encoding='utf8')
+ file=p/'whiteout-signal-progress.json';d=json.loads(file.read_text(encoding="utf-8-sig"))
+ assert d["cycle"]==1 and d["step"]==0 and not d["ending"]
+ d.update(a="",b="",intro=False,people={},events=[],recordings={},clock=0,arrivals=[],delayed={},history=[])
+ file.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf8")
+ file=p/'whiteout-lake-scene.json';d=json.loads(file.read_text(encoding="utf-8-sig"))
+ assert not d["stage"] and not d["thermosTaken"]
+ d["introStarted"]=False
+ file.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf8")
+ n=N.load(p/'level.dat');d=n['Data'];d.pop('Player',None)
+ d.update(LevelName=N.String("ИГРАТЬ | Whiteout — Сигнал · 02"),SpawnX=N.Int(7837),SpawnY=N.Int(66),SpawnZ=N.Int(8284),SpawnAngle=N.Float(-90),GameType=N.Int(0),allowCommands=N.Byte(0))
+ d['GameRules']['spawnRadius']=N.String('0')
+ d['GameRules']['doMobSpawning']=N.String('false')
+ for k in ['Enabled','Disabled']:
+  d['DataPacks'][k]=N.List[N.String]([v for v in d['DataPacks'][k] if str(v) not in ('axiom','malilib','easy_npc_config_ui','mod_chiselsandbits_core')])
+ n.save()
 def run(src,base,p,apply=False):
  import shutil,uuid
  if apply:
   assert not p.exists() and src not in p.parents and base not in p.parents
-  shutil.copytree(src,p,ignore=shutil.ignore_patterns('session.lock'))
+  shutil.copytree(src,p,ignore=shutil.ignore_patterns('session.lock','playerdata','advancements','stats','*.bak','level.dat_old','whiteout-*.properties'))
  source,se=plot(src);reference,re=plot(base);delta=source!=reference
  print('source delta',int(delta.sum()))
  changes={};report={}
@@ -173,6 +189,9 @@ def run(src,base,p,apply=False):
   else:t[pos(8236,74,8390)]=air
   if n in (3,9):t[pos(8235,74,8387)]=prop(t[pos(8235,74,8387)],route='route_1' if n==3 else 'route_3')
   if n==6:
+   # TWIN is attached to this shelf. The edited common room no longer has one.
+   assert name(t[pos(8293,73,8343)])=='air'
+   t[pos(8293,73,8343)]=block("minecraft:bookshelf")
    k=(8234+dx,75,8390+dz);nb[k]=copy.deepcopy(nb[k]);nb[k]['front_text']['messages'][0]=N.String('"ИЛЬЯ 10:00"')
   if n==8:
    assert name(t[pos(8236,73,8388)])=='red_carpet'

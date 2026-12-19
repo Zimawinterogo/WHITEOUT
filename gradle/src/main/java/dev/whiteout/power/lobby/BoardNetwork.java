@@ -96,7 +96,9 @@ public final class BoardNetwork{
     }
     else if(dev.whiteout.power.DuoTestMode.active(p)!=null)dev.whiteout.power.DuoTestMode.active(p).launch();else Party.launch(p,msg.revision);
    }catch(Exception failure){p.sendMessage(Text.translatable("story.whiteout.request_denied"));}
-   open(p,session.root);notifyParty(ctx.server());
+   var launched=LobbyState.get(store);
+   if(msg.card!=null||launched==null||!launched.started()||launched.second()!=null)open(p,session.root);
+   notifyParty(ctx.server());
    if(msg.card==null)dev.whiteout.net.WhiteoutNetwork.syncAll(ctx.server());
   }));
  }

@@ -4,11 +4,11 @@ Baseline verified from `MomentView.java` and `DevToolkitPolicy.java` (`feature/s
 Formula for cycles `c = 1..10`: `x = baseX + ((c - 1) % 3) * 384`, `z = baseZ + ((c - 1) / 3) * 384`.
 Exception: Cycle 5 wired phone is fixed at `8719.5, 74.0, 8774.5`.
 
-## Post (move flush against wall — TASK 2.1)
-- Cycle 1: `8321, 73, 8414` | C2: `8705, 73, 8414` | C3: `9089, 73, 8414`
-- C4: `8321, 73, 8798` | C5: `8705, 73, 8798` | C6: `9089, 73, 8798`
-- C7: `8321, 73, 9182` | C8: `8705, 73, 9182` | C9: `9089, 73, 9182`
-- C10: `8321, 73, 9566`
+## Post (Session 02, +27 Z, southern marker at 8447)
+- Cycle 1: `8321, 73, 8441` | C2: `8705, 73, 8441` | C3: `9089, 73, 8441`
+- C4: `8321, 73, 8825` | C5: `8705, 73, 8825` | C6: `9089, 73, 8825`
+- C7: `8321, 73, 9209` | C8: `8705, 73, 9209` | C9: `9089, 73, 9209`
+- C10: `8321, 73, 9593`
 
 ## Story Events (`MomentView.java`)
 - C1 `rod`: `8409.5, 72.05, 8382.5` (`!seen(Moment.ROD)`)
