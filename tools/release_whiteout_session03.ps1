@@ -85,9 +85,10 @@ try {
 
     & $javac --release 21 -encoding UTF-8 -d $tmp @sources @tests
     if ($LASTEXITCODE -ne 0) { throw "Test compilation failed." }
+    $testWorldDir = Join-Path $repoRoot "saves\world"
     foreach ($t in $tests) {
         $cls = [System.IO.Path]::GetFileNameWithoutExtension($t)
-        & $java -cp $tmp $cls
+        & $java "-Dwhiteout.testWorld=$testWorldDir" -cp $tmp $cls
         if ($LASTEXITCODE -ne 0) { throw "Test failed: $cls" }
     }
 
