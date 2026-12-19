@@ -157,7 +157,7 @@ public final class CorrespondenceRuntime {
   }
  }
 
- private static final Map<MinecraftServer, Set<String>> PROP_FLAGS = new WeakHashMap<>();
+ private static final int MAX_STORY_PAYLOAD = 4096;
  private static final Map<MinecraftServer, Set<Integer>> NOTIFIED_NOTES = new WeakHashMap<>();
 
  /**
@@ -208,9 +208,11 @@ public final class CorrespondenceRuntime {
 
  public static void recordPropFlag(ServerPlayerEntity player, int cycle, String flag) {
   if (player == null || player.getServer() == null || flag == null || flag.isBlank()) return;
-  Set<String> set = PROP_FLAGS.computeIfAbsent(player.getServer(), k -> new LinkedHashSet<>());
-  if (set.add(flag)) {
-   syncSideQuests(player, cycle, set);
+  MinecraftServer server = player.getServer();
+  SideQuestPolicy.State ss = sideState(server);
+  if (ss.addPropFlag(flag)) {
+   saveSideQuests(server);
+   syncSideQuests(player, cycle, ss.propFlags());
   }
  }
 
@@ -232,7 +234,6 @@ public final class CorrespondenceRuntime {
   sideState(server).reset();
   saveSideQuests(server);
   LAST_REPLY_TICK.remove(server);
-  PROP_FLAGS.remove(server);
   NOTIFIED_NOTES.remove(server);
   for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
    sendTrackedSideQuest(p);
@@ -247,12 +248,15 @@ public final class CorrespondenceRuntime {
   SIDE_STATES.remove(server);
   ANCHORS.remove(server);
   LAST_REPLY_TICK.remove(server);
-  PROP_FLAGS.remove(server);
   NOTIFIED_NOTES.remove(server);
  }
 
  private static void sendPacket(ServerPlayerEntity p, int kind, String payload) {
-  if (p == null || !ServerPlayNetworking.canSend(p, LakeStoryPackets.Story.ID)) return;
+  if (p == null || payload == null || !ServerPlayNetworking.canSend(p, LakeStoryPackets.Story.ID)) return;
+  if (payload.length() > MAX_STORY_PAYLOAD) {
+   System.err.println("[Whiteout Correspondence] Dropping oversized packet kind=" + kind + " len=" + payload.length());
+   return;
+  }
   ServerPlayNetworking.send(p, new LakeStoryPackets.Story(kind, payload));
  }
 
@@ -269,8 +273,7 @@ public final class CorrespondenceRuntime {
   if (SignalStory.inLobby(server) || SignalStory.inFinale(server)) return;
   Set<String> merged = new LinkedHashSet<>();
   if (playerFlags != null) merged.addAll(playerFlags);
-  Set<String> propSet = PROP_FLAGS.get(server);
-  if (propSet != null) merged.addAll(propSet);
+  merged.addAll(sideState(server).propFlags());
   for (int c : noteState(server).answers().keySet()) merged.add("note.c" + c);
   for (int c : noteState(server).discovered()) merged.add("note.c" + c);
 
@@ -321,6 +324,10 @@ public final class CorrespondenceRuntime {
   if (p == null || p.getServer() == null) return false;
   MinecraftServer server = p.getServer();
   if (SignalStory.inLobby(server) || StoryPause.active(server)) return false;
+  if (!noteState(server).isDiscovered(cycle)) {
+   p.sendMessage(Text.literal("Ты ещё не находил эту записку."), true);
+   return false;
+  }
   boolean ok = noteState(server).submitReply(cycle, optionId);
   if (!ok) return false;
   LAST_REPLY_TICK.put(server, server.getOverworld().getTime());
@@ -447,10 +454,19 @@ public final class CorrespondenceRuntime {
      .then(literal("open").executes(ctx -> {
       var p = ctx.getSource().getPlayerOrThrow();
       int cycle = SignalStory.activeCycle(p.getServer());
+      if (!ctx.getSource().hasPermissionLevel(2) && !noteState(p.getServer()).isDiscovered(cycle)) {
+       p.sendMessage(Text.literal("Ты ещё не находил эту записку."), true);
+       return 0;
+      }
       return openNote(p, cycle) ? 1 : 0;
      }).then(argument("cycle", IntegerArgumentType.integer(2, 10)).executes(ctx -> {
       var p = ctx.getSource().getPlayerOrThrow();
-      return openNote(p, IntegerArgumentType.getInteger(ctx, "cycle")) ? 1 : 0;
+      int cycle = IntegerArgumentType.getInteger(ctx, "cycle");
+      if (!ctx.getSource().hasPermissionLevel(2) && !noteState(p.getServer()).isDiscovered(cycle)) {
+       p.sendMessage(Text.literal("Ты ещё не находил эту записку."), true);
+       return 0;
+      }
+      return openNote(p, cycle) ? 1 : 0;
      })))
      .then(literal("reply")
       .then(argument("cycle", IntegerArgumentType.integer(2, 10))

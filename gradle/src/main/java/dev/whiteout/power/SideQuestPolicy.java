@@ -148,10 +148,17 @@ public final class SideQuestPolicy {
 
  public static final class State {
   private final Map<String, Status> statuses = new LinkedHashMap<>();
+  private final Set<String> propFlags = new LinkedHashSet<>();
   private String trackedId = "";
 
   public Status status(String id) { return statuses.getOrDefault(id, Status.UNDISCOVERED); }
   public String trackedId() { return trackedId; }
+  public Set<String> propFlags() { return Collections.unmodifiableSet(propFlags); }
+
+  public boolean addPropFlag(String flag) {
+   if (flag == null || flag.isBlank()) return false;
+   return propFlags.add(flag.trim());
+  }
 
   public boolean track(String id) {
    if (id == null || id.isBlank()) {
@@ -223,12 +230,16 @@ public final class SideQuestPolicy {
 
   public void reset() {
    statuses.clear();
+   propFlags.clear();
    trackedId = "";
   }
 
   public String serialize() {
    StringBuilder sb = new StringBuilder();
    sb.append("tracked=").append(trackedId).append('\n');
+   if (!propFlags.isEmpty()) {
+    sb.append("pflags=").append(String.join(",", propFlags)).append('\n');
+   }
    for (var e : statuses.entrySet()) {
     sb.append("q.").append(e.getKey()).append('=').append(e.getValue().name()).append('\n');
    }
@@ -247,6 +258,13 @@ public final class SideQuestPolicy {
     String v = line.substring(eq + 1).trim();
     if (k.equals("tracked")) {
      s.trackedId = byId(v) != null ? v : "";
+    } else if (k.equals("pflags")) {
+     if (!v.isEmpty()) {
+      for (String flag : v.split(",")) {
+       String f = flag.trim();
+       if (!f.isEmpty()) s.propFlags.add(f);
+      }
+     }
     } else if (k.startsWith("q.")) {
      String id = k.substring(2);
      if (byId(id) == null) continue;

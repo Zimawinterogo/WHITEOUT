@@ -1743,7 +1743,7 @@ public final class SignalStory {
  // Recheck after entity loading finishes. The actor UUID is assigned after spawnEntity returns.
  private final Set<UUID> pendingCleanup=new HashSet<>();
  private void loaded(net.minecraft.entity.Entity e){
-  if(e instanceof ArmorStandEntity&&e.getCommandTags().contains("whiteout_signal_echo")
+  if(e instanceof ArmorStandEntity&&(e.getCommandTags().contains("whiteout_signal_echo")||e.getCommandTags().contains("whiteout_horror_silhouette"))
      ||e instanceof net.minecraft.entity.ItemEntity item&&optionalSupply(item.getStack()))
    pendingCleanup.add(e.getUuid());
  }
@@ -1751,6 +1751,7 @@ public final class SignalStory {
   if(pendingCleanup.isEmpty())return;
   for(var id:pendingCleanup){
    var e=server.getOverworld().getEntity(id);
+   if(e instanceof ArmorStandEntity&&e.getCommandTags().contains("whiteout_horror_silhouette"))e.discard();
    if(e instanceof ArmorStandEntity&&e.getCommandTags().contains("whiteout_signal_echo")&&!id.equals(state.actor))e.discard();
    if(e instanceof net.minecraft.entity.ItemEntity item&&optionalSupply(item.getStack())){
     var data=item.getStack().get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA);

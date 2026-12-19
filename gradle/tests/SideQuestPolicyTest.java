@@ -71,10 +71,18 @@ public final class SideQuestPolicyTest {
   state.sync(4, flags);
   assertTrue(state.status("sq_cold_tea") == SideQuestPolicy.Status.COMPLETED, "mug+map+board completes sq_cold_tea");
 
+  // propFlags persistence round-trip
+  state.addPropFlag("prop.map");
+  state.addPropFlag("prop.radio");
+  var restoredWithProps = SideQuestPolicy.State.deserialize(state.serialize());
+  assertTrue(restoredWithProps.propFlags().contains("prop.map"), "prop.map persisted");
+  assertTrue(restoredWithProps.propFlags().contains("prop.radio"), "prop.radio persisted");
+
   // Reset
-  restored.reset();
-  assertTrue(restored.activeQuests().isEmpty() && restored.completedQuests().isEmpty(), "Reset clears all quests");
-  assertTrue(restored.trackedId().isEmpty(), "Reset clears tracked quest");
+  restoredWithProps.reset();
+  assertTrue(restoredWithProps.activeQuests().isEmpty() && restoredWithProps.completedQuests().isEmpty(), "Reset clears all quests");
+  assertTrue(restoredWithProps.trackedId().isEmpty(), "Reset clears tracked quest");
+  assertTrue(restoredWithProps.propFlags().isEmpty(), "Reset clears propFlags");
 
   System.out.println("PASS SideQuestPolicyTest");
  }

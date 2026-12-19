@@ -90,7 +90,9 @@ final class CorrespondenceScreen extends SharpScreen {
     .dimensions(left, height - 38, w, 20).build());
    return;
   }
-  int top = height / 2 + 12;
+  int btnCount = (!answered && !options.isEmpty()) ? options.size() + (historyCount > 0 ? 1 : 0) : 1;
+  int neededBottom = btnCount * 22 + 12;
+  int top = Math.min(height / 2 + 12, Math.max(20, height - neededBottom));
   if (!answered && !options.isEmpty()) {
    for (int i = 0; i < options.size(); i++) {
     OptionData opt = options.get(i);

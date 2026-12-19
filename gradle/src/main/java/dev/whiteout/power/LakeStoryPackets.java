@@ -12,8 +12,8 @@ public final class LakeStoryPackets {
  public record Story(int kind, String text) implements CustomPayload {
   public static final Id<Story> ID=new Id<>(PowerDevices.id("lake_story_event"));
   public static final PacketCodec<RegistryByteBuf,Story> CODEC=PacketCodec.ofStatic(
-   (buf,message)->{buf.writeVarInt(message.kind());buf.writeString(message.text(),512);},
-   buf->new Story(buf.readVarInt(),buf.readString(512)));
+   (buf,message)->{buf.writeVarInt(message.kind());buf.writeString(message.text(),4096);},
+   buf->new Story(buf.readVarInt(),buf.readString(4096)));
   @Override public Id<? extends CustomPayload> getId(){return ID;}
  }
  public record HistoryPage(int index,int total,int cycle,String kind,String speaker,String text) implements CustomPayload {
