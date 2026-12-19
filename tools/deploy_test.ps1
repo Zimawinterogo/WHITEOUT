@@ -1,15 +1,10 @@
 param(
-    [string]$InstanceName = "WHITEOUT-SOLO-Key",
+    [string]$InstanceName = "1.21.1",
     [string]$PrismInstancesRoot = "F:\Users\jabac\AppData\Roaming\PrismLauncher\instances",
     [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
-
-# Safety guard: NEVER allow accidental deployment to the main profile.
-if ($InstanceName -eq "1.21.1" -or $InstanceName -match "(?i)^main$") {
-    throw "Refusing to deploy to main profile '$InstanceName'. Use a dedicated test profile (default: WHITEOUT-SOLO-Key)."
-}
 
 $modsDir = Join-Path (Join-Path $PrismInstancesRoot $InstanceName) "minecraft\mods"
 if (-not (Test-Path $modsDir)) { throw "Test profile mods folder not found: $modsDir" }
@@ -34,9 +29,9 @@ $existingEcho = @(Get-ChildItem $modsDir -Filter "Echo-*.jar" -ErrorAction Silen
 if ($existingWo.Count -gt 1) { throw "Duplicate Whiteout JARs found in $modsDir" }
 if ($existingEcho.Count -gt 1) { throw "Duplicate Echo JARs found in $modsDir" }
 
-$backupRoot = Join-Path (Join-Path $PrismInstancesRoot $InstanceName) "minecraft\mods_backups"
+$backupRoot = Join-Path (Join-Path $PrismInstancesRoot $InstanceName) "minecraft\archive_mod"
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$backupDir = Join-Path $backupRoot $stamp
+$backupDir = $backupRoot
 
 $woSrcHash = (Get-FileHash $woJar.FullName -Algorithm SHA256).Hash
 $echoSrcHash = (Get-FileHash $echoJar.FullName -Algorithm SHA256).Hash
@@ -51,16 +46,37 @@ if ($DryRun) {
     return
 }
 
-New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-foreach ($old in ($existingWo + $existingEcho)) {
-    Copy-Item $old.FullName (Join-Path $backupDir $old.Name) -Force
-    Remove-Item $old.FullName -Force
+foreach ($src in @($woJar,$echoJar)) {
+    $isEcho = $src.Name -like "Echo-*"
+    $old = if ($isEcho) { $existingEcho } else { $existingWo }
+    $dir = if ($isEcho) { Join-Path $backupRoot "Echo" } else { $backupRoot }
+    $dest = Join-Path $modsDir $src.Name
+    $hash = (Get-FileHash -LiteralPath $src.FullName).Hash
+    if ($old -and $old.Name -eq $src.Name -and (Get-FileHash -LiteralPath $old.FullName).Hash -eq $hash) { continue }
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $stage = Join-Path $dir "$($src.Name).$stamp.tmp"
+    Copy-Item -LiteralPath $src.FullName -Destination $stage
+    if ((Get-FileHash -LiteralPath $stage).Hash -ne $hash) { throw "Copy verification failed" }
+    if ($old) {
+        $prior = Join-Path $dir "$($old.BaseName)_$stamp.jar"
+        Move-Item -LiteralPath $old.FullName -Destination $prior
+    }
+    try { Move-Item -LiteralPath $stage -Destination $dest }
+    catch {
+        if ($old) { Move-Item -LiteralPath $prior -Destination $old.FullName }
+        throw
+    }
+    if (!$isEcho) {
+        Get-ChildItem -LiteralPath $dir -File -Filter "Whiteout-*.jar" |
+            Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 |
+            ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+    }
 }
 
 $woDest = Join-Path $modsDir $woJar.Name
 $echoDest = Join-Path $modsDir $echoJar.Name
-Copy-Item $woJar.FullName $woDest -Force
-Copy-Item $echoJar.FullName $echoDest -Force
+
+
 
 $woDstHash = (Get-FileHash $woDest -Algorithm SHA256).Hash
 $echoDstHash = (Get-FileHash $echoDest -Algorithm SHA256).Hash

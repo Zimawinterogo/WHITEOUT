@@ -1,5 +1,9 @@
 # Текущее состояние проекта
 
+## 19 декабря 2026 · Основной профиль
+
+По решению владельца использовать Prism 1.21.1 для установки и игры. Ветка fix/session01-stability. В saves/world установлен чистый старт «ИГРАТЬ | Whiteout — Сигнал · 01». Четыре прежних сохранения перенесены в archive_worlds/20261219_0930 рядом с saves, неизменённые копии в D:/MinecraftProject/backups/main-1211-Session01/originals. Сверены хеши Whiteout 3.27.2 и Echo 1.4.2, пройдена проверка check_moments. Основной клиент не запускался. Обновлён профиль по умолчанию в tools/deploy_test.ps1.
+
 ## 19 декабря 2026 · SOLO Final Polish
 
 Ветка `fix/session01-stability`, коммиты ec513f9, 5e3ba5c, 8eff8e9, 690541f и cf12f3b. Whiteout 3.27.2 и Echo 1.4.2 установлены в WHITEOUT-SOLO-Key и D:/MinecraftProject/releases/Session01. Открывать «ИГРАТЬ | Whiteout — Сигнал · 01». Карта, пост, основной Prism и рабочий мир без изменений. DUO заморожен.
