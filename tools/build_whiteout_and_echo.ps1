@@ -62,6 +62,7 @@ try {
         try {
             $sources = @(
                 "src\main\java\dev\whiteout\power\LoopPolicy.java",
+                "src\main\java\dev\whiteout\power\InteractionGlow.java",
                 "src\main\java\dev\whiteout\power\LakeStoryPolicy.java",
                 "src\main\java\dev\whiteout\power\SoloReplayPolicy.java",
                 "src\main\java\dev\whiteout\power\ReplayRecoveryPolicy.java",
@@ -73,6 +74,7 @@ try {
             ) | Where-Object { Test-Path $_ }
             $tests = @(
                 "tests\LoopPolicyTest.java",
+                "tests\InteractionGlowTest.java",
                 "tests\LakeStoryPolicyTest.java",
                 "tests\SoloReplayPolicyTest.java",
                 "tests\ReplayRecoveryPolicyTest.java",

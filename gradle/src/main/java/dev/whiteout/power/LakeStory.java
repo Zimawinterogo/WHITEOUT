@@ -320,6 +320,15 @@ public final class LakeStory {
   var pos=BlockPos.fromLong(values.thermos());
   if(world.isChunkLoaded(pos)&&world.getBlockState(pos).isAir())world.setBlockState(pos,PowerDevices.THERMOS.getDefaultState());
  }
+ static boolean interactionTarget(ServerPlayerEntity p){
+  State s=scene(p.getWorld());
+  if(s==null||s.equipPending)return false;
+  return switch(LakeStoryPolicy.target(s.stage,s.introStarted,s.thermosTaken,s.reserveKey,s.reserveUnlocked,s.tracksFound)){
+   case THERMOS,HOME_GEN,PANEL,KEY,LOCK,RESERVE -> true;
+   case DOOR -> s.stage!=0;
+   default -> false;
+  };
+ }
  static BlockPos destination(ServerPlayerEntity p,BlockPos exit){
   State s=scene(p.getWorld());
   if(s==null||firstCycle(s)==null)return null;
@@ -482,7 +491,7 @@ public final class LakeStory {
     speak(server,LakeDialogueLines.SAWMILL_ARRIVAL);goal(server,cycleGoal(state));return;
    }
    if(visitBrick(player,state))return;
-   if(state.stage==8&&!state.reserveKey&&close(player,KEY_BARREL,4)&&server.getTicks()%20==0)
+   if(!SignalStory.soloReady(server)&&state.stage==8&&!state.reserveKey&&close(player,KEY_BARREL,4)&&server.getTicks()%20==0)
     world.spawnParticles(net.minecraft.particle.ParticleTypes.WAX_ON,8357.5,73.15,8432.5,3,.14,.05,.14,.01);
    if(state.stage==8&&state.reserveUnlocked){
     DeviceEntity gen=device(world,RESERVE);

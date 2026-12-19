@@ -771,7 +771,7 @@ public final class SignalStory {
   if(observedCycle!=state.cycle){
    if(observedCycle!=0){state.delayed.clear();offers.clear();state.arrivals.clear();}
    clearSideBlocks(observedCycle);sideViews.clear();
-   observedCycle=state.cycle;visibility.clear();
+   observedCycle=state.cycle;visibility.clear();glows.clear();
   }
   for(var p:players()){
    int trail=!state.ending.isEmpty()?0:state.cycle==1&&LakeStory.trailVisible(p)?1:state.cycle==2&&state.step>=1?2:0;
@@ -859,6 +859,23 @@ public final class SignalStory {
   var hint=NavigationHintPolicy.nextHint(c,k,(state.clock-hintSince)/4,seen);
   if(hint!=null&&seen.add(hint.key())){line(p,hint.speaker(),hint.text());save();}
  }
+ private final Map<ServerPlayerEntity,InteractionGlow> glows=new WeakHashMap<>();
+ private void glow(ServerPlayerEntity p,BlockPos pos,String goal,boolean use){
+  if(duo()||!use||p.isSpectator()||!p.isAlive()||p.getServerWorld()!=server.getOverworld()){
+   glows.remove(p);return;
+  }
+  String key=state.cycle+"/"+state.step+"/"+goal;
+  if(!glows.computeIfAbsent(p,ignored->new InteractionGlow()).sample(key,pos.asLong(),p.squaredDistanceTo(pos.toCenterPos())))return;
+  var world=p.getServerWorld();
+  var shape=world.getBlockState(pos).getOutlineShape(world,pos);
+  if(shape.isEmpty())return;
+  var bounds=shape.getBoundingBox().offset(pos);
+  var center=bounds.getCenter();
+  var eye=p.getEyePos();
+  var face=bounds.expand(.055).raycast(eye,center).orElse(center);
+  world.spawnParticles(p,net.minecraft.particle.ParticleTypes.END_ROD,false,
+    face.x,face.y,face.z,2,.07,.07,.07,.002);
+ }
  private void navigate(ServerPlayerEntity p,BlockPos pos,String goal,boolean search){
   if(state.arrivals.contains(p.getUuidAsString())){
    packet(p,6,"0\n0\n?Дождаться напарника");return;
@@ -868,6 +885,11 @@ public final class SignalStory {
    pos=local(task.x(),task.y(),task.z());
    goal=task.goal();search=!pos.equals(local(8402,72,8392));
   }
+  boolean gate=trail()&&state.cycle==2&&state.step==1;
+  boolean use=task!=null||(state.cycle==1?LakeStory.interactionTarget(p):gate||search||
+     state.cycle==10&&state.step>=SignalScript.beats(10).size());
+  glow(p,pos,goal,use);
+  if(state.cycle==1?server.getTicks()%4!=0:state.clock%4!=0)return;
   if(state.cycle>1)guide(p,pos,search||task!=null||trail()&&state.cycle==2&&state.step==1);
   // Within a search area the client gets neither the target coordinates nor the distance.
   if(search&&near(p,pos,24))packet(p,6,"0\n0\n?"+goal);
@@ -1221,11 +1243,11 @@ public final class SignalStory {
   if(state.cycle==1){
    if(!state.intro)for(var p:server.getOverworld().getPlayers())if(storyActive(p)&&!p.isSpectator()&&near(p,point(1,"start"),4)){
     assign(p);if(!member(p))continue;state.intro=true;syncCycle();giveCompass(p);state.events.add("compass.found");say("Я","Опять всё замело. Надо к рыбаку заглянуть, пока мост ещё видно.");save();break;}
-   if(ready()&&server.getTicks()%4==0)for(var p:players()){
-    giveCompass(p);
+   if(ready())for(var p:players()){
+    if(server.getTicks()%4==0)giveCompass(p);
     BlockPos pos=LakeStory.destination(p,point(1,"exit"));
     String goal=LakeStory.objective(p);
-    if(pos==null||goal.isBlank()){packet(p,6,"");continue;}
+    if(pos==null||goal.isBlank()){glows.remove(p);if(server.getTicks()%4==0)packet(p,6,"");continue;}
     navigate(p,pos,goal,goal.contains("ключ")||goal.contains("топливо")||goal.contains("термос"));
    }
    return;
@@ -1263,7 +1285,7 @@ public final class SignalStory {
     entered=players().stream().allMatch(p->p.getZ()>=target.getZ()+1.3&&p.getZ()<target.getZ()+8
       &&Math.abs(p.getX()-target.getX()-.5)<5&&p.getY()>=target.getY()&&p.getY()<target.getY()+3);
    }
-   if(trail()&&state.cycle==2&&state.step==1&&state.clock%5==0){glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Открой калитку во дворе"),true);}
+   if(trail()&&state.cycle==2&&state.step==1&&state.clock%5==0){if(duo())glint(point(2,"gate").up());for(var q:players())if(near(q,point(2,"gate"),5)&&personal(q).seen.add("gate.hint"))q.sendMessage(Text.literal("ПКМ · Открой калитку во дворе"),true);}
    if(state.cycle==2&&state.step==0&&players().stream().anyMatch(p->near(p,point(2,"gate"),10)))entered=true;
    if(trail()&&state.cycle==2&&state.step==1)entered=false;
    
@@ -1279,8 +1301,8 @@ public final class SignalStory {
      (!server.getOverworld().getBlockState(point(7,"model")).isOf(Blocks.LEVER)||!server.getOverworld().getBlockState(point(7,"replica")).isOf(Blocks.LEVER))){
    state.events.add("model.tested");save();
   }
-  if(state.cycle>=1&&state.events.contains("compass.found")&&state.clock%4==0)for(var p:players()){
-   giveCompass(p);
+  if(state.cycle>=1&&state.events.contains("compass.found"))for(var p:players()){
+   if(state.clock%4==0)giveCompass(p);
    String key=state.step<beats.size()?beats.get(state.step).point():state.cycle==10?(roleB(p)?"right":"left"):"exit";
    boolean knock=state.cycle==10&&!duo()&&key.equals("left")&&personal(p).rhythm==0;
    BlockPos pos=knock?knockDoor():point(state.cycle,key);
@@ -1298,7 +1320,7 @@ public final class SignalStory {
    }
    if(knock)goal="Узнать, кто за дверью";
    if(expanded()&&state.cycle==10&&!duo()&&!knock&&state.step>0)goal="Решить, кому открыть дверь";
-   if(!personal(p).vote.isEmpty()){p.sendMessage(Text.literal("Решение принято. Ждём напарника."),true);continue;}
+   if(!personal(p).vote.isEmpty()){glows.remove(p);if(state.clock%4==0)p.sendMessage(Text.literal("Решение принято. Ждём напарника."),true);continue;}
    if(state.cycle==6&&duo()&&state.step==1&&!roleB(p))goal="Осмотреть дом и дождаться напарника";
    if(state.cycle==9&&state.delayed.containsKey("signal2"))goal="Прослушать три записи";
    navigate(p,pos,goal,needsModel()||needsPower()||state.step<beats.size()&&beats.get(state.step).use());
@@ -1356,7 +1378,7 @@ public final class SignalStory {
     }
    }
   }
-  if(c==3&&state.step==1&&trail()&&!needsPower())glint(point(3,"call"));
+  if(duo()&&c==3&&state.step==1&&trail()&&!needsPower())glint(point(3,"call"));
   if(c==5&&state.step==0){
    for(int i:new int[]{1,4,7}){
     String key="stripe"+i;
@@ -1688,7 +1710,7 @@ public final class SignalStory {
    var w=s.getOverworld();w.getChunk(door);var block=w.getBlockState(door);
    if(block.isOf(Blocks.ACACIA_DOOR))((DoorBlock)block.getBlock()).setOpen(null,w,block,door,false);
   }
-  run.state=new State();
+  run.glows.clear();run.state=new State();
   run.runId="run."+UUID.randomUUID();
   run.state.events.add(run.runId);
   run.offers.clear();run.endTitles.clear();run.locationWarned.clear();
