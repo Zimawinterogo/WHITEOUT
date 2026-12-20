@@ -17,12 +17,12 @@ def export(edited,clean,packfile,dst):
  d['LevelName']=N.String('ПРОСМОТР | Whiteout — Эталон 04')
  data.save()
 if __name__=='__main__':
- import post04,lobby04,tower04,visual04
+ import post04,lobby04,tower04,visual04,canopy04
  src,clean,packfile,dst=map(Path,sys.argv[1:])
  assert not dst.exists() and not dst.is_relative_to(src)
  temp=dst.with_name(dst.name+'-work')
  assert not temp.exists() and 'saves' not in temp.resolve().parts
  shutil.copytree(src,temp)
  (temp/'session.lock').unlink(missing_ok=True)
- post04.repair(temp);lobby04.improve(temp);tower04.improve(temp);visual04.improve(temp,True)
+ post04.repair(temp);lobby04.improve(temp);tower04.improve(temp);visual04.improve(temp,True);canopy04.improve(temp)
  export(temp,clean,packfile,dst)
