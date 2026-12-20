@@ -168,6 +168,16 @@ with zipfile.ZipFile(out/'resources.zip','w',zipfile.ZIP_DEFLATED) as z:
  for k,v in pack.items():z.writestr(k,v)
 with zipfile.ZipFile(out/'resources.zip') as z:
  assert z.testzip() is None
+ assert set(z.namelist()) == set(base.namelist()) | set(pack)
+ for path in set(base.namelist()) - set(pack):
+  assert z.read(path)==base.read(path),path
+ for variant in (0,1):
+  obj=lamp(variant)
+  for box in obj['elements']:
+   assert all(lo<=a<b<=hi for a,b,lo,hi in zip(box['from'],box['to'],(5,0,5),(11,9,11)))
+   assert all(f['texture'][1:] in obj['textures'] for f in box['faces'].values())
+ for key in ('spruce_leaves','oak_leaves','ice','glass'):
+  assert textures[key].getchannel('A').getextrema()[0]<255
  for path in pack:
   if path.endswith('.json'):
    o=json.loads(z.read(path))
@@ -225,4 +235,3 @@ for n in range(2):
 for i,label in enumerate(['01   HAZARD','02   CRATE','03   RELAY','04   ROAD / SNOW','05   ROAD / WORN']):
  d.text((142+i*244,385),label,fill='#c8d6d9',anchor='mm',font=ImageFont.load_default(16))
 s.save(out/'models04.png')
-
