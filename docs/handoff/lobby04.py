@@ -72,10 +72,13 @@ def improve(out):
    if (7830<=x<=7835 and z<=8281) or (7828<=x<=7843 and 8280<=z<=8290):continue
    k=5-max(0,7829-x,x-7842)-max(0,8280-z,z-8290)+rng.randint(-2,1)
    if k>0 and not at(x,64,z):put(x,64,z,snow(k))
- assert np.array_equal(t[66:69,8283-8240:8288-8240,7831-7776:7841-7776],a[66:69,43:48,55:65])
+ # Neither the spawn aisle nor any part of the six-block menu can change.
+ aisle=np.s_[66:69,43:48,55:65]
+ assert np.array_equal(t[aisle],a[aisle])
+ board=np.isin(a,[i for i in np.unique(a) if name(i)=='whiteout:story_board'])
+ assert np.count_nonzero(board)==6 and np.array_equal(t[board],a[board])
  changes={}
  update(out,a,t,be,be,7776,8240,changes)
  save(out,changes)
  assert np.array_equal(plot(out,7776,8240,80,96)[0],t)
  print('Mansard readback',np.count_nonzero(a!=t),'edits',len(changes),'chunks')
-
