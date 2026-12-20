@@ -905,8 +905,8 @@ public final class SignalStory {
    }else if(state.cycle==1&&x>8326&&z<8408){
     pos=local(Math.max(8320,x-14),72,x>8346?8398:8400);goal="Держись следов между фонарями до поворота на гравийную дорогу";
    }else if(z<8401&&Math.abs(x-8320)>10){
-    pos=local(8320,point(1,"exit").getY(),8405);goal="Выйди к белым столбам у начала гравийной дороги";
-   }else goal="По гравию мимо белых столбов к посту";
+    pos=local(8320,point(1,"exit").getY(),8405);goal="Выйди к фонарям у начала гравийной дороги";
+   }else goal="По гравию вдоль фонарей к посту";
    search=false;
   }
   boolean gate=trail()&&state.cycle==2&&state.step==1;
