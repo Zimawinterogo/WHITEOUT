@@ -793,6 +793,13 @@ public final class SignalStory {
  }
  private boolean recoverMember(ServerPlayerEntity p,int plot){
   boolean moved=sites.get(""+plot).containsKey("exit")&&sessionTwo();
+  if(moved&&!duo()&&!p.isSpectator()&&sites.get("1").get("exit")[2]==8426
+     &&LoopPolicy.beyondPostSensor(plot,p.getBlockX(),p.getBlockZ())){
+   // Re-enter through ForestLoop, so bypassing the sensor cannot commit a cycle.
+   var exit=point(plot,"exit");
+   loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
+   return false;
+  }
   double over=LoopPolicy.overflow(plot,p.getX(),p.getZ(),moved);
   if(over<=0||!expanded()&&LoopPolicy.plotAt(p.getX(),p.getZ())==plot)return true;
   if(expanded()&&over<=3){
@@ -896,9 +903,9 @@ public final class SignalStory {
    }else if(state.cycle==1&&x>8389&&z<8395){
     pos=local(8394,72,8397);goal="У фонаря сверни вдоль забора. За ним следы ведут к лесопилке";
    }else if(state.cycle==1&&x>8326&&z<8408){
-    pos=local(Math.max(8320,x-14),72,x>8346?8398:8400);goal="Держись следов между фонарями до ступеней на гравийную дорогу";
+    pos=local(Math.max(8320,x-14),72,x>8346?8398:8400);goal="Держись следов между фонарями до поворота на гравийную дорогу";
    }else if(z<8401&&Math.abs(x-8320)>10){
-    pos=local(8320,73,8405);goal="Выйди к белым столбам у начала гравийной дороги";
+    pos=local(8320,point(1,"exit").getY(),8405);goal="Выйди к белым столбам у начала гравийной дороги";
    }else goal="По гравию мимо белых столбов к посту";
    search=false;
   }
@@ -1231,7 +1238,7 @@ public final class SignalStory {
   };
   soft(at,effect,.23f,.65f+w.random.nextFloat()*.25f);
  }
- private boolean sessionTwo(){int z=sites.get("1").get("exit")[2];return z==8444||z==8428;}
+ private boolean sessionTwo(){int z=sites.get("1").get("exit")[2];return z==8444||z==8428||z==8426;}
  private void tick(){
   if(failed||LakeStory.recoveryPending(server))return;
   cleanupLoaded();syncCycle();
@@ -1620,7 +1627,7 @@ public final class SignalStory {
     var exit=run.point(from,"exit");
     if(exit.getZ()-(from-1)/3*384==8444)loopBack(p,exit.getX()-1.5,exit.getY(),exit.getZ()-11.5);
     else loopBack(p,exit.getX()+.5,exit.getY(),exit.getZ()-4.5);
-   }else if(target==10){var road=run.point(10,run.sites.get("1").get("exit")[2]==8428?"entry":"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
+   }else if(target==10){int z=run.sites.get("1").get("exit")[2];var road=run.point(10,z==8428||z==8426?"entry":"road");loopBack(p,road.getX()+.5,road.getY(),road.getZ()+.5);}
    else loopBack(p,target);
    if(member&&from==run.state.cycle&&from<10){
     if(run.notified.add(p.getUuidAsString()+"/"+from+"/"+run.state.step)){

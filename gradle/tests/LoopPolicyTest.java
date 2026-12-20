@@ -24,6 +24,12 @@ public class LoopPolicyTest {
   }
   for(int c=1;c<=10;c++){
    int x=8320+(c-1)%3*384,z=8320+(c-1)/3*384;
+   for(int side=-10;side<=8;side++){
+    check(LoopPolicy.beyondPostSensor(c,x+side,z+108)==(c<10),"post bypass or load behind gate");
+    check(!LoopPolicy.beyondPostSensor(c,x+side,z+106),"road crossing must reach ForestLoop");
+   }
+   check(!LoopPolicy.beyondPostSensor(c,x,z+101),"safe return outside guard");
+   check(!LoopPolicy.beyondPostSensor(c,x+37,z+115),"workshop must remain accessible");
    check(LoopPolicy.overflow(c,x,z+124.5,true)<0&&LoopPolicy.overflow(c,x,z+127,true)>0,"relocated post");
    check(LoopPolicy.overflow(c,x,z+105)<0,"exit corridor");
    check(LoopPolicy.overflow(c,x+37,z+112)<0,"brick workshop");

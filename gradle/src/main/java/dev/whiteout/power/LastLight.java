@@ -139,7 +139,7 @@ public final class LastLight {
     double vx=TRACE[next]-TRACE[3*i],vz=TRACE[next+2]-TRACE[3*i+2];
     direction=(float)Math.toDegrees(Math.atan2(vx,vz));x+=side*vz;z-=side*vx;
    }
-   for(int y=yard?72:TRACE[i*3+1]+1;y>=(yard?69:TRACE[i*3+1]);y--){
+   for(int y=yard?72:TRACE[i*3+1]+1;y>=(yard?69:TRACE[i*3+1]-(z>=8403?2:0));y--){
     var at=BlockPos.ofFloored(x,y,z);
     var state=world.getBlockState(at);
     if(state.isAir())continue;

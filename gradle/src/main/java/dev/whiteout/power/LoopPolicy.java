@@ -3,6 +3,13 @@ package dev.whiteout.power;
 /** Куда вернуть игрока, которому нельзя пройти через переход. */
 public final class LoopPolicy {
  private LoopPolicy(){}
+ // Behind the road sensor, including both flanks and the strip below the perimeter.
+ // C10 has mandatory interactions in the booth itself.
+ public static boolean beyondPostSensor(int cycle,int x,int z){
+  if(cycle<1||cycle>=10)return false;
+  int localX=x-(cycle-1)%3*384,localZ=z-(cycle-1)/3*384;
+  return localX>=8310&&localX<=8328&&localZ>=8428&&localZ<=8448;
+ }
  // Signed horizontal overflow from the playable square inside the concrete perimeter.
  public static double overflow(int cycle,double x,double z){
   return overflow(cycle,x,z,false);
