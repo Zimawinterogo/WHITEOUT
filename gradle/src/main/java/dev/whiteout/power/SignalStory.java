@@ -520,7 +520,10 @@ public final class SignalStory {
   var world=server.getOverworld();
   if(!duo()&&!group.isEmpty()){
    var viewer=group.getFirst();
-   for(int angle:new int[]{0,10,-10,20,-20,28,-28})for(int distance:new int[]{13,11,15,9,7}){
+   // In a whiteout a stationary figure beyond the fog can pass vanilla canSee().
+   // The moving C8 pursuer still needs the original approach distance.
+   int[] distances=state.cycle==5?new int[]{6,5,7,4}:new int[]{13,11,15,9,7};
+   for(int angle:new int[]{0,10,-10,20,-20,28,-28})for(int distance:distances){
     var forward=net.minecraft.util.math.Vec3d.fromPolar(0,viewer.getYaw()+angle);
     var at=BlockPos.ofFloored(viewer.getPos().add(forward.multiply(distance)));
     for(int dy:new int[]{0,1,-1,2,-2,3,-3}){
@@ -529,6 +532,7 @@ public final class SignalStory {
      if(shape.isEmpty()||!world.getFluidState(floor).isEmpty())continue;
      actor.setPosition(floor.getX()+.5,floor.getY()+shape.getMax(net.minecraft.util.math.Direction.Axis.Y),floor.getZ()+.5);
      if(!world.isSpaceEmpty(actor,actor.getBoundingBox())||!viewer.canSee(actor))continue;
+     if(state.cycle==5&&!visibleTorso(viewer,actor))continue;
      actor.setYaw(viewer.getYaw()+angle+180);
      actor.addCommandTag("whiteout_in_view");
      if(world.spawnEntity(actor))state.actor=actor.getUuid();
@@ -568,6 +572,14 @@ public final class SignalStory {
    }
   }
  }
+ private boolean visibleTorso(ServerPlayerEntity viewer,net.minecraft.entity.Entity actor){
+  var eye=viewer.getEyePos();
+  var chest=actor.getPos().add(0,1.25,0);
+  if(eye.squaredDistanceTo(chest)>64)return false;
+  var ray=new net.minecraft.world.RaycastContext(eye,chest,
+    net.minecraft.world.RaycastContext.ShapeType.COLLIDER,net.minecraft.world.RaycastContext.FluidHandling.NONE,viewer);
+  return viewer.getServerWorld().raycast(ray).getType()==net.minecraft.util.hit.HitResult.Type.MISS;
+ }
  private int seenTicks,spawnRetries;
  private void revealThreat(){
   int c=state.cycle;
@@ -581,7 +593,7 @@ public final class SignalStory {
   if(e==null||players().isEmpty())return;
   var viewer=players().getFirst();
   var dir=e.getPos().add(0,1.25,0).subtract(viewer.getEyePos()).normalize();
-  if(viewer.getRotationVec(1).dotProduct(dir)<.89||!viewer.canSee(e)){seenTicks=0;return;}
+  if(viewer.getRotationVec(1).dotProduct(dir)<.89||!viewer.canSee(e)||!visibleTorso(viewer,e)){seenTicks=0;return;}
   if(++seenTicks<3)return;
   seenTicks=spawnRetries=0;
   state.events.add("seen.echo."+c);
