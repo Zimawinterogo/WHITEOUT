@@ -899,7 +899,7 @@ public final class SignalStory {
   if(!duo()&&sessionTwo()&&task==null&&state.cycle<10&&pos.equals(point(state.cycle,"exit"))){
    int x=p.getBlockX()-(state.cycle-1)%3*384,z=p.getBlockZ()-(state.cycle-1)/3*384;
    if(state.cycle==1&&x>8398&&z<8395){
-    pos=local(8395,72,8380);goal="От крыльца иди по следам к белому столбу с фонарём";
+    pos=local(8395,72,8380);goal="От крыльца иди по следам к фонарю у забора";
    }else if(state.cycle==1&&x>8389&&z<8395){
     pos=local(8394,72,8397);goal="У фонаря сверни вдоль забора. За ним следы ведут к лесопилке";
    }else if(state.cycle==1&&x>8326&&z<8408){
@@ -928,7 +928,7 @@ public final class SignalStory {
   var block=world.getBlockState(target).getBlock();
   return block instanceof DoorBlock&&world.getBlockState(pos).isOf(block)&&(pos.equals(target.up())||pos.equals(target.down()));
  }
- private boolean investigate(ServerPlayerEntity p,BlockPos pos){
+ private boolean usePending(ServerPlayerEntity p,BlockPos pos){
   if(!expanded()||!member(p)||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return false;
   int c=state.cycle;
   var task=pending();
@@ -945,6 +945,11 @@ public final class SignalStory {
    if(c==10&&index==0)sound(pos,SoundEvents.BLOCK_IRON_DOOR_CLOSE,.7f);
    save();return true;
   }
+  return false;
+ }
+ private boolean investigate(ServerPlayerEntity p,BlockPos pos){
+  if(!expanded()||!member(p)||!ready()||!state.ending.isEmpty()||!p.canInteractWithBlockAt(pos,0))return false;
+  int c=state.cycle;
   if(c==10&&unfinished()&&(pos.equals(knockDoor())||pos.equals(knockDoor().up())||pos.equals(point(10,"left"))||pos.equals(point(10,"right")))){
    p.sendMessage(Text.literal("Тяга свободно болтается. Куда вставить фиксатор?"),true);return true;
   }
@@ -1262,7 +1267,7 @@ public final class SignalStory {
        &&!block.isOf(Blocks.GLASS))break;
      if(viewer.raycast(4.5,1,false) instanceof net.minecraft.util.hit.BlockHitResult hit
         &&hit.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK&&hit.getBlockPos().equals(at)
-        &&investigate(viewer,at))break;
+        &&usePending(viewer,at))break;
     }
    }
   }
@@ -1786,6 +1791,14 @@ public final class SignalStory {
   if(r!=null){r.visibility.clear();r.sideViews.clear();r.endTitles.clear();}
  }
  static void register(){
+  // C2 shares the desk with a letter, C3 reuses the mill breaker.
+  // Only a hit on the current mandatory target takes precedence.
+  UseBlockCallback.EVENT.register((p,w,hand,hit)->{
+   if(hand!=Hand.MAIN_HAND||!(p instanceof ServerPlayerEntity sp)||sp.isSpectator()
+      ||w!=sp.getServer().getOverworld()||StoryPause.active(sp.getServer()))return ActionResult.PASS;
+   var run=RUNS.get(sp.getServer());
+   return run!=null&&!run.failed&&run.usePending(sp,hit.getBlockPos())?ActionResult.SUCCESS:ActionResult.PASS;
+  });
   CorrespondenceRuntime.register();
   ServerTickEvents.END_SERVER_TICK.register(HorrorEventExecutor::tick);
   net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e,w)->{
