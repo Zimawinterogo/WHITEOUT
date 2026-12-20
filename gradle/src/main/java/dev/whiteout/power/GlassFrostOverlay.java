@@ -164,6 +164,8 @@ public final class GlassFrostOverlay {
  private static void hint(DrawContext context){
   MinecraftClient mc=MinecraftClient.getInstance();
   if(!enabled||mc.player==null||mc.world!=cachedWorld||mc.currentScreen!=null||mc.options.hudHidden)return;
+  // The centered prompt crosses the subtitle card at large GUI scales.
+  if(StoryDialogueHud.speaking())return;
   if(!(mc.crosshairTarget instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK)return;
   Cell cell=CELLS.get(hit.getBlockPos());
   if(cell==null||cell.stage()==0||cell.clearedTiles==-1L||!glass(mc.world.getBlockState(hit.getBlockPos())))return;
