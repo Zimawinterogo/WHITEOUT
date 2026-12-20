@@ -5,7 +5,7 @@ root=Path(sys.argv[1]);shots=root/'shots';shots.mkdir(exist_ok=True)
 titles=['Дорога к посту','КПП','Диспетчерская','Замёрзшее озеро','Антенная площадка','Дом рыбака','Еловый лес','Стартовый дом','Лесопилка','Барак','Вид с высоты','Мансарда','Радиовышка','Двор','Ступень перед КПП']
 cameras=["8320 75 8398 0 11","8319 74 8422 -8 8","8237 73.4 8388 42 6","8327 83 8330 -71 19","8256 80 8262 143 -10","8401 75 8376 -22 7","8297 96 8363 134 28","8312 76 8325 175 8","8386 75 8411 37 7","8235 74 8396 175 8","8314 86 8395 -50 21","7833 68 8272 -10 -6","8380 82 8275 177 -40","8243 74 8392 119 1","8319 73 8415 -4 4"]
 data=[]
-for mode,old,new,count in [('BSL','shaderBefore04','finalBsl04',15),('Без шейдеров','before04','finalPlain04',11)]:
+for mode,old,new,count in [('BSL','shaderBefore04','houseBsl04',15),('Без шейдеров','before04','housePlain04',11)]:
  for i in range(count):
   if i in (0,3,8,10,12):continue
   paths=[Path('gradle/build')/d/'screenshots'/('view%d.png'%i) for d in [old,new]]
@@ -15,7 +15,7 @@ for mode,old,new,count in [('BSL','shaderBefore04','finalBsl04',15),('Без ш�
    dest=shots/(f.parents[1].name+'-'+f.name);shutil.copyfile(f,dest);names.append('shots/'+dest.name)
   data.append([mode,titles[i],cameras[i],*names])
 for i,(title,camera) in enumerate(zip(['Озеро','Кроны','Радиовышка','Фонари','Мансарда','Пост вблизи','Стол смены','Панорама','Лесопилка · двор'],["8361 79 8344 -86 16","8280 119 8345 135 31","8379 101 8293 180 -9","8320 73 8416 175 3","7833 68 8272 -10 -6","8320 74 8422 -6 6","8237 73.4 8388 42 6","8320 115 8390 -34 38","8387 75 8418 80 6"])):
- paths=[Path('gradle/build')/d/'screenshots'/('view%d.png'%v) for d,v in [('benchOld04',i),('finalPlain04',15+i)]]
+ paths=[Path('gradle/build')/d/'screenshots'/('view%d.png'%v) for d,v in [('benchOld04',i),('housePlain04',15+i)]]
  if not all(p.exists() for p in paths):continue
  names=[]
  for f in paths:

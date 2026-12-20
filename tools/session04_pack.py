@@ -161,6 +161,19 @@ for key,c in [('iron','373737'),('rust','80513a'),('warm','ffda8c'),('amber','ed
  texture('north/'+key,im)
 for n in range(2):add(model+'north/lantern'+str(n),lamp(n))
 add(root+'blockstates/soul_lantern',{'variants':{'hanging=false':[{'model':'minecraft:block/north/lantern'+str(i)} for i in range(2)],'hanging=true':{'model':'minecraft:block/soul_lantern_hanging'}}})
+# Match the six timber families present in the map. Keep all vanilla part rotations.
+for species,color in {'birch':'b7a383','jungle':'946c53','warped':'476867'}.items():
+ key=species+'_planks'
+ textures[key]=boards(color)
+ texture('north/'+key,textures[key])
+ add(model+key,{'parent':'minecraft:block/cube_all','textures':{'all':'minecraft:block/north/'+key}})
+for species in ('spruce','oak','dark_oak','birch','jungle','warped'):
+ ref='minecraft:block/north/'+species+'_planks'
+ for part in ('stairs','stairs_inner','stairs_outer','slab','slab_top','fence_post','fence_side','fence_inventory','fence_gate','fence_gate_open','fence_gate_wall','fence_gate_wall_open'):
+  path=model+species+'_'+part
+  layout=json.loads(client.read(path+'.json'))
+  assert all(v.split('/')[-1]==species+'_planks' for v in layout['textures'].values())
+  add(path,{'parent':layout['parent'],'textures':dict.fromkeys(layout['textures'],ref)})
 pack['pack.mcmeta']=json.dumps({'pack':{'pack_format':34,'description':'WHITEOUT / North Works   04'}}).encode()
 with zipfile.ZipFile(out/'resources.zip','w',zipfile.ZIP_DEFLATED) as z:
  for k in base.namelist():
@@ -194,7 +207,7 @@ def sheet(w,h,title,subtitle):
  return im,d
 def tile(s,x,y,img,sz):
  t=img.convert('RGBA').resize((sz,sz),0);s.paste(t,(x,y),t)
-s,d=sheet(1140,850,'04   /   WHITEOUT      MATERIAL STUDY','LEFT   Session 03 world     /     RIGHT   Session 04      32 px')
+s,d=sheet(1140,1000,'04   /   WHITEOUT      MATERIAL STUDY','LEFT   Session 03 world     /     RIGHT   Session 04      32 px')
 for i,(k,v) in enumerate(textures.items()):
  x=32+(i%4)*275;y=98+(i//4)*150
  p=root+'textures/block/'+k+'.png'
