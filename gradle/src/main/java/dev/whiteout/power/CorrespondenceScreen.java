@@ -86,14 +86,15 @@ final class CorrespondenceScreen extends SharpScreen {
  protected void init() {
   int w = Math.min(width - 28, 330);
   int left = (width - w) / 2;
+  int bottom = (height + Math.min(height - 24, 240)) / 2 - 30;
   if (historyMode) {
    if(page<0)page=Math.max(0,historyRows.size()-1);
    if(historyRows.size()>1){
-    addDrawableChild(ButtonWidget.builder(Text.literal("‹"), b->page=Math.max(0,page-1)).dimensions(left,height-38,40,20).build());
-    addDrawableChild(ButtonWidget.builder(Text.literal("›"), b->page=Math.min(historyRows.size()-1,page+1)).dimensions(left+w-40,height-38,40,20).build());
+    addDrawableChild(ButtonWidget.builder(Text.literal("‹"), b->page=Math.max(0,page-1)).dimensions(left,bottom,40,20).build());
+    addDrawableChild(ButtonWidget.builder(Text.literal("›"), b->page=Math.min(historyRows.size()-1,page+1)).dimensions(left+w-40,bottom,40,20).build());
    }
    addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
-    .dimensions(left+44, height - 38, w-88, 20).build());
+    .dimensions(left+44, bottom, w-88, 20).build());
    return;
   }
   int btnCount = (!answered && !options.isEmpty()) ? options.size() + (historyCount > 0 ? 1 : 0) : 1;
@@ -137,11 +138,11 @@ final class CorrespondenceScreen extends SharpScreen {
   int w = Math.min(width - 28, 330);
   int x = (width - w) / 2;
   if (historyMode) {
-   int h = Math.min(height - 32, 240);
-   int y = Math.max(12, (height - h) / 2 - 8);
-   FieldMaterials.draw(d, FieldMaterials.Surface.PAPER, x - 8, y, w + 16, h);
-   d.drawText(textRenderer, title, x + 4, y + 10, 0xff3b3024, false);
-   d.fill(x + 4, y + 23, x + w - 4, y + 24, 0x70573825);
+   int h = Math.min(height - 24, 240);
+   int y = Math.max(12, (height - h) / 2);
+   FieldMaterials.panel(d, FieldMaterials.Surface.PAPER, x - 8, y, w + 16, h);
+   d.drawText(textRenderer, title, x + 4, y + 10, 0xff1d3138, false);
+   d.fill(x + 4, y + 23, x + w - 4, y + 24, 0x8053362f);
    int line = y + 32;
    if (historyRows.isEmpty()) {
     d.drawText(textRenderer, "Переписка пока пуста.", x + 4, line, 0xff5a5043, false);
@@ -149,7 +150,7 @@ final class CorrespondenceScreen extends SharpScreen {
     var row=historyRows.get(page);
     d.drawText(textRenderer,"Цикл "+row.cycle()+" · "+row.title(),x+4,line,0xff583e2c,false);
     d.drawText(textRenderer,(page+1)+"/"+historyRows.size(),x+w-34,y+10,0xff583e2c,false);
-    d.drawTextWrapped(textRenderer,Text.literal(row.body()+"\n\nОтвет — "+row.reply()),x+4,line+17,w-12,0xff2b2620);
+    d.drawTextWrapped(textRenderer,Text.literal(row.body()+(row.reply().isBlank()?"":"\n\nОтвет — "+row.reply())),x+4,line+17,w-12,0xff2b2620);
    }
    super.render(d, mx, my, delta);
    return;
@@ -157,12 +158,12 @@ final class CorrespondenceScreen extends SharpScreen {
 
   int extraRows = answered || options.isEmpty() ? 24 : options.size() * 22 + (historyCount > 0 ? 24 : 4);
   int y = Math.max(16, height / 2 - 96);
-  FieldMaterials.draw(d, FieldMaterials.Surface.PAPER, x - 8, y, w + 16, 114 + extraRows);
-  d.drawText(textRenderer, title, x + 4, y + 12, 0xff4a3828, false);
+  FieldMaterials.panel(d, FieldMaterials.Surface.PAPER, x - 8, y, w + 16, 114 + extraRows);
   String tag = "Цикл " + cycle + (answered ? " · ответ оставлен" : "");
-  d.drawText(textRenderer, tag, x + w - textRenderer.getWidth(tag) - 4, y + 12, 0xff70604c, false);
-  d.fill(x + 4, y + 25, x + w - 4, y + 26, 0x70573825);
-  d.drawTextWrapped(textRenderer, Text.literal(body), x + 4, y + 34, w - 8, 0xff2e2820);
+  d.drawText(textRenderer,textRenderer.trimToWidth(title.getString(),w-textRenderer.getWidth(tag)-15),x+4,y+12,0xff1d3138,false);
+  d.drawText(textRenderer, tag, x + w - textRenderer.getWidth(tag) - 4, y + 12, 0xff3d494c, false);
+  d.fill(x + 4, y + 25, x + w - 4, y + 26, 0x8053362f);
+  d.drawTextWrapped(textRenderer, Text.literal(body), x + 4, y + 34, w - 8, 0xff1a272c);
   super.render(d, mx, my, delta);
  }
 }

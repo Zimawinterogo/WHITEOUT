@@ -53,7 +53,7 @@ public final class BoardScreen extends SharpScreen {
  }
  @Override protected void init(){
   LobbyUi.Box b=board();int x=b.x(),y=b.y(),w=b.w(),h=b.h();
-  boolean roomy=h>=260;int lw=w*58/100,rx=x+lw+3,rw=w-lw-16;
+  boolean roomy=h>=272;int lw=w*58/100,rx=x+lw+3,rw=w-lw-16;
   int bottom=y+h-37;
   if(editing){
    String[] vals=values();
@@ -75,7 +75,7 @@ public final class BoardScreen extends SharpScreen {
    button("К доске",x+16,bottom,80,()->{detail=false;clearAndInit();});
    if(data.editor()||!PhotoTransfer.pictures(data).isEmpty())
     button("Фотографии",x+w-122,bottom,104,()->client.setScreen(new PhotoScreen(data)));
-   int count=lines().size(),per=roomy?13:9;
+   int count=lines().size(),per=(h-133)/12;
    if(count>per){
     LobbyUi.Btn prev=button("‹",x+w/2-29,bottom,24,()->{page--;clearAndInit();});prev.active=page>0;
     LobbyUi.Btn next=button("›",x+w/2+4,bottom,24,()->{page++;clearAndInit();});next.active=(page+1)*per<count;
@@ -88,7 +88,7 @@ public final class BoardScreen extends SharpScreen {
   }
   if(data.card()!=null){
    button("ОТКРЫТЬ ИСТОРИЮ",x+24,y+h-69,lw-36,()->{detail=true;clearAndInit();});
-   int y0=y+(roomy?111:103),gap=Math.max(22,Math.min(roomy?40:29,((y+h-45-20)-y0)/2));
+   int y0=y+(roomy?111:103),gap=Math.max(22,Math.min(roomy?36:29,((y+h-(roomy?91:65))-y0)/2));
    button("УЧАСТНИКИ",rx+7,y0,rw-14,()->client.setScreen(new PartyScreen(data,0)));
    button("СЛОЖНОСТЬ",rx+7,y0+gap,rw-14,()->client.setScreen(new PartyScreen(data,2)));
    button("НАСТРОЙКИ",rx+7,y0+gap*2,rw-14,()->client.setScreen(new PersonalScreen(data)));
@@ -107,12 +107,12 @@ public final class BoardScreen extends SharpScreen {
  }
  @Override public void render(DrawContext d,int mx,int my,float dt){
   LobbyUi.Box b=board();int x=b.x(),y=b.y(),w=b.w(),h=b.h();
-  boolean roomy=h>=260,wide=w>=470;int lw=w*58/100,rx=x+lw+3,rw=w-lw-16;
+  boolean roomy=h>=272,wide=w>=470;int lw=w*58/100,rx=x+lw+3,rw=w-lw-16;
   LobbyUi.backdrop(d,width,height);LobbyUi.board(d,b);
   // All words below are live GUI text, NOT baked into the texture.
-  LobbyUi.accent(d,x+16,y+12,15,0xffc1433f);
+  LobbyUi.accent(d,x+16,y+12,15,0xffbf6654);
   LobbyUi.fit(d,textRenderer,"W H I T E O U T",x+26,y+11,w-70,LobbyUi.LIGHT,false,0);
-  LobbyUi.caption(d,textRenderer,"ЛОББИ / ДОСЬЕ",x+26,y+25,w-76,LobbyUi.LIGHT_DIM);
+  LobbyUi.caption(d,textRenderer,"ЛОББИ   /   ДОСЬЕ",x+26,y+25,w-76,LobbyUi.LIGHT_DIM);
   LobbyUi.divider(d,x+16,y+38,w-32);
   if(editing){
    LobbyUi.paper(d,x+13,y+43,w-26,h-87);
@@ -132,7 +132,7 @@ public final class BoardScreen extends SharpScreen {
     LobbyUi.fit(d,textRenderer,data.card().title(),x+30,y+54,w-60,LobbyUi.INK,false,0);
     LobbyUi.divider(d,x+24,y+73,w-50);
     List<net.minecraft.text.OrderedText> txt=lines();
-    int per=roomy?13:9;page=Math.min(page,Math.max(0,(txt.size()-1)/per));
+    int per=(h-133)/12;page=Math.min(page,Math.max(0,(txt.size()-1)/per));
     int yy=y+85;for(int i=page*per;i<Math.min(txt.size(),(page+1)*per);i++){
      d.drawText(textRenderer,txt.get(i),x+26,yy,LobbyUi.INK_SOFT,false);yy+=12;
     }
@@ -140,28 +140,32 @@ public final class BoardScreen extends SharpScreen {
   }else{
    LobbyUi.paper(d,x+13,y+44,lw-16,h-87);
    LobbyUi.sticky(d,rx,y+44,rw,h-87,false);
-   LobbyUi.accent(d,x+21,y+53,11,0xffbf403a);
+   LobbyUi.accent(d,x+21,y+53,11,0xff914539);
    LobbyUi.caption(d,textRenderer,"СЮЖЕТНАЯ КАМПАНИЯ",x+29,y+54,lw-48,LobbyUi.INK_SOFT);
    LobbyUi.fit(d,textRenderer,data.card().title(),x+25,y+73,lw-39,LobbyUi.INK,false,0);
    LobbyUi.divider(d,x+25,y+90,lw-39);
-   int px=x+26,py=y+99,pw=Math.min(wide?150:lw-47,lw-47),ph=wide&&roomy?84:28;
-   d.drawTexture(LobbyUi.SCENE,px,py,0,0,pw,ph,160,90);
+   int px=x+26,py=y+99;
+   int ph=wide&&roomy?84:Math.min(Math.min(58,h-181),(lw-113)*9/16);
+   int pw=ph*16/9;
+   d.drawTexture(LobbyUi.SCENE,px,py,pw,ph,0,0,1280,720,1280,720);
    d.drawBorder(px-1,py-1,pw+2,ph+2,0xff6c8792);
-   if(!PhotoTransfer.pictures(data).isEmpty())PhotoScreen.collage(d,data,px+pw/2,py+ph/2);
-   else d.fill(px,py+ph-10,px+pw,py+ph,0x8c0b1d26);
-   int descX=wide&&roomy?px+pw+12:x+25;
-   int descY=wide&&roomy?py+9:py+ph+8;
-   int descW=wide&&roomy?lw-pw-57:lw-46;
-   int maxY=y+h-(roomy?97:73);
-   if(!PhotoTransfer.pictures(data).isEmpty()&&wide&&roomy){
-    LobbyUi.fit(d,textRenderer,"ФОТОГРАФИИ",px,y+190,pw,LobbyUi.INK_SOFT,false,0);
+   if(!PhotoTransfer.pictures(data).isEmpty()){
+    d.enableScissor(px,py,px+pw,py+ph);
+    PhotoScreen.collage(d,data,px+pw/2,py+ph/2);
+    d.disableScissor();
    }
+
+   int descX=px+pw+9;
+   int descY=py+1;
+   int descW=lw-pw-50;
+   int maxY=y+h-(roomy?97:73);
+
    for(var line:textRenderer.wrapLines(Text.literal(data.card().description()),Math.max(25,descW))){
     if(descY+9>maxY)break;
     d.drawText(textRenderer,line,descX,descY,LobbyUi.INK_SOFT,false);descY+=12;
    }
    if(roomy) LobbyUi.caption(d,textRenderer,"АВТОР: "+data.card().author(),x+25,y+h-86,lw-45,LobbyUi.INK_SOFT);
-   LobbyUi.caption(d,textRenderer,"КОМАНДА / СОСТОЯНИЕ",rx+12,y+55,rw-24,LobbyUi.INK_SOFT);
+   LobbyUi.caption(d,textRenderer,"СОСТАВ ГРУППЫ",rx+12,y+55,rw-24,LobbyUi.INK_SOFT);
    LobbyUi.divider(d,rx+11,y+69,rw-22);
    var party=PartyScreen.state;
    if(party!=null&&data.token().equals(PartyScreen.token)){
@@ -173,8 +177,8 @@ public final class BoardScreen extends SharpScreen {
     LobbyUi.fit(d,textRenderer,"ОЖИДАНИЕ СВЯЗИ",rx+13,y+81,rw-25,LobbyUi.INK_SOFT,false,0);
    }
    // Subtle thread connects the story dossier and the crew panel.
-   LobbyUi.thread(d,x+25,y+45,rx+rw-12,y+44);
-   LobbyUi.pin(d,x+25,y+45);LobbyUi.pin(d,rx+rw-12,y+44);
+   LobbyUi.thread(d,x+25,y+46,rx+rw-12,y+46);
+   LobbyUi.pin(d,x+25,y+46);LobbyUi.pin(d,rx+rw-12,y+46);
   }
   LobbyUi.caption(d,textRenderer,"WHITEOUT",x+16,y+h-14,w-32,LobbyUi.LIGHT_DIM);
   super.render(d,mx,my,dt);

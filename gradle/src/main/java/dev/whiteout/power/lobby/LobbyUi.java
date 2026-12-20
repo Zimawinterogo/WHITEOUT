@@ -19,12 +19,12 @@ import java.util.function.Consumer;
 final class LobbyUi {
  private LobbyUi(){}
  private static Identifier tex(String name){return Identifier.of("whiteout","textures/gui/board/"+name+".png");}
- static final Identifier SCENE=tex("story_preview"),ROOM=tex("room"),CORK=tex("cork"),FRAME=tex("frame"),PAPER=tex("paper"),CHALK=tex("paper_dark"),
+ static final Identifier SCENE=tex("signal_field"),ROOM=tex("room"),CORK=tex("cork"),FRAME=tex("frame"),PAPER=tex("paper"),CHALK=tex("paper_dark"),
   STICKY=tex("sticky"),STICKY_PINK=tex("sticky_pink"),BUTTON=tex("button"),START=tex("button_start"),
   PHOTO=tex("photo_frame"),PIN=tex("pin"),TAPE=tex("tape"),STATUS=tex("status"),ICONS=tex("icons"),TOGGLE=tex("toggle");
  // Cold steel, readable off-white and an emergency-red launch accent.
- static final int INK=0xff32362f,INK_SOFT=0xff4e5143,PAPER_TEXT=0xff32362f,
-  LIGHT=0xfff2f6f7,LIGHT_DIM=0xffa3b2bf,AMBER=0xffedc481,THREAD=0xffae3a3a;
+ static final int INK=0xff192932,INK_SOFT=0xff303d41,PAPER_TEXT=0xff192932,
+  LIGHT=0xfff2f6f7,LIGHT_DIM=0xffa3b2bf,AMBER=0xffedc481,THREAD=0xff814441;
  static final int LED_OFF=0,LED_OK=1,LED_WAIT=2,LED_BAD=3;
  static final int ICON_GEAR=0,ICON_LEFT=1,ICON_RIGHT=2,ICON_CHECK=3,ICON_CROSS=4,ICON_PLUS=5,ICON_MINUS=6,ICON_LOCK=7;
  // Minecraft's uniform Unicode face keeps Russian captions at native 1x rasterization.
@@ -66,8 +66,8 @@ final class LobbyUi {
  }
  static void board(DrawContext d,Box b){
   FieldMaterials.panel(d,FieldMaterials.Surface.CORK,b.x(),b.y(),b.w(),b.h());
-  d.fillGradient(b.x()+1,b.y()+1,b.right()-1,b.y()+40,0xe532382e,0xb1494636);
-  d.fill(b.x()+1,b.bottom()-17,b.right()-1,b.bottom()-1,0xc03b4034);
+  d.fillGradient(b.x()+1,b.y()+1,b.right()-1,b.y()+40,0xed192a34,0xd731393a);
+  d.fill(b.x()+1,b.bottom()-17,b.right()-1,b.bottom()-1,0xdd27333b);
   d.drawBorder(b.x()+3,b.y()+3,b.w()-6,b.h()-6,0xff9d8d6c);
  }
  static void paper(DrawContext d,int x,int y,int w,int h){
@@ -77,14 +77,19 @@ final class LobbyUi {
   FieldMaterials.panel(d,FieldMaterials.Surface.SLATE,x,y,w,h);
  }
  static void sticky(DrawContext d,int x,int y,int w,int h,boolean pink){
-  paper(d,x,y,w,h);d.fill(x+1,y+1,x+w-1,y+h-1,pink?0x559f6456:0x408d773c);
+  paper(d,x,y,w,h);d.fill(x+1,y+1,x+w-1,y+h-1,pink?0x559f6456:0x186f807d);
   d.drawTexture(TAPE,x+w/2-8,y-3,0,0,16,6,16,6);
  }
  static void pin(DrawContext d,int cx,int cy){
   d.fill(cx-2,cy+2,cx+4,cy+5,0x50000000);
   d.drawTexture(PIN,cx-4,cy-4,0,0,8,8,8,8);
  }
- static void led(DrawContext d,int x,int y,int kind){d.drawTexture(STATUS,x,y,kind*8,0,8,8,32,8);}
+ static void led(DrawContext d,int x,int y,int kind){
+  if(kind!=LED_OK){d.drawTexture(STATUS,x,y,kind*8,0,8,8,32,8);return;}
+  d.fill(x,y,x+8,y+8,0xff47605b);
+  d.fill(x+1,y+1,x+7,y+7,0xff7c9286);
+  d.fill(x+2,y+2,x+6,y+3,0xffb7c6bc);
+ }
  static void icon(DrawContext d,int x,int y,int which){d.drawTexture(ICONS,x,y,which*8,0,8,8,64,8);}
  static void polaroid(DrawContext d,int x,int y,int w,int h){
   nine(d,PHOTO,24,24,0,0,24,24,x-3,y-3,w+6,h+9,4,4,4,7);
@@ -147,9 +152,9 @@ final class LobbyUi {
    var tr=net.minecraft.client.MinecraftClient.getInstance().textRenderer;
    int state=!active?4:Util.getMeasuringTimeMs()<pressedUntil?2:selected?3:isHovered()||isFocused()?1:0;
    int x=getX(),y=getY(),w=getWidth(),h=getHeight(),shift=state==2?1:0;
-   if(active)d.fill(x+2,y+3,x+w+3,y+h+3,0x72000000);
+   if(active)d.fill(x+2,y+3,x+w+3,y+h+3,0x310b1b21);
    FieldMaterials.key(d,x,y,w,h,active,state==1||selected,state==2,primary);
-   int color=!active?0xff53564b:primary?0xfffff1dc:INK;
+   int color=!active?0xff373934:primary?0xfffff1dc:INK;
    String label=getMessage().getString();
    if(icon>=0&&label.isEmpty())icon(d,x+(w-8)/2,y+(h-8)/2+shift,icon);
    else if(icon>=0){

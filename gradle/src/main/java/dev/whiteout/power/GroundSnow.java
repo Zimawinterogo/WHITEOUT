@@ -246,11 +246,14 @@ public final class GroundSnow {
    // Render-only clearance for an upward snow-layer step during position interpolation.
    renderGround=Math.max(current.height(),next.height());
    // Stay only a few centimetres above the terrain rather than floating as cards.
-   double target=next.height()+.085+.027*Math.sin(phase+age*.27);
+   // Let short gusts lift the same wisps without adding particles or changing travel.
+   double target=next.height()+.085+.027*Math.sin(phase+age*.27)
+     +.075*strength*(1+Math.sin(phase+age*.16));
    move(dx,MathHelper.clamp(target-y,-.055,.055),dz);
    if(Math.abs(x-prevPosX-dx)>.01||Math.abs(z-prevPosZ-dz)>.01){markDead();return;}
    // Soft envelope: individual wisps should blend into the storm, not pop in/out.
-   setAlpha(.72f*(float)Math.min(1,strength/.08)*Math.min(1,age/7f)*Math.min(1,(maxAge-age)/9f));
+   float opacity=(float)(.44+.20*strength+.07*MathHelper.clamp(storm,0,1));
+   setAlpha(opacity*(float)Math.min(1,strength/.08)*Math.min(1,age/7f)*Math.min(1,(maxAge-age)/9f));
   }
  }
 }
